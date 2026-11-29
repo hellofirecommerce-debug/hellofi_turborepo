@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PackageCheck } from "lucide-react";
 import type { SpecGroup } from "../../../../lib/utlils/productDetails.utils";
+import { RichText } from "../../../ui/RichText";
 
 interface Props {
   description: string;
@@ -70,7 +71,7 @@ export function ProductTabs({
         {tab === "description" && (
           <div className="flex flex-col gap-3 text-sm leading-relaxed text-gray-600">
             <p>{description}</p>
-            {productSpec && <p className="whitespace-pre-line">{productSpec}</p>}
+            <RichText content={productSpec} />
             {whatsExtra && (
               <p>
                 <span className="font-semibold text-gray-800">Extra: </span>

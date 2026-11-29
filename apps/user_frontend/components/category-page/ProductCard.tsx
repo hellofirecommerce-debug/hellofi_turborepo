@@ -2,6 +2,7 @@
 import { Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { toImageUrl } from "../../lib/utlils/image";
 
 export interface Product {
   id: string;
@@ -115,7 +116,7 @@ export function ProductCard({
         {image ? (
           <div className="relative w-[65%] h-[65%] mt-6 sm:mt-7">
             <Image
-              src={`${process.env.NEXT_PUBLIC_CDN_URL}/${image}`}
+              src={toImageUrl(image) ?? ""}
               alt={name}
               fill
               className="object-contain"

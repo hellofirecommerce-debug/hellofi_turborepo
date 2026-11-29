@@ -7,18 +7,18 @@ import type {
   BuyingVariantDetail,
 } from "../../../../lib/types/buying/buyingProductDetails.types";
 import {
-  WARRANTY_META,
   availableQty,
   buildSpecGroups,
-  getDiscount,
   isInStock,
   pickDefaultVariant,
 } from "../../../../lib/utlils/productDetails.utils";
+import { WARRANTY_META } from "../../../../lib/constants/buying";
+import { calculateDiscount } from "../../../../lib/utlils/calculateDiscount";
 import {
   PLACEHOLDER_REVIEWS,
   REVIEW_SUMMARY,
-  SUPPORT_WHATSAPP,
 } from "../../../../lib/content/product-details/productDetails.content";
+import { whatsappHref } from "../../../../lib/constants/contact";
 import { ProductGallery } from "./ProductGallery";
 import { TrustBadges } from "./TrustBadges";
 import { ProductInfoCard } from "./ProductInfoCard";
@@ -54,7 +54,7 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
 
   const inStock = isInStock(variant);
   const available = availableQty(variant);
-  const { savings } = getDiscount(variant.mrp, variant.price);
+  const { savings } = calculateDiscount(variant.mrp, variant.price);
   const title = variant.storage
     ? `${product.productName} (${variant.storage})`
     : product.productName;
@@ -74,12 +74,12 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
   const onAddToCart = () =>
     toast.info("Online cart is coming soon — tap Buy Now to reserve this device on WhatsApp.");
   const onBuyNow = () => {
-    const num = SUPPORT_WHATSAPP.replace(/\D/g, "");
     const text = `Hi HelloFi, I'd like to buy ${title} — SKU ${variant.sku}.`;
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    window.open(whatsappHref(text), "_blank", "noopener");
   };
 
-  const warrantyLabel = WARRANTY_META[variant.warrantyType]?.short ?? "Warranty";
+  const warranty = WARRANTY_META[variant.warrantyType];
+  const warrantyLabel = warranty?.badge ?? warranty?.label ?? "Warranty";
 
   return (
     <>

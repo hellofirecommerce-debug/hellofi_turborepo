@@ -1,22 +1,18 @@
 import { Banner } from "../shared/Banner";
+import { ProductSection } from "../ProductSections";
 import { TrustBadgeStrip } from "../TrustBadgeStrip";
 import { CategoryGrid } from "../shared/CategoryGrid";
-import { MostLovedSection } from "../MostLovedSection";
 import { ShopByBudget } from "../ShopByBudget";
-import { PhonesPeopleLoveSection } from "../PhonesPeopleLoveSection";
 import { ShopByBrand } from "../ShopByBrand";
-import { TopSellingLaptopsSection } from "../TopSellingLaptopsSection";
 import { LaptopDealsSection } from "../LaptopDealsSection";
 import { QualityGradeSection } from "../QualityGradeSection";
 import { CertificationProcessSection } from "../CertificationProcessSection";
-import { TabletsIpadSection } from "../TabletsIpadSection";
 import { PremiumLuxSection } from "../PremiumLuxSection";
-import { LatestSmartwatchesSection } from "../LatestSmartwatchesSection";
 import { EMIOptionsSection } from "../EMIOptionsSection";
-import { OtherGadgetsSection } from "../OtherGadgetsSection";
 import { CustomerReviewsSection } from "../CustomerReviewsSection";
 import { BlogSection } from "../BlogSection";
-import { PreownedFAQSection } from "../PreownedFAQSection";
+import { FAQSection } from "../../ui/FAQSection";
+import { preownedFAQs } from "../../../lib/content/faqs/general";
 import { CertifiedPreownedSection } from "../CertifiedPreownedSection";
 import { KeyFeaturesSection } from "../KeyFeaturesSection";
 
@@ -38,18 +34,18 @@ export function BuyGadgetsPage({ placement, categorySlug }: Props) {
         <CategoryGrid />
       </div>
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <MostLovedSection categorySlug={categorySlug} />
+        <ProductSection id="mostLoved" categorySlug={categorySlug} />
       </div>
       <ShopByBudget />
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <PhonesPeopleLoveSection />
+        <ProductSection id="phonesPeopleLove" />
       </div>
       <div className="max-w-7xl mx-auto px-4 w-full">
         <ShopByBrand />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <TopSellingLaptopsSection />
+        <ProductSection id="topSellingLaptops" />
       </div>
       <LaptopDealsSection />
       <div className="max-w-7xl mx-auto px-4 w-full">
@@ -59,19 +55,19 @@ export function BuyGadgetsPage({ placement, categorySlug }: Props) {
         <CertificationProcessSection />
       </div>
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <TabletsIpadSection />
+        <ProductSection id="tablets" />
       </div>
       <PremiumLuxSection />
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <LatestSmartwatchesSection />
+        <ProductSection id="smartwatches" />
       </div>
       <EMIOptionsSection />
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <OtherGadgetsSection />
+        <ProductSection id="otherGadgets" />
       </div>
       <CustomerReviewsSection />
       <BlogSection />
-      <PreownedFAQSection />
+      <FAQSection faqs={preownedFAQs} />
       <CertifiedPreownedSection />
       <KeyFeaturesSection />
     </div>

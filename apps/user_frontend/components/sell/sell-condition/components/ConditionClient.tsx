@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { SelectedDeviceBar } from "./SelectedDeviceBar";
 import { ConditionTabs } from "./ConditionTabs";
 import { StepRenderer } from "./StepRenderer";
-import { isStepComplete } from "./stepRules";
+import { buildStepPath, isStepComplete, type Answers } from "./stepRules";
 import { EvaluationSummary } from "./EvaluationSummary";
 import { DynamicConditionModal } from "./DynamicConditionModal";
 
@@ -48,6 +48,10 @@ interface Props {
   changeHref: string;
 }
 
+/** an option that changes the flow (jump to a step / straight to price) */
+const routesFlow = (option: any) =>
+  option?.flowAction === "GO_TO_STEP" || option?.flowAction === "GO_TO_QUOTE";
+
 export function ConditionClient({
   productId,
   variantId,
@@ -59,13 +63,14 @@ export function ConditionClient({
   changeHref,
 }: Props) {
   const router = useRouter();
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [currentStepId, setCurrentStepId] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Answers>({});
 
   const { data: userData, loading: authLoading } = useQuery<any>(GET_ME);
   const isLoggedIn = !!userData?.getUserMe;
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isPendingOrder, setIsPendingOrder] = useState(false);
+  // answers to submit once the user finishes logging in
+  const pendingAnswers = useRef<Answers | null>(null);
 
   const [createOrder, { loading: creatingOrder }] = useMutation<
     CreateSellingOrderResponse,
@@ -75,77 +80,45 @@ export function ConditionClient({
   const [activePopup, setActivePopup] = useState<{
     conditions: any[];
     parentId: string;
+    option: any;
   } | null>(null);
 
   const { data, loading } = useQuery<any>(GET_USER_ASSESSMENT_FLOW, {
     variables: { categorySlug, brandSlug, productSlug },
   });
 
-  const steps = data?.getUserAssessmentFlow?.steps ?? [];
-  const currentStep = steps[currentStepIndex];
+  const steps: any[] = useMemo(
+    () => data?.getUserAssessmentFlow?.steps ?? [],
+    [data],
+  );
+
+  // only the steps this user goes through, given the options they picked
+  const path = useMemo(() => buildStepPath(steps, answers), [steps, answers]);
+  const position = Math.max(
+    0,
+    path.findIndex((s) => s.id === currentStepId),
+  );
+  const currentStep = path[position];
   const stepDone = !!currentStep && isStepComplete(currentStep, answers);
+  const isLast = position === path.length - 1;
 
-  const handleOptionSelect = (
-    conditionId: string,
-    option: any,
-    isMulti: boolean,
-  ) => {
-    setAnswers((prev) => {
-      const current = prev[conditionId] || [];
-
-      if (isMulti) {
-        const updated = current.includes(option.id)
-          ? current.filter((id) => id !== option.id)
-          : [...current, option.id];
-        return { ...prev, [conditionId]: updated };
-      }
-
-      if (option.isRedirect && option.redirectTo) {
-        router.push(option.redirectTo);
-        return prev;
-      }
-
-      if (option.popupConditions && option.popupConditions.length > 0) {
-        setActivePopup({
-          conditions: option.popupConditions,
-          parentId: conditionId,
-        });
-      }
-
-      return { ...prev, [conditionId]: [option.id] };
-    });
-  };
-
-  const handlePopupSelect = (popupConditionId: string, optionId: string) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [popupConditionId]: [optionId],
-    }));
-  };
-
-  const executeOrder = async () => {
+  const executeOrder = async (finalAnswers: Answers) => {
     try {
-      const formattedAnswers: any[] = [];
-      steps.forEach((step: any) => {
-        step.conditions.forEach((condition: any) => {
-          const selectedOptions = answers[condition.id] || [];
-          selectedOptions.forEach((optionId) => {
-            formattedAnswers.push({
+      // send answers only for steps on the user's path (skipped steps are ignored)
+      const formattedAnswers = buildStepPath(steps, finalAnswers).flatMap(
+        (step: any) =>
+          step.conditions.flatMap((condition: any) =>
+            (finalAnswers[condition.id] || []).map((optionId) => ({
               stepId: step.id,
               conditionId: condition.id,
-              optionId: optionId,
-            });
-          });
-        });
-      });
+              optionId,
+            })),
+          ),
+      );
 
       const res = await createOrder({
         variables: {
-          input: {
-            productId,
-            variantId,
-            answers: formattedAnswers,
-          },
+          input: { productId, variantId, answers: formattedAnswers },
         },
       });
 
@@ -159,33 +132,93 @@ export function ConditionClient({
     }
   };
 
-  const goNext = async () => {
+  const submit = (finalAnswers: Answers) => {
+    if (!isLoggedIn) {
+      pendingAnswers.current = finalAnswers;
+      setIsAuthModalOpen(true);
+      return;
+    }
+    executeOrder(finalAnswers);
+  };
+
+  /** go to the next step on the path, or get the price if this was the last one */
+  const advance = (nextAnswers: Answers) => {
+    const nextPath = buildStepPath(steps, nextAnswers);
+    const here = nextPath.findIndex((s) => s.id === currentStep?.id);
+    const nextStep = nextPath[here + 1];
+
+    if (nextStep) {
+      setCurrentStepId(nextStep.id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      submit(nextAnswers);
+    }
+  };
+
+  const handleOptionSelect = (
+    conditionId: string,
+    option: any,
+    isMulti: boolean,
+  ) => {
+    const current = answers[conditionId] || [];
+
+    if (isMulti) {
+      const updated = current.includes(option.id)
+        ? current.filter((id) => id !== option.id)
+        : [...current, option.id];
+      setAnswers({ ...answers, [conditionId]: updated });
+      return;
+    }
+
+    const nextAnswers = { ...answers, [conditionId]: [option.id] };
+    setAnswers(nextAnswers);
+
+    if (option.popupConditions?.length > 0) {
+      // follow-up questions first; routing happens when the popup is completed
+      setActivePopup({ conditions: option.popupConditions, parentId: conditionId, option });
+      return;
+    }
+
+    // routing options move on immediately once the step is answered
+    if (routesFlow(option) && isStepComplete(currentStep, nextAnswers)) {
+      advance(nextAnswers);
+    }
+  };
+
+  const handlePopupSelect = (popupConditionId: string, optionId: string) => {
+    setAnswers((prev) => ({ ...prev, [popupConditionId]: [optionId] }));
+  };
+
+  const closePopup = () => {
+    if (!activePopup) return;
+    const isComplete = activePopup.conditions.every(
+      (popup: any) => (answers[popup.id] || []).length > 0,
+    );
+
+    if (!isComplete) {
+      setAnswers((prev) => {
+        const next = { ...prev };
+        delete next[activePopup.parentId];
+        return next;
+      });
+    } else if (routesFlow(activePopup.option) && isStepComplete(currentStep, answers)) {
+      advance(answers);
+    }
+    setActivePopup(null);
+  };
+
+  const goNext = () => {
     if (!stepDone) {
       toast.error("Please answer all required questions before continuing.");
       return;
     }
-
-    if (currentStepIndex < steps.length - 1) {
-      setCurrentStepIndex((prev) => prev + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    if (!isLoggedIn) {
-      setIsPendingOrder(true);
-      setIsAuthModalOpen(true);
-      return;
-    }
-
-    executeOrder();
+    advance(answers);
   };
 
   if (loading || authLoading)
     return <div className="py-20 text-center">Loading questions...</div>;
   if (!currentStep)
     return <div className="py-20 text-center">No assessment found.</div>;
-
-  const isLast = currentStepIndex === steps.length - 1;
 
   return (
     <div className="mt-4 flex flex-col gap-5 pb-24 lg:pb-0">
@@ -196,9 +229,9 @@ export function ConditionClient({
       />
 
       <ConditionTabs
-        steps={steps}
-        activeIndex={currentStepIndex}
-        onChange={setCurrentStepIndex}
+        steps={path}
+        activeIndex={position}
+        onChange={(i: number) => setCurrentStepId(path[i]?.id ?? null)}
         answers={answers}
       />
 
@@ -206,8 +239,8 @@ export function ConditionClient({
         <div className="flex flex-col gap-6">
           <StepRenderer
             step={currentStep}
-            stepIndex={currentStepIndex}
-            stepCount={steps.length}
+            stepIndex={position}
+            stepCount={path.length}
             answers={answers}
             onSelect={handleOptionSelect}
           />
@@ -218,7 +251,7 @@ export function ConditionClient({
               type="button"
               onClick={goNext}
               disabled={!stepDone || creatingOrder}
-              className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0066FF] text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition hover:bg-[#0057D9] disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sell-blue text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition hover:bg-[#0057D9] disabled:cursor-not-allowed disabled:opacity-50 ${
                 isLast ? "lg:w-56" : ""
               }`}
             >
@@ -232,7 +265,7 @@ export function ConditionClient({
           </div>
         </div>
 
-        <EvaluationSummary answers={answers} steps={steps} />
+        <EvaluationSummary answers={answers} steps={path} />
       </div>
 
       {activePopup && (
@@ -245,20 +278,7 @@ export function ConditionClient({
           popupConditions={activePopup.conditions}
           answers={answers}
           onSelect={handlePopupSelect}
-          onClose={() => {
-            const isComplete = activePopup.conditions.every(
-              (popup: any) => (answers[popup.id] || []).length > 0,
-            );
-
-            if (!isComplete) {
-              setAnswers((prev) => {
-                const newAnswers = { ...prev };
-                delete newAnswers[activePopup.parentId];
-                return newAnswers;
-              });
-            }
-            setActivePopup(null);
-          }}
+          onClose={closePopup}
         />
       )}
 
@@ -266,12 +286,12 @@ export function ConditionClient({
         isOpen={isAuthModalOpen}
         onClose={() => {
           setIsAuthModalOpen(false);
-          setIsPendingOrder(false);
+          pendingAnswers.current = null;
         }}
         onSuccess={() => {
-          if (isPendingOrder) {
-            executeOrder();
-            setIsPendingOrder(false);
+          if (pendingAnswers.current) {
+            executeOrder(pendingAnswers.current);
+            pendingAnswers.current = null;
           }
         }}
       />

@@ -44,6 +44,7 @@ export const GET_SELLING_PRODUCT_BY_SEO_NAME = gql`
       ram
       brand {
         seoName
+        name
       }
       variants {
         id

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Phone, Mail, Clock } from "lucide-react";
 import { motion } from "motion/react";
+import { whatsappHref } from "../../lib/constants/contact";
 
 const COMPANY_LINKS = [
   { label: "About Us", href: "/about" },
@@ -57,7 +58,7 @@ const SOCIAL_LINKS = [
     ),
   },
   {
-    href: "https://wa.me/918150835583",
+    href: whatsappHref(),
     label: "WhatsApp",
     icon: (
       <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">

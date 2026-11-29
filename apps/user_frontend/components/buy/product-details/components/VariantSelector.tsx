@@ -7,15 +7,14 @@ import type {
   BuyingVariantDetail,
 } from "../../../../lib/types/buying/buyingProductDetails.types";
 import {
-  CONDITION_DESCRIPTIONS,
-  CONDITION_META,
   distinctValues,
   exactMatches,
-  formatINR,
   isInStock,
   pickVariant,
   type VariantAttr,
 } from "../../../../lib/utlils/productDetails.utils";
+import { CONDITION_META } from "../../../../lib/constants/buying";
+import { formatINR } from "../../../../lib/utlils/format";
 import { CustomModal } from "../../../ui/CustomModal";
 
 interface Props {
@@ -136,7 +135,7 @@ export function VariantSelector({ variants, selected, onSelect }: Props) {
           {(conditionValues.length ? conditionValues : (Object.keys(CONDITION_META) as BuyingConditionValue[])).map((c) => (
             <li key={c} className="rounded-xl border border-card-border bg-card-surface p-3">
               <p className="text-sm font-semibold text-gray-800">{CONDITION_META[c]?.label ?? c}</p>
-              <p className="mt-0.5 text-xs text-gray-500">{CONDITION_DESCRIPTIONS[c]}</p>
+              <p className="mt-0.5 text-xs text-gray-500">{CONDITION_META[c]?.description}</p>
             </li>
           ))}
         </ul>

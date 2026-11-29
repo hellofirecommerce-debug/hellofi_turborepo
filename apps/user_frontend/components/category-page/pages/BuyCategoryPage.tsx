@@ -1,23 +1,15 @@
 import { Banner } from "../shared/Banner";
-import { TrustBadgeStrip } from "../TrustBadgeStrip";
-import { MostLovedSection } from "../MostLovedSection";
-import { ShopByBudget } from "../ShopByBudget";
+import { ProductSection } from "../ProductSections";
 import { ShopByBrand } from "../ShopByBrand";
 import { QualityGradeSection } from "../QualityGradeSection";
 import { CertificationProcessSection } from "../CertificationProcessSection";
 import { EMIOptionsSection } from "../EMIOptionsSection";
 import { CustomerReviewsSection } from "../CustomerReviewsSection";
 import { BlogSection } from "../BlogSection";
-import { PreownedFAQSection } from "../PreownedFAQSection";
-import { CertifiedPreownedSection } from "../CertifiedPreownedSection";
-import { KeyFeaturesSection } from "../KeyFeaturesSection";
 import { ServiceHighlightsBar } from "../seperate-category/ServiceHighlightsBar";
 import { CategoryGrid } from "../shared/CategoryGrid";
 import { BestSellingPlatformBanner } from "../seperate-category/BestSellingPlatformBanner";
-import { TopSellingAppleDevices } from "../seperate-category/TopSellingAppleDevices";
 import { PriceRangeSection } from "../seperate-category/PriceRangeSection";
-import { TopSellingNonAppleDevices } from "../seperate-category/TopSellingNonAppleDevices";
-import { BrandLogoStrip } from "../seperate-category/BrandLogoStrip";
 import { NotSureWhatToBuySection } from "../seperate-category/seo/NotSureWhatToBuySection";
 import { InstagramChatBanner } from "../seperate-category/InstagramChatBanner";
 
@@ -29,7 +21,8 @@ import { PreownedIntroSection } from "../seperate-category/seo/PreownedIntroSect
 import { WhyBuyPreownedGrid } from "../seperate-category/seo/WhyBuyPreownedGrid";
 import { PreownedQuoteBanner } from "../seperate-category/seo/PreownedQuoteBanner";
 import { PreownedComparisonTable } from "../seperate-category/seo/PreownedComparisonTable";
-import { CategoryFAQSection } from "../seperate-category/CategoryFAQSection";
+import { FAQSection } from "../../ui/FAQSection";
+import { buyingFAQs } from "../../../lib/content/faqs/buying";
 import { CategorySeoContentSection } from "../seperate-category/seo/CategorySeoContentSection";
 import { BuyingGuideSection } from "../seperate-category/seo/BuyingGuideSection";
 import { StatsSection } from "../seperate-category/seo/StatsSection";
@@ -54,19 +47,19 @@ export function BuyCategoryPage({ placement, category }: Props) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <MostLovedSection categorySlug={category} />
+        <ProductSection id="mostLoved" categorySlug={category} />
       </div>
 
       <BestSellingPlatformBanner categorySlug={category} />
 
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <TopSellingAppleDevices categorySlug={category} />
+        <ProductSection id="topSellingApple" categorySlug={category} />
       </div>
 
       <PriceRangeSection categorySlug={category} />
 
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <TopSellingNonAppleDevices categorySlug={category} />
+        <ProductSection id="topSellingNonApple" categorySlug={category} />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 w-full">
@@ -97,7 +90,7 @@ export function BuyCategoryPage({ placement, category }: Props) {
 
       <CustomerReviewsSection />
       <BlogSection />
-      <CategoryFAQSection categorySlug={category} />
+      <FAQSection faqs={buyingFAQs[category]} />
       <PreownedIntroSection categorySlug={category} />
       <WhyBuyPreownedGrid categorySlug={category} />
       <CategorySeoContentSection categorySlug={category} />

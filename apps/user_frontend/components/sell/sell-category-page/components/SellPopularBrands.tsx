@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getBrandsByCategorySeoName } from "../../../../lib/data/brand.data";
 import { Reveal, RevealGroup, RevealItem } from "./Reveal";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 interface Props {
   categorySlug: string;
@@ -38,7 +39,7 @@ export async function SellPopularBrands({ categorySlug }: Props) {
               >
                 <div className="relative h-full w-full">
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_CDN_URL}/${brand.image}`}
+                    src={toImageUrl(brand.image) ?? ""}
                     alt={brand.name}
                     fill
                     className="object-contain grayscale-[0%] transition duration-300 group-hover:scale-110 group-hover:grayscale-0"

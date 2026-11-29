@@ -10,7 +10,6 @@ import {
 import type {
   GetBuyingProductsBySectionData,
   GetBuyingProductsBySectionVars,
-  BuyingProductSection,
 } from "../types/buying/buyingProduct.types";
 import type {
   BuyingProductDetail,
@@ -37,7 +36,7 @@ interface GetAvailableFiltersData {
 
 const GRAPHQL_ENDPOINT = process.env.NEXT_PUBLIC_BACKEND_URL!;
 
-// ── Generic fetcher — used by every section-specific function below ──
+// ── Products for a home/category section (TOP_SELLING, MOST_LOVED, LUXE, …) ──
 async function fetchBySection(variables: GetBuyingProductsBySectionVars) {
   try {
     const res = await fetch(GRAPHQL_ENDPOINT, {
@@ -215,45 +214,6 @@ export const getBuyingProductBySlug = cache(
   },
 );
 
-// ── One exported function per section ──
-
-export async function getMostLovedProducts(categorySlug?: string) {
-  return fetchBySection({ section: "MOST_LOVED", categorySlug });
-}
-
-export async function getTopSellingProducts(categorySlug?: string) {
-  return fetchBySection({ section: "TOP_SELLING", categorySlug });
-}
-
-export async function getTopSellingAppleProducts(categorySlug?: string) {
-  return fetchBySection({ section: "TOP_SELLING_APPLE", categorySlug });
-}
-
-export async function getTopSellingNonAppleProducts(categorySlug?: string) {
-  return fetchBySection({ section: "TOP_SELLING_NON_APPLE", categorySlug });
-}
-
-export async function getGamingLaptops(categorySlug?: string) {
-  return fetchBySection({ section: "GAMING_LAPTOPS", categorySlug });
-}
-
-export async function getTrendingProducts(categorySlug?: string) {
-  return fetchBySection({ section: "TRENDING", categorySlug });
-}
-
-export async function getPeopleLoveProducts(categorySlug?: string) {
-  return fetchBySection({ section: "PEOPLE_LOVE", categorySlug });
-}
-
-export async function getMegaDhamakaProducts(categorySlug?: string) {
-  return fetchBySection({ section: "MEGA_DHAMAKA", categorySlug });
-}
-
-export async function getLuxeProducts(categorySlug?: string) {
-  return fetchBySection({ section: "LUXE", categorySlug });
-}
-
-// ── Generic fallback, in case you need a custom section not listed above ──
 export async function getBuyingProductsBySection(
   variables: GetBuyingProductsBySectionVars,
 ) {

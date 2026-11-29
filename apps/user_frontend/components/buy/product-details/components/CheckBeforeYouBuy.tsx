@@ -11,19 +11,18 @@ import {
   Truck,
   Video,
 } from "lucide-react";
-import { STORE, SUPPORT_PHONE, SUPPORT_WHATSAPP } from "../../../../lib/content/product-details/productDetails.content";
+import {
+  STORE,
+  phoneHref,
+  whatsappHref as waLink,
+} from "../../../../lib/constants/contact";
 
 interface Props {
   productTitle: string;
 }
 
-function waLink(text: string) {
-  const num = SUPPORT_WHATSAPP.replace(/\D/g, "");
-  return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
-}
-
 export function CheckBeforeYouBuy({ productTitle }: Props) {
-  const callHref = SUPPORT_PHONE ? `tel:+${SUPPORT_PHONE.replace(/\D/g, "")}` : undefined;
+  const callHref = phoneHref();
 
   return (
     <section className="overflow-hidden rounded-2xl border border-card-border bg-white">
@@ -151,7 +150,7 @@ export function CheckBeforeYouBuy({ productTitle }: Props) {
         <div className="grid grid-cols-2 gap-3">
           <a
             href={callHref}
-            aria-disabled={!callHref}
+            aria-disabled={callHref === "#"}
             className="flex items-center justify-center gap-2 rounded-xl border-2 border-sell-blue bg-white py-2.5 text-xs font-semibold text-sell-blue transition hover:bg-blue-50 sm:text-sm"
           >
             <Phone size={15} /> Call Store

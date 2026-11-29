@@ -20,7 +20,7 @@ export interface SellingProductDetail {
   hasVariants: boolean;
   isConstantRam: boolean;
   ram: string | null;
-  brand: { seoName: string };
+  brand: { seoName: string; name?: string | null };
   variants: SellingVariantItem[];
 }
 

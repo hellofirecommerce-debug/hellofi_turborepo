@@ -18,3 +18,12 @@ export function buyListingPath(categorySeoName?: string | null) {
 export function buyProductUrl(slug: string, categorySeoName?: string | null) {
   return `${buyListingPath(categorySeoName)}/old-${slug}`;
 }
+
+/** Listing path + breadcrumb label for a category (falls back to all gadgets). */
+export function getCategoryListing(seoName?: string | null, name?: string) {
+  if (seoName && BUY_CATEGORY_LISTING[seoName]) return BUY_CATEGORY_LISTING[seoName];
+  return {
+    path: BUY_ALL_PATH,
+    label: name ? `Refurbished ${name}` : "Refurbished Gadgets",
+  };
+}

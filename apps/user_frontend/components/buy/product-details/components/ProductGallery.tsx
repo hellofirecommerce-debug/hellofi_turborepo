@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import type { BuyingProductImageDetail } from "../../../../lib/types/buying/buyingProductDetails.types";
-import { formatINR, largeImage, thumbImage } from "../../../../lib/utlils/productDetails.utils";
+import { largeImage, thumbImage } from "../../../../lib/utlils/productDetails.utils";
+import { formatINR } from "../../../../lib/utlils/format";
 
 interface Props {
   images: BuyingProductImageDetail[];

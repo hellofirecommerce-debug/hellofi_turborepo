@@ -1,6 +1,6 @@
 import { VideoStory } from "../../components/home/StoriesAndReviewsSection";
 
-const CDN_URL = process.env.NEXT_PUBLIC_CDN_URL;
+import { toImageUrl } from "../utlils/image";
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000/graphql";
 
@@ -51,8 +51,8 @@ export async function fetchHomeVideoStories(): Promise<VideoStory[]> {
       .filter((r) => r.isActive)
       .sort((a, b) => a.priority - b.priority)
       .map((r) => ({
-        videoUrl: `${CDN_URL}/${r.videoUrl}`,
-        thumbnailUrl: `${CDN_URL}/${r.thumbnailUrl}`,
+        videoUrl: toImageUrl(r.videoUrl) ?? "",
+        thumbnailUrl: toImageUrl(r.thumbnailUrl) ?? "",
         title: r.title ?? "",
       }));
   } catch (error) {

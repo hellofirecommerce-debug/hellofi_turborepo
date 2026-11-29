@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Brand } from "../../lib/data/brand.data";
 import { AllBrandsModal } from "./modals/AllBrandsModal";
+import { toImageUrl } from "../../lib/utlils/image";
 
 const BORDER_COLORS = [
   "border-orange-400",
@@ -35,7 +36,7 @@ function BrandCard({
         {brand.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`${process.env.NEXT_PUBLIC_CDN_URL}/${brand.image}`}
+            src={toImageUrl(brand.image) ?? ""}
             alt={brand.name}
             className="w-full h-full object-contain"
           />

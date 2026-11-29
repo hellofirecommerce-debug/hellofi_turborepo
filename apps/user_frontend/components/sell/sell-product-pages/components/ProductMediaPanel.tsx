@@ -4,6 +4,7 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { Users, ShieldCheck, BadgeDollarSign, Zap, Truck } from "lucide-react";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 interface Props {
   image: string;
@@ -18,7 +19,7 @@ export function ProductMediaPanel({
   productName,
   soldBadgeText = "8+ sold this Week",
 }: Props) {
-  const imageSrc = `${process.env.NEXT_PUBLIC_CDN_URL}/${image}`;
+  const imageSrc = (toImageUrl(image) ?? "");
 
   return (
     <div className="w-full">

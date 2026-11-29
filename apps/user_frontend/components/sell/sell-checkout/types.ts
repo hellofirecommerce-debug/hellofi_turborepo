@@ -1,5 +1,14 @@
+import type {
+  OrderAnswer,
+  SellOrderSummary,
+} from "../../../lib/types/selling/sellOrder.types";
+
+export type {
+  OrderAnswer,
+  PaymentMethod,
+} from "../../../lib/types/selling/sellOrder.types";
+
 export type AddressType = "HOME" | "WORK" | "OTHER";
-export type PaymentMethod = "UPI" | "BANK" | "CASH";
 export type PickupMethod = "DOORSTEP" | "DROP_TO_OFFICE";
 
 export interface Address {
@@ -18,19 +27,7 @@ export interface Address {
   isDefault: boolean;
 }
 
-export interface OrderAnswer {
-  conditionId: string;
-  question: string;
-  answer: string;
-}
-
-export interface CheckoutOrder {
-  orderNo: string;
-  orderStatus: string;
-  productName: string;
-  productImage?: string | null;
-  brandName?: string | null;
-  variantName?: string | null;
+export interface CheckoutOrder extends SellOrderSummary {
   totalAmount: number;
   answers: OrderAnswer[];
 }

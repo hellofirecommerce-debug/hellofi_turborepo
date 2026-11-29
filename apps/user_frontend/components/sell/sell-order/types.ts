@@ -1,9 +1,5 @@
-export interface OfferOrder {
-  orderNo: string;
-  orderStatus: string;
-  productName: string;
-  productImage?: string | null;
-  brandName?: string | null;
-  variantName?: string | null;
+import type { SellOrderSummary } from "../../../lib/types/selling/sellOrder.types";
+
+export interface OfferOrder extends SellOrderSummary {
   totalAmount?: number | null;
 }

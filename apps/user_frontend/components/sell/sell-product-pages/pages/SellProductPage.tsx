@@ -1,6 +1,7 @@
 // pages/SellProductPage.tsx
 import { StepperHeader } from "../components/StepperHeader";
-import { ProductBreadcrumb } from "../components/ProductBreadcrumb";
+import { PageBreadcrumb } from "../../../ui/PageBreadcrumb";
+import { sellBreadcrumb } from "../../../../lib/utlils/sellBreadcrumb";
 import { ProductMediaPanel } from "../components/ProductMediaPanel";
 import { VariantSelector } from "../components/VariantSelector";
 import { TrustStrip } from "../components/TrustStrip";
@@ -45,13 +46,15 @@ export function SellProductPage({ categorySlug, brandSlug, product }: Props) {
       <div className="page-bg">
         <StepperHeader currentStep={2} />
         <div className="max-w-7xl mx-auto px-4 w-full py-6">
-          <ProductBreadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Sell Mobile", href: `/${categorySlug}` },
-              { label: brandSlug, href: `/${categorySlug}/${brandSlug}` },
-              { label: product.productName },
-            ]}
+          <PageBreadcrumb
+            animate
+            className="mb-3 sm:mb-6"
+            items={sellBreadcrumb({
+              categorySlug,
+              brandSlug,
+              brandName: product.brand.name,
+              trail: [{ label: product.productName }],
+            })}
           />
 
           <Reveal y={20}>

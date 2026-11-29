@@ -1,4 +1,5 @@
 import { Lock, Smartphone } from "lucide-react";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 interface Props {
   productName: string;
@@ -7,20 +8,13 @@ interface Props {
   totalAmount: number;
 }
 
-const CDN = process.env.NEXT_PUBLIC_CDN_URL ?? "";
-
-const imageUrl = (path?: string | null) => {
-  if (!path) return null;
-  return path.startsWith("http") ? path : `${CDN}/${path}`;
-};
-
 export function OrderProductCard({
   productName,
   variantName,
   productImage,
   totalAmount,
 }: Props) {
-  const src = imageUrl(productImage);
+  const src = toImageUrl(productImage);
 
   return (
     <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">

@@ -8,7 +8,6 @@ import { PremiumSection } from "../components/home/PremiumSection";
 import { WhyHelloFiSection } from "../components/home/WhyHellofiSection";
 import { VideoTestimonialCarousel } from "../components/home/VideoTestimonialCarousel";
 import { StoriesAndReviewsSection } from "../components/home/StoriesAndReviewsSection";
-import { FAQSection } from "../components/home/FAQSection";
 import { SEOContentSection } from "../components/home/SEOContentSection";
 import { fetchHomeVideoStories } from "../lib/data/video-reviews";
 import { HomeFAQSection } from "../components/home/HomeFAQSection";

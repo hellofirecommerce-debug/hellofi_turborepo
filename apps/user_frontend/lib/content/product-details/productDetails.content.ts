@@ -1,21 +1,7 @@
 // lib/content/product-details/productDetails.content.ts
 // Static copy for the product detail page. Everything here is editable
-// marketing / store content that does not come from the backend yet.
-
-// digits with country code in .env, e.g. 91XXXXXXXXXX (same vars as HelpCard)
-export const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "";
-export const SUPPORT_WHATSAPP =
-  process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "918150835583";
-
-export const STORE = {
-  name: "Visit HelloFi Store",
-  shortAddress: "Near Wipro Park, Koramangala, Bengaluru",
-  fullAddress:
-    "1st Floor, No 28, 1st Main Rd, near Wipro Park, 1st Block Koramangala, Bengaluru, Karnataka 560034",
-  hours: "11 AM – 9 PM",
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=HelloFi+Koramangala+Bengaluru",
-};
+// marketing content that does not come from the backend yet.
+// Contact numbers and store details live in lib/constants/contact.ts.
 
 export const POLICIES = [
   {

@@ -1,6 +1,7 @@
 // pages/SellVariantPage.tsx
 import { StepperHeader } from "../components/StepperHeader";
-import { ProductBreadcrumb } from "../components/ProductBreadcrumb";
+import { PageBreadcrumb } from "../../../ui/PageBreadcrumb";
+import { sellBreadcrumb } from "../../../../lib/utlils/sellBreadcrumb";
 import { ProductMediaPanel } from "../components/ProductMediaPanel";
 import { PriceRangeCard } from "../components/PriceRangeCard";
 import { QuickSummarySection } from "../components/seo/QuickSummarySection";
@@ -71,17 +72,21 @@ export function SellVariantPage({
       <div className="page-bg">
         <StepperHeader currentStep={2} />
         <div className="max-w-7xl mx-auto px-4 w-full py-6">
-          <ProductBreadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Sell Mobile", href: `/${categorySlug}` },
-              { label: brandSlug, href: `/${categorySlug}/${brandSlug}` },
-              {
-                label: product.productName,
-                href: `/${categorySlug}/${brandSlug}/${product.productSeoName}`,
-              },
-              { label: title },
-            ]}
+          <PageBreadcrumb
+            animate
+            className="mb-3 sm:mb-6"
+            items={sellBreadcrumb({
+              categorySlug,
+              brandSlug,
+              brandName: product.brand.name,
+              trail: [
+                {
+                  label: product.productName,
+                  href: `/${categorySlug}/${brandSlug}/${product.productSeoName}`,
+                },
+                { label: title },
+              ],
+            })}
           />
           <Reveal y={20}>
             <div className="rounded-none md:rounded-2xl border-0 md:border md:border-gray-200 bg-transparent md:bg-white p-0 md:p-5 lg:p-10">

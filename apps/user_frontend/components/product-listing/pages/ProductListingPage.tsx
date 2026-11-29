@@ -11,7 +11,8 @@ import { ProductGrid } from "../ProductGrid";
 import { GradeExplainerSection } from "../GradeExplainerSection";
 import { BrandComparisonSection } from "../BrandComparisonSection";
 import { PhoneInsightsSection } from "../PhoneInsightsSection";
-import { ListingFAQSection } from "../ListingFAQSection";
+import { FAQSection } from "../../ui/FAQSection";
+import { listingFAQs } from "../../../lib/content/faqs/general";
 
 interface Props {
   categorySlug?: string;
@@ -89,7 +90,7 @@ export async function ProductListingPage({
         <GradeExplainerSection />
         <BrandComparisonSection />
         <PhoneInsightsSection />
-        <ListingFAQSection />
+        <FAQSection faqs={listingFAQs} />
       </div>
 
       <MobileFilterBar filters={filters} />

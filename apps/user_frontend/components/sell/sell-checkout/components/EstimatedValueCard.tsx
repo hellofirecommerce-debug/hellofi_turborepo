@@ -1,5 +1,6 @@
 import { IndianRupee, ShieldCheck, Smartphone } from "lucide-react";
 import type { OrderAnswer } from "../types";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 interface Props {
   price: number;
@@ -8,20 +9,13 @@ interface Props {
   productImage?: string | null;
 }
 
-const CDN = process.env.NEXT_PUBLIC_CDN_URL ?? "";
-
-const imageUrl = (path?: string | null) => {
-  if (!path) return null;
-  return path.startsWith("http") ? path : `${CDN}/${path}`;
-};
-
 export default function EstimatedValueCard({
   price,
   answers,
   productName,
   productImage,
 }: Props) {
-  const src = imageUrl(productImage);
+  const src = toImageUrl(productImage);
 
   return (
     <aside className="rounded-xl border border-blue-100 bg-white p-5 lg:sticky lg:top-24">

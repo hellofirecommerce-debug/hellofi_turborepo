@@ -1,10 +1,6 @@
-export interface FAQ {
-  id: number;
-  question: string;
-  answer: string;
-}
+import type { FAQItem } from "./types";
 
-export const sellingFAQs: Record<string, FAQ[]> = {
+export const sellingFAQs: Record<string, FAQItem[]> = {
   "mobile-phone": [
     {
       id: 1,

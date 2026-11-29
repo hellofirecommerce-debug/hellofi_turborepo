@@ -4,8 +4,7 @@ import { DynamicFunctionalGrid } from "./DynamicFunctionalGrid";
 import { AccessoriesBooleanCard } from "./questioncomponents/AccessoriesBooleanCard";
 import { AccessoriesDropdownCard } from "./questioncomponents/AccessoriesDropdownCard";
 import { AccessoriesRadioQuestion } from "./questioncomponents/AccessoriesRadioQuestion";
-import { BasicYesNoQuestion } from "./questioncomponents/BasicYesNoQuestion";
-import { BasicRadioQuestion } from "./questioncomponents/BasicRadioQuestion";
+import { BasicRadioQuestion, BasicYesNoQuestion } from "./questioncomponents/BasicQuestion";
 import { hasIcon } from "./questioncomponents/accessoryIcons";
 
 interface Props {

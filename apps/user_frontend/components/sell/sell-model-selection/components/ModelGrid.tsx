@@ -10,6 +10,7 @@ import {
   getSellingProductsByBrand,
   type SellingProduct,
 } from "../../../../lib/data/sellingProduct.data";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 interface Props {
   brandSlug: string;
@@ -193,7 +194,7 @@ export function ModelGrid({
                     >
                       <div className="relative w-full aspect-square rounded-xl bg-gray-50 overflow-hidden">
                         <Image
-                          src={`${process.env.NEXT_PUBLIC_CDN_URL}/${product.image}`}
+                          src={toImageUrl(product.image) ?? ""}
                           alt={product.productName}
                           fill
                           className="object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-110"

@@ -2,9 +2,8 @@
 import Link from "next/link";
 import { ProductCarousel } from "./ProductCarousel";
 import type { Product } from "./ProductCard";
-import { calculateDiscount } from "../../lib/utlils/calculateDiscount";
-import { toProduct } from "../../lib/types/buying/buyingProduct.types";
-import { getLuxeProducts } from "../../lib/data/buyingProduct.data";
+import { toProductCard } from "../../lib/utlils/toProductCard";
+import { getBuyingProductsBySection } from "../../lib/data/buyingProduct.data";
 
 const TAGS = [
   "Save up to 30%",
@@ -15,13 +14,11 @@ const TAGS = [
 ];
 
 export async function PremiumLuxSection() {
-  const items = await getLuxeProducts();
+  const items = await getBuyingProductsBySection({ section: "LUXE" });
 
   if (!items.length) return null;
 
-  const products: Product[] = items.map((c) =>
-    toProduct(c, calculateDiscount(c.mrp, c.price).discountPercent),
-  );
+  const products: Product[] = items.map(toProductCard);
 
   return (
     <section className="w-full relative overflow-hidden bg-black">

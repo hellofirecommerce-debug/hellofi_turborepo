@@ -1,3 +1,11 @@
+import type {
+  OrderAnswer,
+  PaymentMethod,
+  SellOrderSummary,
+} from "../../../lib/types/selling/sellOrder.types";
+
+export type { OrderAnswer } from "../../../lib/types/selling/sellOrder.types";
+
 export interface OrderAddress {
   name?: string | null;
   contact?: string | null;
@@ -8,27 +16,15 @@ export interface OrderAddress {
   pinCode?: string | null;
 }
 
-export interface OrderAnswer {
-  conditionId: string;
-  question: string;
-  answer: string;
-}
-
-export interface ConfirmedOrder {
-  orderNo: string;
-  orderStatus: string;
+export interface ConfirmedOrder extends SellOrderSummary {
   createdAt: string; // ISO date-time
-  productName: string;
-  productImage?: string | null;
-  brandName?: string | null;
-  variantName?: string | null;
   totalAmount: number;
   isDropToOffice: boolean;
   pickupISODate?: string | null;
   pickupSlot?: string | null;
   dropToOfficeISODate?: string | null;
   dropToOfficeSlotTimings?: string | null;
-  paymentMethod?: "UPI" | "BANK" | "CASH" | null;
+  paymentMethod?: PaymentMethod | null;
   address?: OrderAddress | null;
   answers: OrderAnswer[];
 }

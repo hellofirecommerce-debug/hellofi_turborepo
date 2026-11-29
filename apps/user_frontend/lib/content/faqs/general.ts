@@ -1,16 +1,44 @@
-// components/category-page/PreownedFAQSection.tsx
-"use client";
+// lib/content/faqs/general.ts
+// FAQs that are not tied to one category.
+import type { FAQItem } from "./types";
 
-import { useState } from "react";
-import { FAQAccordionItem } from "../ui/FAQAccordionItem";
+// Home page
+export const homeFAQs: FAQItem[] = [
+  {
+    id: 1,
+    question:
+      "How do I sell my old phone or laptop on HelloFi and get instant payment?",
+    answer:
+      "Just 3 steps — get an instant price quote on HelloFi.in, schedule a free doorstep pickup, and receive instant payment via UPI or bank transfer on the spot. No bargaining. No hidden deductions.",
+  },
+  {
+    id: 2,
+    question: "What gadgets does HelloFi buy and sell?",
+    answer:
+      "We buy and sell smartphones (iPhone, Samsung, OnePlus, Xiaomi & more), laptops, MacBooks, tablets, iPads, and smartwatches. All sold devices are quality-checked and come with warranty.",
+  },
+  {
+    id: 3,
+    question: "Is it safe to buy a used phone from HelloFi?",
+    answer:
+      "Yes! Every device goes through a 32-point quality check covering display, battery, camera, and all hardware. Devices come with warranty and are factory reset before delivery to protect your data.",
+  },
+  {
+    id: 4,
+    question: "How is the price of my old device calculated?",
+    answer:
+      "Your price is based on brand, model, storage, age, physical condition, and accessories like the original box and charger. The price we quote is exactly what you get paid — no last-minute deductions.",
+  },
+  {
+    id: 5,
+    question: "Does HelloFi offer doorstep pickup — which cities do you serve?",
+    answer:
+      "Yes! HelloFi offers free doorstep pickup across 15+ cities including Bangalore, Hyderabad, Mumbai, Mysore, Bhubaneswar & Agartala.",
+  },
+];
 
-interface FAQItem {
-  id: number;
-  question: string;
-  answer: string;
-}
-
-const PREOWNED_FAQS: FAQItem[] = [
+// Buy category + gadgets pages
+export const preownedFAQs: FAQItem[] = [
   {
     id: 1,
     question:
@@ -108,29 +136,42 @@ const PREOWNED_FAQS: FAQItem[] = [
   },
 ];
 
-export function PreownedFAQSection() {
-  const [openId, setOpenId] = useState<number | null>(null);
-
-  return (
-    <section className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
-      <p className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-primary mb-2">
-        Got Questions?
-      </p>
-      <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-black mb-6 sm:mb-8">
-        Frequently Asked Questions
-      </h2>
-
-      <div className="flex flex-col gap-3 sm:gap-4">
-        {PREOWNED_FAQS.map((faq) => (
-          <FAQAccordionItem
-            key={faq.id}
-            question={faq.question}
-            answer={faq.answer}
-            isOpen={openId === faq.id}
-            onToggle={() => setOpenId(openId === faq.id ? null : faq.id)}
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
+// Product listing page
+export const listingFAQs: FAQItem[] = [
+  {
+    id: 1,
+    question: "Is it worth buying a used mobile online?",
+    answer:
+      "Yes, as long as you are buying from the right place. Platforms like HelloFi inspect and grade every phone before listing it. You get a clear idea of the phone's condition, fair pricing, and with a proper quality check. For most people, a quality preowned phone from a trusted platform is a smarter buy than a brand-new mid-range.",
+  },
+  {
+    id: 2,
+    question: "How long do used smartphones last?",
+    answer:
+      "A well-maintained phone lasts 4 to 6 years from purchase. Buy a one- or two-year-old phone from HelloFi and you are realistically looking at 3 to 4 more good years of use, sometimes longer.",
+  },
+  {
+    id: 3,
+    question: "Which phone brand has the best resale value?",
+    answer:
+      "Apple holds its value better than any other brand. iPhones depreciate slowly, which makes them pricier on the secondhand market but also a smarter buy if you plan to resell later. After Apple, Samsung (S and Z series) and Google Pixel retain value well.",
+  },
+  {
+    id: 4,
+    question: "How much can I save by buying preowned?",
+    answer:
+      "Typically, 30% to 50% off retail. A phone originally priced at Rs. 80,000 could be available on HelloFi for Rs. 40,000 to Rs. 50,000, same hardware, lower price.",
+  },
+  {
+    id: 5,
+    question: "Are preowned phones environmentally friendly?",
+    answer:
+      "Yes. Making a new phone uses a lot of resources. Buying preowned extends the life of an existing device and keeps it out of e-waste. HelloFi is built around exactly this — giving good electronics a second life.",
+  },
+  {
+    id: 6,
+    question: "Which smartphones are best for AI?",
+    answer:
+      "Samsung Galaxy S26 Ultra, iPhone 17 series, Google Pixel 10 series are the top picks right now. All three run on-device AI features. You can find recent-gen models across all three brands on HelloFi at much better prices than buying new.",
+  },
+];

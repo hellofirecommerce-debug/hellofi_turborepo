@@ -8,6 +8,11 @@ import {
   MessageSquareText,
 } from "lucide-react";
 import { Reveal } from "@repo/ui";
+import {
+  STORE,
+  phoneHref as defaultPhoneHref,
+  whatsappHref as defaultWhatsappHref,
+} from "../../../../../lib/constants/contact";
 
 interface Props {
   storeImage?: string;
@@ -20,9 +25,9 @@ interface Props {
 export function VisitStoreSection({
   storeImage = "/images/store/hellofi-store.png",
   cityLabel = "Only for Bangalore Sellers",
-  address = "1st Floor, No 28, 1st Main Rd, near to Wipro park, 1st Block Koramangala, Koramangala, Bengaluru, Karnataka 560034",
-  phoneHref = "tel:+919999999999",
-  whatsappHref = "https://wa.me/919999999999",
+  address = STORE.fullAddress,
+  phoneHref = defaultPhoneHref(),
+  whatsappHref = defaultWhatsappHref(),
 }: Props) {
   return (
     <Reveal

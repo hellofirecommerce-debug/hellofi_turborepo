@@ -1,6 +1,7 @@
 "use client";
 import { Check } from "lucide-react";
 import * as LucideIcons from "lucide-react";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 export function DynamicFunctionalGrid({
   condition,
@@ -40,7 +41,7 @@ export function DynamicFunctionalGrid({
               {/* 👇 Adjusted image size so it fits perfectly */}
               {opt.image ? (
                 <img
-                  src={`${process.env.NEXT_PUBLIC_CDN_URL}/${opt.image}`}
+                  src={toImageUrl(opt.image) ?? ""}
                   alt={opt.label}
                   className="h-16 w-16 object-contain"
                 />

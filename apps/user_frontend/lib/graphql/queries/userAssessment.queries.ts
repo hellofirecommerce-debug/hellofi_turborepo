@@ -32,8 +32,8 @@ export const GET_USER_ASSESSMENT_FLOW = gql`
             id
             label
             image
-            isRedirect
-            redirectTo
+            flowAction
+            nextStepIds
             popupConditions {
               id
               title

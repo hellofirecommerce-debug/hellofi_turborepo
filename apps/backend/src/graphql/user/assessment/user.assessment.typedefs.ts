@@ -3,8 +3,10 @@ export const typeDefs = `#graphql
     id: ID!
     label: String!
     image: String
-    isRedirect: Boolean!
-    redirectTo: String
+    # CONTINUE = next step, GO_TO_STEP = follow nextStepIds then quote,
+    # GO_TO_QUOTE = skip remaining steps and price now
+    flowAction: OptionFlowAction!
+    nextStepIds: [ID!]!
     priority: Int!
     popupConditions: [UserSellingCondition!]!
   }

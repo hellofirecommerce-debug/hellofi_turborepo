@@ -1,36 +1,15 @@
 // lib/utlils/productDetails.utils.ts
+// Pure helpers for the buy product detail page (variants, stock, specs, images).
 import type {
   BuyingConditionValue,
   BuyingProductImageDetail,
   BuyingSpecificationDetail,
   BuyingVariantDetail,
-  BuyingWarrantyValue,
 } from "../types/buying/buyingProductDetails.types";
-import {
-  BUY_ALL_PATH,
-  BUY_CATEGORY_LISTING,
-} from "./buyProductUrl";
+import { CONDITION_ORDER, OS_LABELS } from "../constants/buying";
+import { toImageUrl } from "./image";
 
-// ── Formatting ──
-export function formatINR(value: number | null | undefined) {
-  if (value === null || value === undefined || Number.isNaN(value)) return "";
-  return `₹${Math.round(Number(value)).toLocaleString("en-IN")}`;
-}
-
-export function getDiscount(mrp: number, price: number) {
-  if (!mrp || mrp <= price) return { savings: 0, percent: 0 };
-  const savings = mrp - price;
-  return { savings, percent: Math.round((savings / mrp) * 100) };
-}
-
-// ── Images (same convention as ProductCard: image key prefixed with the CDN) ──
-const CDN = (process.env.NEXT_PUBLIC_CDN_URL ?? "").replace(/\/$/, "");
-
-export function toImageUrl(path?: string | null) {
-  if (!path) return null;
-  return `${CDN}/${path.replace(/^\//, "")}`;
-}
-
+// ── Images ──
 export function largeImage(img: BuyingProductImageDetail) {
   return toImageUrl(img.lg ?? img.md ?? img.sm ?? img.xs);
 }
@@ -39,65 +18,6 @@ export function thumbImage(img: BuyingProductImageDetail) {
   return toImageUrl(img.sm ?? img.xs ?? img.md ?? img.lg);
 }
 
-// ── Enum display metadata ──
-export const CONDITION_META: Record<
-  BuyingConditionValue,
-  { label: string; hint: string }
-> = {
-  BRAND_NEW_UNACTIVATED: {
-    label: "Brand New",
-    hint: "Sealed, never activated",
-  },
-  UNBOXED: { label: "Unboxed", hint: "Opened box, unused" },
-  SUPERB: { label: "Like New", hint: "No visible scratches" },
-  GOOD: { label: "Good", hint: "Minor micro-wear" },
-  FAIR: { label: "Fair", hint: "Visible scratches" },
-  PARTIALLY_FAIR: { label: "Partially Fair", hint: "Noticeable wear" },
-};
-
-// best → worst, used to order condition chips
-export const CONDITION_ORDER: BuyingConditionValue[] = [
-  "BRAND_NEW_UNACTIVATED",
-  "UNBOXED",
-  "SUPERB",
-  "GOOD",
-  "FAIR",
-  "PARTIALLY_FAIR",
-];
-
-export const CONDITION_DESCRIPTIONS: Record<BuyingConditionValue, string> = {
-  BRAND_NEW_UNACTIVATED:
-    "Factory sealed and never activated. Identical to a new device from the store.",
-  UNBOXED: "Box opened but the device is unused. No signs of wear at all.",
-  SUPERB: "Looks and works like new. No scratches visible from arm's length.",
-  GOOD: "Fully functional with light micro-scratches that are hard to notice.",
-  FAIR: "Fully functional with visible scratches or scuffs on the body.",
-  PARTIALLY_FAIR:
-    "Fully functional with noticeable cosmetic wear. Best value for money.",
-};
-
-export const WARRANTY_META: Record<
-  BuyingWarrantyValue,
-  { label: string; short: string }
-> = {
-  HELLOFI_WARRANTY: { label: "HelloFi Warranty", short: "Seller Warranty" },
-  BRAND_WARRANTY: { label: "Brand Warranty", short: "Brand Warranty" },
-  NO_WARRANTY: { label: "No Warranty", short: "No Warranty" },
-};
-
-export const OS_LABELS: Record<string, string> = {
-  WINDOWS: "Windows",
-  MACOS: "macOS",
-};
-
-// ── Category seoName → buy listing URL segment ──
-export function getCategoryListing(seoName?: string | null, name?: string) {
-  if (seoName && BUY_CATEGORY_LISTING[seoName]) return BUY_CATEGORY_LISTING[seoName];
-  return {
-    path: BUY_ALL_PATH,
-    label: name ? `Refurbished ${name}` : "Refurbished Gadgets",
-  };
-}
 
 // ── Stock ──
 export function availableQty(v: BuyingVariantDetail) {

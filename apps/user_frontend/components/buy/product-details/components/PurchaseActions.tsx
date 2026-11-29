@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingBag, Zap } from "lucide-react";
-import { formatINR } from "../../../../lib/utlils/productDetails.utils";
+import { formatINR } from "../../../../lib/utlils/format";
 
 interface Props {
   disabled: boolean;

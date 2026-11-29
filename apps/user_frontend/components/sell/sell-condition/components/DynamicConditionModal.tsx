@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Check, Smartphone, X } from "lucide-react";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 interface Props {
   parentTitle: string;
@@ -40,8 +41,7 @@ const imageSrc = (opt: any): string | null => {
   const raw: string | undefined = opt?.image || opt?.imageUrl || opt?.icon;
   if (!raw || typeof raw !== "string") return null;
   if (/^(https?:)?\/\//.test(raw) || raw.startsWith("data:")) return raw;
-  const base = (process.env.NEXT_PUBLIC_CDN_URL || "").replace(/\/+$/, "");
-  return `${base}/${raw.replace(/^\/+/, "")}`;
+  return toImageUrl(raw);
 };
 
 function OptionImage({ opt }: { opt: any }) {

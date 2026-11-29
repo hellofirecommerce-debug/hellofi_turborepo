@@ -1,6 +1,8 @@
 import { StepperHeader } from "../../sell-product-pages/components/StepperHeader";
-import { ProductBreadcrumb } from "../../sell-product-pages/components/ProductBreadcrumb";
+import { PageBreadcrumb } from "../../../ui/PageBreadcrumb";
+import { sellBreadcrumb } from "../../../../lib/utlils/sellBreadcrumb";
 import { ConditionClient } from "../components/ConditionClient";
+import { toImageUrl } from "../../../../lib/utlils/image";
 
 interface Props {
   categorySlug: string;
@@ -28,13 +30,21 @@ export function SellConditionPage({
     <div className="min-h-dvh bg-[#F8FAFF]">
       <StepperHeader currentStep={3} />
       <div className="mx-auto w-full max-w-5xl px-4 py-6">
-        <ProductBreadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Sell Mobile", href: `/${categorySlug}` },
-            { label: brandSlug, href: `/${categorySlug}/${brandSlug}` },
-            { label: "Device Condition" },
-          ]}
+        <PageBreadcrumb
+          animate
+          className="mb-3 sm:mb-6"
+          items={sellBreadcrumb({
+            categorySlug,
+            brandSlug,
+            brandName: product.brand?.name,
+            trail: [
+              {
+                label: deviceName,
+                href: `/${categorySlug}/${brandSlug}/${variantSlug}`,
+              },
+              { label: "Device Condition" },
+            ],
+          })}
         />
         <ConditionClient
           productId={product.id}
@@ -43,7 +53,7 @@ export function SellConditionPage({
           brandSlug={brandSlug}
           productSlug={variantSlug}
           deviceName={deviceName}
-          image={`${process.env.NEXT_PUBLIC_CDN_URL}/${product.image}`}
+          image={toImageUrl(product.image) ?? ""}
           changeHref={`/${categorySlug}/${brandSlug}/${product.productSeoName}`}
         />
       </div>

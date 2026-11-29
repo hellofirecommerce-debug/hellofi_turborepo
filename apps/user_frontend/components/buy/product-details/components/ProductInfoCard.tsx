@@ -1,11 +1,8 @@
 import { BadgeCheck, Star, Users } from "lucide-react";
 import type { BuyingVariantDetail } from "../../../../lib/types/buying/buyingProductDetails.types";
-import {
-  CONDITION_META,
-  WARRANTY_META,
-  formatINR,
-  getDiscount,
-} from "../../../../lib/utlils/productDetails.utils";
+import { CONDITION_META, WARRANTY_META } from "../../../../lib/constants/buying";
+import { formatINR } from "../../../../lib/utlils/format";
+import { calculateDiscount } from "../../../../lib/utlils/calculateDiscount";
 import { REVIEW_SUMMARY } from "../../../../lib/content/product-details/productDetails.content";
 
 interface Props {
@@ -14,7 +11,7 @@ interface Props {
 }
 
 export function ProductInfoCard({ productName, variant }: Props) {
-  const { savings, percent } = getDiscount(variant.mrp, variant.price);
+  const { savings, discountPercent: percent } = calculateDiscount(variant.mrp, variant.price);
   const condition = CONDITION_META[variant.condition];
   const warranty = WARRANTY_META[variant.warrantyType];
 

@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getActiveBanner } from "../../../lib/data/banner.data";
+import { toImageUrl } from "../../../lib/utlils/image";
 
 interface BannerProps {
   placement: string;
@@ -17,7 +18,7 @@ export async function Banner({ placement }: BannerProps) {
   const content = (
     <>
       <Image
-        src={`${process.env.NEXT_PUBLIC_CDN_URL}/${sm}`}
+        src={toImageUrl(sm) ?? ""}
         alt={alt}
         width={720}
         height={360}
@@ -25,7 +26,7 @@ export async function Banner({ placement }: BannerProps) {
         priority
       />
       <Image
-        src={`${process.env.NEXT_PUBLIC_CDN_URL}/${lg}`}
+        src={toImageUrl(lg) ?? ""}
         alt={alt}
         width={1280}
         height={400}

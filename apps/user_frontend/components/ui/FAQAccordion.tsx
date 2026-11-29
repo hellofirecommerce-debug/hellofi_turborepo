@@ -5,11 +5,7 @@ import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
-export interface FAQItem {
-  id: number;
-  question: string;
-  answer: string;
-}
+import type { FAQItem } from "../../lib/content/faqs/types";
 
 interface FAQAccordionProps {
   faqs: FAQItem[];
