@@ -12,6 +12,8 @@ export type BuyingProductSection =
 export interface BuyingProductCard {
   id: string;
   productName: string;
+  slug: string;
+  category?: { seoName: string } | null;
   brand?: { name: string } | null;
   manualBrand?: string | null;
   storage?: string | null;
@@ -54,6 +56,7 @@ export const WARRANTY_LABELS: Record<string, string> = {
 
 // ── Shared mapper: API card shape → the Product shape ProductCard expects ──
 import type { Product } from "../../../components/category-page/ProductCard";
+import { buyProductUrl } from "../../utlils/buyProductUrl";
 
 export function toProduct(
   c: BuyingProductCard,
@@ -78,6 +81,7 @@ export function toProduct(
     discountPercent,
     emiFrom: c.emiBasePrice ?? 0,
     badge,
+    href: c.slug ? buyProductUrl(c.slug, c.category?.seoName) : undefined,
     image: c.image?.lg ?? c.image?.md ?? undefined,
   };
 }

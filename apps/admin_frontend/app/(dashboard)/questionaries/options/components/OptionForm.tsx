@@ -14,6 +14,11 @@ const selectClass =
 
 const ACTIONS = ["NONE", "INCREMENT", "DECREMENT", "REDIRECT"];
 const SCORE_TYPES = ["PER", "RUPPEE", "MUL"];
+const FLOW_ACTIONS = [
+  { value: "CONTINUE", label: "Continue (normal order)" },
+  { value: "GO_TO_STEP", label: "Go through specific step(s), then quote" },
+  { value: "GO_TO_QUOTE", label: "Go straight to quote page" },
+];
 
 // stored value can be a full URL or a CDN path
 const toImageUrl = (raw?: string | null): string | null => {
@@ -50,8 +55,8 @@ export const OptionForm: React.FC<Props> = ({
     action: initialData?.action ?? "NONE",
     score: initialData?.score ?? 0,
     scoreType: initialData?.scoreType ?? "PER",
-    isRedirect: initialData?.isRedirect ?? false,
-    redirectTo: initialData?.redirectTo ?? "",
+    flowAction: initialData?.flowAction ?? "CONTINUE",
+    nextStepIds: (initialData?.nextStepIds ?? []) as string[],
     priority: initialData?.priority ?? 0,
     title: initialData?.title ?? "",
     description: initialData?.description ?? "",
@@ -107,8 +112,8 @@ export const OptionForm: React.FC<Props> = ({
         action: initialData.action ?? "NONE",
         score: initialData.score ?? 0,
         scoreType: initialData.scoreType ?? "PER",
-        isRedirect: initialData.isRedirect ?? false,
-        redirectTo: initialData.redirectTo ?? "",
+        flowAction: initialData.flowAction ?? "CONTINUE",
+        nextStepIds: (initialData.nextStepIds ?? []) as string[],
         priority: initialData.priority ?? 0,
         title: initialData.title ?? "",
         description: initialData.description ?? "",
@@ -133,9 +138,27 @@ export const OptionForm: React.FC<Props> = ({
     );
   };
 
+  // --- flow step path helpers ---
+  const stepName = (id: string) => {
+    const s = steps.find((x: any) => x.id === id);
+    return s ? `${s.stepNumber ? `${s.stepNumber}. ` : ""}${s.stepName}` : id;
+  };
+  const remainingSteps = steps.filter(
+    (s: any) => !form.nextStepIds.includes(s.id),
+  );
+  const addNextStep = (id: string) =>
+    setForm((p) => ({ ...p, nextStepIds: [...p.nextStepIds, id] }));
+  const removeNextStep = (id: string) =>
+    setForm((p) => ({
+      ...p,
+      nextStepIds: p.nextStepIds.filter((x) => x !== id),
+    }));
+
   const handleSubmit = () => {
     if (!form.label.trim()) return;
     if (!form.conditionId) return;
+    if (form.flowAction === "GO_TO_STEP" && form.nextStepIds.length === 0)
+      return;
 
     const brandVisibility =
       form.brandVisibilityStrategy !== "ALL"
@@ -148,8 +171,8 @@ export const OptionForm: React.FC<Props> = ({
       action: form.action,
       score: form.score,
       scoreType: form.scoreType,
-      isRedirect: form.isRedirect,
-      redirectTo: form.redirectTo || undefined,
+      flowAction: form.flowAction,
+      nextStepIds: form.flowAction === "GO_TO_STEP" ? form.nextStepIds : [],
       priority: form.priority,
       title: form.title || undefined,
       description: form.description || undefined,
@@ -220,7 +243,7 @@ export const OptionForm: React.FC<Props> = ({
             onChange={(e) => {
               setAssessmentId(e.target.value);
               setStepId("");
-              setForm((p) => ({ ...p, conditionId: "" }));
+              setForm((p) => ({ ...p, conditionId: "", nextStepIds: [] }));
               setSelectedBrandIds([]);
             }}
             className={selectClass}
@@ -395,37 +418,92 @@ export const OptionForm: React.FC<Props> = ({
         onToggle={toggleBrand}
       />
 
+      {/* --- Flow control (replaces redirect checkbox + URL) --- */}
       <div className="flex flex-col gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
-        <div className="flex items-center gap-3">
-          <input
-            type="checkbox"
-            id="isRedirect"
-            checked={form.isRedirect}
+        <div className="flex flex-col gap-1.5">
+          <Label>When this option is selected →</Label>
+          <select
+            value={form.flowAction}
             onChange={(e) =>
-              setForm((p) => ({ ...p, isRedirect: e.target.checked }))
+              setForm((p) => ({
+                ...p,
+                flowAction: e.target.value,
+                nextStepIds:
+                  e.target.value === "GO_TO_STEP" ? p.nextStepIds : [],
+              }))
             }
-            className="w-4 h-4 rounded border-gray-300 text-[rgb(33,76,123)]"
-          />
-          <label
-            htmlFor="isRedirect"
-            className="text-sm font-medium text-gray-700 cursor-pointer"
+            className={selectClass}
           >
-            Redirect to Quote Page if selected?
-          </label>
+            {FLOW_ACTIONS.map((f) => (
+              <option key={f.value} value={f.value}>
+                {f.label}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {form.isRedirect && (
-          <div className="flex flex-col gap-1.5">
+        {form.flowAction === "GO_TO_STEP" && (
+          <div className="flex flex-col gap-2">
             <Label>
-              Redirect URL <span className="text-red-500">*</span>
+              Steps to visit (in order), then quote{" "}
+              <span className="text-red-500">*</span>
             </Label>
-            <Input
-              placeholder="e.g. /quote-page"
-              value={form.redirectTo}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, redirectTo: e.target.value }))
-              }
-            />
+
+            {!assessmentId && (
+              <p className="text-[11px] text-gray-500">
+                Select an assessment above to load its steps.
+              </p>
+            )}
+
+            {form.nextStepIds.length > 0 && (
+              <ol className="flex flex-col gap-1">
+                {form.nextStepIds.map((id, i) => (
+                  <li
+                    key={id}
+                    className="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <span>
+                      {i + 1}. {stepName(id)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeNextStep(id)}
+                      className="text-red-500 text-xs hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+                <li className="px-3 py-1 text-[11px] text-gray-500">
+                  → then Quote page
+                </li>
+              </ol>
+            )}
+
+            {assessmentId && remainingSteps.length > 0 && (
+              <select
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) addNextStep(e.target.value);
+                }}
+                className={selectClass}
+              >
+                <option value="">+ Add a step…</option>
+                {remainingSteps.map((s: any) => (
+                  <option key={s.id} value={s.id}>
+                    {s.stepNumber ? `${s.stepNumber}. ` : ""}
+                    {s.stepName}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {form.flowAction === "GO_TO_STEP" &&
+              form.nextStepIds.length === 0 && (
+                <p className="text-[11px] text-red-500">
+                  Add at least one step.
+                </p>
+              )}
           </div>
         )}
       </div>

@@ -1,16 +1,21 @@
 // lib/data/buyingProduct.data.ts
+import { cache } from "react";
 import {
   GET_BUYING_PRODUCTS_BY_SECTION,
   GET_AVAILABLE_FILTERS,
   GET_FILTERED_BUYING_PRODUCTS,
   GET_BUYING_PRODUCT_BY_SLUG,
-} from "../graphql/queires/buyingProduct.queries";
+} from "../graphql/queries/buyingProduct.queries";
 
 import type {
   GetBuyingProductsBySectionData,
   GetBuyingProductsBySectionVars,
   BuyingProductSection,
 } from "../types/buying/buyingProduct.types";
+import type {
+  BuyingProductDetail,
+  GetBuyingProductBySlugData,
+} from "../types/buying/buyingProductDetails.types";
 
 export interface AvailableFilters {
   categories: { id: string; name: string; seoName: string }[];
@@ -167,37 +172,48 @@ export async function getFilteredBuyingProductsClient(filter: any) {
 }
 
 // ── Single product by slug (the product detail page) ──
-export async function getBuyingProductBySlug(slug: string) {
-  try {
-    const res = await fetch(GRAPHQL_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: GET_BUYING_PRODUCT_BY_SLUG.loc?.source.body,
-        variables: { slug },
-      }),
-      next: { revalidate: 300 },
-    });
+// Cached for 5 minutes (PRODUCT_DETAIL_REVALIDATE) in Next's data cache, and
+// wrapped in React `cache()` so generateMetadata + the page share one request
+// per render. Revalidate on demand with: revalidateTag(`buying-product:${slug}`)
+const PRODUCT_DETAIL_REVALIDATE = 300; // 5 minutes
 
-    if (!res.ok) {
-      console.error("getBuyingProductBySlug: HTTP error", res.status);
+export const getBuyingProductBySlug = cache(
+  async (slug: string): Promise<BuyingProductDetail | null> => {
+    try {
+      const res = await fetch(GRAPHQL_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: GET_BUYING_PRODUCT_BY_SLUG.loc?.source.body,
+          variables: { slug },
+        }),
+        next: {
+          revalidate: PRODUCT_DETAIL_REVALIDATE,
+          tags: ["buying-product", `buying-product:${slug}`],
+        },
+      });
+
+      if (!res.ok) {
+        console.error("getBuyingProductBySlug: HTTP error", res.status);
+        return null;
+      }
+
+      const json: { data?: GetBuyingProductBySlugData; errors?: unknown } =
+        await res.json();
+
+      // backend returns an error when the product is not found
+      if (json.errors) {
+        console.error("getBuyingProductBySlug: GraphQL errors", json.errors);
+        return null;
+      }
+
+      return json.data?.getBuyingProductBySlug ?? null;
+    } catch (error) {
+      console.error("getBuyingProductBySlug: fetch failed", error);
       return null;
     }
-
-    const json = await res.json();
-
-    // backend returns an error when the product is not found
-    if (json.errors) {
-      console.error("getBuyingProductBySlug: GraphQL errors", json.errors);
-      return null;
-    }
-
-    return json.data?.getBuyingProductBySlug ?? null;
-  } catch (error) {
-    console.error("getBuyingProductBySlug: fetch failed", error);
-    return null;
-  }
-}
+  },
+);
 
 // ── One exported function per section ──
 

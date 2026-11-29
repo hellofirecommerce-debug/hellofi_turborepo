@@ -9,6 +9,10 @@ export const GET_BUYING_PRODUCTS_BY_SECTION = gql`
     getBuyingProductsBySection(section: $section, categorySlug: $categorySlug) {
       id
       productName
+      slug
+      category {
+        seoName
+      }
       brand {
         name
       }
@@ -64,6 +68,9 @@ export const GET_FILTERED_BUYING_PRODUCTS = gql`
         productName
         productSubtitle
         slug
+        category {
+          seoName
+        }
         brand {
           id
           name
@@ -97,7 +104,6 @@ export const GET_BUYING_PRODUCT_BY_SLUG = gql`
       slug
       manualBrand
       featuredSection
-      defaultVariantId
       brand {
         id
         name
@@ -120,8 +126,8 @@ export const GET_BUYING_PRODUCT_BY_SLUG = gql`
         price
         mrp
         emiBasePrice
-        availableQuantity
-        inStock
+        quantity
+        reservedQuantity
         productSpec
         condition
         availability
@@ -144,12 +150,12 @@ export const GET_BUYING_PRODUCT_BY_SLUG = gql`
           isDefault
         }
       }
-      specificationGroups {
+      specifications {
+        id
+        key
+        value
         group
-        items {
-          key
-          value
-        }
+        sortOrder
       }
     }
   }

@@ -883,6 +883,12 @@ model BrandVisibility {
   @@map("brand_visibilities")
 }
 
+enum OptionFlowAction {
+  CONTINUE // normal order
+  GO_TO_STEP // follow this option's custom step path, then quote
+  GO_TO_QUOTE // straight to quote page
+}
+
 model SellingOption {
   id          String       @id @default(uuid())
   conditionId String
@@ -890,21 +896,19 @@ model SellingOption {
   action      OptionAction @default(NONE)
   score       Int          @default(0)
   scoreType   ScoreType    @default(PER)
-  isRedirect  Boolean      @default(false)
-  redirectTo  String?
   priority    Int          @default(0)
   title       String?
   description String?
   isSelected  Boolean      @default(false)
+  image       String?
 
-  image String?
+  // --- Flow control ---
+  flowAction  OptionFlowAction @default(CONTINUE)
+  nextStepIds String[]         @default([]) // ordered path to follow, then quote
 
-  // Brand visibility (same table as conditions)
   brandVisibilityStrategy BrandVisibilityStrategy @default(ALL)
   brandVisibility         BrandVisibility[]
-
-  // Link to the popup condition
-  popupConditions SellingCondition[] @relation("OptionPopup")
+  popupConditions         SellingCondition[]      @relation("OptionPopup")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -25,10 +25,9 @@ export const RuleTriggersEditor: React.FC<Props> = ({ triggers, onChange }) => {
   const addTrigger = () =>
     onChange([...triggers, { conditionId: "", optionId: "", logic: "OR" }]);
 
-  const update = (i: number, key: string, value: string) => {
-    onChange(
-      triggers.map((t, idx) => (idx === i ? { ...t, [key]: value } : t)),
-    );
+  // merge any number of keys in ONE update (avoids stale double-writes)
+  const patch = (i: number, changes: Partial<Trigger>) => {
+    onChange(triggers.map((t, idx) => (idx === i ? { ...t, ...changes } : t)));
   };
 
   const remove = (i: number) =>
@@ -60,10 +59,10 @@ export const RuleTriggersEditor: React.FC<Props> = ({ triggers, onChange }) => {
               <Label className="text-xs">Condition</Label>
               <select
                 value={t.conditionId}
-                onChange={(e) => {
-                  update(i, "conditionId", e.target.value);
-                  update(i, "optionId", "");
-                }}
+                onChange={(e) =>
+                  // set condition AND reset option in a single update
+                  patch(i, { conditionId: e.target.value, optionId: "" })
+                }
                 className="w-full h-9 px-3 text-sm border border-gray-300 rounded-md"
               >
                 <option value="">Select</option>
@@ -78,7 +77,7 @@ export const RuleTriggersEditor: React.FC<Props> = ({ triggers, onChange }) => {
               <Label className="text-xs">Option</Label>
               <select
                 value={t.optionId}
-                onChange={(e) => update(i, "optionId", e.target.value)}
+                onChange={(e) => patch(i, { optionId: e.target.value })}
                 className="w-full h-9 px-3 text-sm border border-gray-300 rounded-md"
               >
                 <option value="">Select</option>
@@ -93,7 +92,7 @@ export const RuleTriggersEditor: React.FC<Props> = ({ triggers, onChange }) => {
               <Label className="text-xs">Logic</Label>
               <select
                 value={t.logic}
-                onChange={(e) => update(i, "logic", e.target.value)}
+                onChange={(e) => patch(i, { logic: e.target.value })}
                 className="w-full h-9 px-3 text-sm border border-gray-300 rounded-md"
               >
                 <option value="OR">OR</option>

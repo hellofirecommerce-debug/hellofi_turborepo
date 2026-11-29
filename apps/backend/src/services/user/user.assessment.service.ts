@@ -125,8 +125,8 @@ class UserAssessmentService {
                 id: opt.id,
                 label: opt.label,
                 image: opt.image,
-                isRedirect: opt.isRedirect,
-                redirectTo: opt.redirectTo,
+                flowAction: opt.flowAction,
+                nextStepIds: opt.nextStepIds,
                 priority: opt.priority,
                 popupConditions: opt.popupConditions
                   .filter((popup) =>
@@ -156,6 +156,8 @@ class UserAssessmentService {
                         id: subOpt.id,
                         label: subOpt.label,
                         image: subOpt.image,
+                        flowAction: subOpt.flowAction,
+                        nextStepIds: subOpt.nextStepIds,
                         priority: subOpt.priority,
                       })),
                   })),

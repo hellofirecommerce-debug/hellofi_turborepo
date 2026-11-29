@@ -3,6 +3,10 @@ import React, { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import { Input, Label, Button } from "@repo/ui";
 import { GET_CONDITIONS } from "../../../../../lib/graphql/queries/condition.queries";
+import {
+  GET_ASSESSMENTS,
+  GET_STEPS,
+} from "../../../../../lib/graphql/queries/assessment.queries";
 import { RuleTriggersEditor } from "./RuleTriggersEditor";
 
 const selectClass =
@@ -42,15 +46,41 @@ export const PricingRuleForm: React.FC<Props> = ({
 
   const [triggers, setTriggers] = useState<any[]>(initialData?.triggers ?? []);
 
-  const { data: condData } = useQuery<any>(GET_CONDITIONS, {
-    variables: { filter: { pageSize: 500 } },
+  // UI-only cascade filters — not part of the rule payload
+  const [assessmentId, setAssessmentId] = useState<string>(
+    initialData?.condition?.step?.assessment?.id ?? "",
+  );
+  const [stepId, setStepId] = useState<string>(
+    initialData?.condition?.step?.id ?? "",
+  );
+
+  // 1. assessments
+  const { data: assessmentData } = useQuery<any>(GET_ASSESSMENTS);
+  const assessments = assessmentData?.getAssessments?.items ?? [];
+
+  // 2. steps of the chosen assessment
+  const { data: stepData, loading: stepsLoading } = useQuery<any>(GET_STEPS, {
+    variables: { assessmentId },
+    skip: !assessmentId,
   });
-  const conditions = condData?.getConditions?.items ?? [];
+  const steps = assessmentId ? (stepData?.getSteps?.items ?? []) : [];
+
+  // 3. conditions of the chosen step
+  const { data: condData, loading: condLoading } = useQuery<any>(
+    GET_CONDITIONS,
+    {
+      variables: { filter: { stepId, pageSize: 500 } },
+      skip: !stepId,
+    },
+  );
+  const conditions = stepId ? (condData?.getConditions?.items ?? []) : [];
 
   useEffect(() => {
     if (initialData) {
       setForm((p) => ({ ...p, ...initialData }));
       if (initialData.triggers) setTriggers(initialData.triggers);
+      setAssessmentId(initialData.condition?.step?.assessment?.id ?? "");
+      setStepId(initialData.condition?.step?.id ?? "");
     }
   }, [initialData]);
 
@@ -61,25 +91,90 @@ export const PricingRuleForm: React.FC<Props> = ({
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6 flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <Label>
-          Applies To Condition <span className="text-red-500">*</span>
-        </Label>
-        <select
-          value={form.conditionId}
-          onChange={(e) =>
-            setForm((p) => ({ ...p, conditionId: e.target.value }))
-          }
-          disabled={isEdit}
-          className={`${selectClass} ${isEdit ? "opacity-60" : ""}`}
-        >
-          <option value="">Select condition</option>
-          {conditions.map((c: any) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Label>
+            Assessment <span className="text-red-500">*</span>
+          </Label>
+          <select
+            value={assessmentId}
+            onChange={(e) => {
+              setAssessmentId(e.target.value);
+              setStepId("");
+              setForm((p) => ({ ...p, conditionId: "" }));
+            }}
+            disabled={isEdit}
+            className={`${selectClass} ${isEdit ? "opacity-60 bg-gray-50" : ""}`}
+          >
+            <option value="">Select assessment</option>
+            {assessments.map((a: any) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+                {a.category?.name ? ` — ${a.category.name}` : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label>
+            Step <span className="text-red-500">*</span>
+          </Label>
+          <select
+            value={stepId}
+            onChange={(e) => {
+              setStepId(e.target.value);
+              setForm((p) => ({ ...p, conditionId: "" }));
+            }}
+            disabled={isEdit || !assessmentId}
+            className={`${selectClass} ${
+              isEdit || !assessmentId ? "opacity-60 bg-gray-50" : ""
+            }`}
+          >
+            <option value="">
+              {!assessmentId
+                ? "Select assessment first"
+                : stepsLoading
+                  ? "Loading steps..."
+                  : "Select step"}
             </option>
-          ))}
-        </select>
+            {steps.map((s: any) => (
+              <option key={s.id} value={s.id}>
+                {s.stepNumber ? `${s.stepNumber}. ` : ""}
+                {s.stepName}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label>
+            Applies To Condition <span className="text-red-500">*</span>
+          </Label>
+          <select
+            value={form.conditionId}
+            onChange={(e) =>
+              setForm((p) => ({ ...p, conditionId: e.target.value }))
+            }
+            disabled={isEdit || !stepId}
+            className={`${selectClass} ${
+              isEdit || !stepId ? "opacity-60 bg-gray-50" : ""
+            }`}
+          >
+            <option value="">
+              {!stepId
+                ? "Select step first"
+                : condLoading
+                  ? "Loading conditions..."
+                  : "Select condition"}
+            </option>
+            {conditions.map((c: any) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

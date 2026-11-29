@@ -1,6 +1,6 @@
 // src/components/auth/hooks/useAuthCheck.ts
 import { useQuery } from "@apollo/client/react";
-import { GET_ME } from "../../../lib/graphql/queires/userAuth.queries";
+import { GET_ME } from "../../../lib/graphql/queries/userAuth.queries";
 
 export function useAuthCheck() {
   const { data, loading, refetch } = useQuery<any>(GET_ME, {

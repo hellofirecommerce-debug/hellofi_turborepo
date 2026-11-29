@@ -1,7 +1,7 @@
 import {
   GET_IN_STOCK_BRANDS,
   GET_BRANDS_BY_CATEGORY,
-} from "../graphql/queires/brand.queries";
+} from "../graphql/queries/brand.queries";
 
 export interface Brand {
   id: string;

@@ -10,7 +10,7 @@ import { AuthModal } from "../../../auth/AuthModal";
 import {
   GET_CHECKOUT_ORDER,
   GET_MY_ADDRESSES,
-} from "../../../../lib/graphql/queires/checkout.queries";
+} from "../../../../lib/graphql/queries/checkout.queries";
 import { PLACE_SELLING_ORDER } from "../../../../lib/graphql/mutations/checkout.mutations";
 import type {
   Address,

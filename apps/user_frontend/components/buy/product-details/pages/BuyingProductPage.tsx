@@ -1,55 +1,41 @@
+// components/buy/product-details/pages/BuyingProductPage.tsx
 import { notFound } from "next/navigation";
 import { getBuyingProductBySlug } from "../../../../lib/data/buyingProduct.data";
+import { ProductBreadcrumb } from "../components/ProductBreadcrumb";
+import { ProductDetailsClient } from "../components/ProductDetailsClient";
+import { getCategoryListing } from "../../../../lib/utlils/productDetails.utils";
 
-export async function BuyingProductPage({
-  productSlug,
-}: {
+interface Props {
   productSlug: string;
-}) {
-  const product = await getBuyingProductBySlug(productSlug);
-  if (!product) notFound();
+  sku?: string;
+}
 
-  const variants: any[] = product.variants ?? [];
-  const specs: any[] = product.specifications ?? [];
+export async function BuyingProductPage({ productSlug, sku }: Props) {
+  // cached for 5 minutes (see lib/data/buyingProduct.data.ts)
+  const product = await getBuyingProductBySlug(productSlug);
+  if (!product || product.variants.length === 0) notFound();
+
+  const listing = getCategoryListing(product.category?.seoName, product.category?.name);
+  const brandName = product.brand?.name ?? product.manualBrand ?? null;
+
+  const crumbs = [
+    { label: "Home", href: "/" },
+    { label: listing.label, href: listing.path },
+    ...(brandName
+      ? [{ label: brandName, href: `${listing.path}?brand=${encodeURIComponent(brandName)}` }]
+      : []),
+    { label: product.productName },
+  ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-semibold text-gray-900">{product.name}</h1>
-      <p className="text-sm text-gray-500 mt-1">
-        {product.brand?.name} · {product.category?.name}
-      </p>
-
-      {/* Variants */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {variants.map((v) => (
-          <div key={v.id} className="border rounded-lg p-4">
-            <p className="font-medium text-gray-800">
-              {[v.ram, v.storage, v.color].filter(Boolean).join(" / ")}
-            </p>
-            <p className="text-lg font-semibold mt-1">
-              ₹{Number(v.price).toLocaleString("en-IN")}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Specifications */}
-      {specs.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-lg font-semibold mb-3">Specifications</h2>
-          <div className="border rounded-lg divide-y">
-            {specs.map((s) => (
-              <div
-                key={s.id ?? s.key}
-                className="flex justify-between p-3 text-sm"
-              >
-                <span className="text-gray-500">{s.key}</span>
-                <span className="text-gray-800">{s.value}</span>
-              </div>
-            ))}
-          </div>
+    <div className="page-bg">
+      {/* pb leaves room for the fixed mobile purchase bar */}
+      <div className="mx-auto max-w-7xl px-4 pt-4 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pb-12">
+        <ProductBreadcrumb items={crumbs} />
+        <div className="mt-3 sm:mt-4">
+          <ProductDetailsClient product={product} initialSku={sku} />
         </div>
-      )}
+      </div>
     </div>
   );
 }

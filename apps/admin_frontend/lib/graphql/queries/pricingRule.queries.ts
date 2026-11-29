@@ -54,9 +54,21 @@ export const GET_CONDITION_RULE_BY_ID = gql`
       ruleLogic
       ruleBrandStrategy
       targetConditionId
+      targetOptionId
       highestScoreType
       highestAction
-      targetOptionId
+      condition {
+        id
+        title
+        step {
+          id
+          stepName
+          assessment {
+            id
+            name
+          }
+        }
+      }
       triggers {
         id
         conditionId

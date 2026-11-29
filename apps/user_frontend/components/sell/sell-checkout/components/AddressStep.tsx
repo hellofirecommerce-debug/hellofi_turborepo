@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useApolloClient, useMutation } from "@apollo/client/react";
 import { ArrowRight, Plus } from "lucide-react";
 import { DELETE_ADDRESS } from "../../../../lib/graphql/mutations/checkout.mutations";
-import { CHECK_PINCODE } from "../../../../lib/graphql/queires/checkout.queries";
+import { CHECK_PINCODE } from "../../../../lib/graphql/queries/checkout.queries";
 import type { Address, AreaInfo } from "../types";
 import { AddressCard } from "./AddressCard";
 import { AddressModal } from "./AddressModal";

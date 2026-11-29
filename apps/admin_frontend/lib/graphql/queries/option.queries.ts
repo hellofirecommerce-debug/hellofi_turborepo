@@ -10,8 +10,8 @@ export const GET_OPTIONS = gql`
         score
         scoreType
         priority
-        isRedirect
-        redirectTo
+        flowAction
+        nextStepIds
         brandVisibilityStrategy
         condition {
           id
@@ -52,8 +52,8 @@ export const GET_OPTION_BY_ID = gql`
       score
       image
       scoreType
-      isRedirect
-      redirectTo
+      flowAction
+      nextStepIds
       priority
       title
       description

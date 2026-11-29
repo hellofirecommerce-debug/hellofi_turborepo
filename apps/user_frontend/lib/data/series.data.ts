@@ -1,4 +1,4 @@
-import { GET_SERIES_BY_BRAND } from "../graphql/queires/series.queries";
+import { GET_SERIES_BY_BRAND } from "../graphql/queries/series.queries";
 
 export interface Series {
   id: string;

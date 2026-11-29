@@ -80,7 +80,11 @@ export default async function DynamicSecondLevelRoute({
     // /buy-used-mobile-phones/old-apple-iphone-17e-preowned → product page
     if (slug2.startsWith("old-")) {
       const productSlug = slug2.replace(/^old-/, ""); // apple-iphone-17e-preowned
-      return <BuyingProductPage productSlug={productSlug} />;
+      const sku =
+        typeof resolvedSearchParams.sku === "string"
+          ? resolvedSearchParams.sku
+          : undefined;
+      return <BuyingProductPage productSlug={productSlug} sku={sku} />;
     }
 
     // otherwise (brand etc.) → product listing

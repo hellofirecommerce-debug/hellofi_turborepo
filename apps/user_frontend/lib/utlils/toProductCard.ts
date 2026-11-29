@@ -2,6 +2,7 @@
 import type { BuyingProductCard } from "../types/buying/buyingProduct.types";
 import type { Product } from "../../components/category-page/ProductCard";
 import { calculateDiscount } from "./calculateDiscount";
+import { buyProductUrl } from "./buyProductUrl";
 
 const CONDITION_LABELS: Record<string, string> = {
   UNBOXED: "Unboxed",
@@ -39,5 +40,6 @@ export function toProductCard(c: BuyingProductCard): Product {
     discountPercent,
     emiFrom: c.emiBasePrice ?? 0,
     badge,
+    href: c.slug ? buyProductUrl(c.slug, c.category?.seoName) : undefined,
   };
 }

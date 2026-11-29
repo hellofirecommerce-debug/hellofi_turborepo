@@ -556,7 +556,6 @@ class UserBuyingProductService {
         return throwNotFoundError("Product not found");
       }
 
-      // internal inventory link is never sent to the storefront
       return {
         ...product,
         variants: product.variants.map((v) => ({

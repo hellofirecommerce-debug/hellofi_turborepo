@@ -10,12 +10,28 @@ import {
 } from "@repo/validations";
 
 const ruleInclude = {
-  condition: { select: { id: true, title: true } },
+  condition: {
+    select: {
+      id: true,
+      title: true,
+      step: {
+        select: {
+          id: true,
+          stepName: true,
+          assessment: { select: { id: true, name: true } },
+        },
+      },
+    },
+  },
   targetCondition: { select: { id: true, title: true } },
   targetOption: { select: { id: true, label: true } },
   triggers: true,
   ruleBrands: true,
 };
+
+// empty string / whitespace → null, so optional FK columns stay NULL
+const cleanFk = (v?: string | null): string | null =>
+  v && v.trim() !== "" ? v : null;
 
 class AdminPricingRuleService {
   // ─────────────────────────────────────────────
@@ -78,6 +94,8 @@ class AdminPricingRuleService {
       return await prisma.conditionRule.create({
         data: {
           ...data,
+          targetConditionId: cleanFk(data.targetConditionId),
+          targetOptionId: cleanFk(data.targetOptionId),
           triggers: triggers
             ? { create: triggers.map((t) => ({ ...t })) }
             : undefined,
@@ -105,6 +123,12 @@ class AdminPricingRuleService {
         where: { id },
         data: {
           ...data,
+          ...(data.targetConditionId !== undefined && {
+            targetConditionId: cleanFk(data.targetConditionId),
+          }),
+          ...(data.targetOptionId !== undefined && {
+            targetOptionId: cleanFk(data.targetOptionId),
+          }),
           triggers: triggers
             ? { create: triggers.map((t) => ({ ...t })) }
             : undefined,

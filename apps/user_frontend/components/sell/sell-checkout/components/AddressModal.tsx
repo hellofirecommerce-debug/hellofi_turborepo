@@ -7,7 +7,7 @@ import {
   CREATE_ADDRESS,
   UPDATE_ADDRESS,
 } from "../../../../lib/graphql/mutations/checkout.mutations";
-import { CHECK_PINCODE } from "../../../../lib/graphql/queires/checkout.queries";
+import { CHECK_PINCODE } from "../../../../lib/graphql/queries/checkout.queries";
 import type { Address, AddressType } from "../types";
 
 interface Props {

@@ -1,5 +1,5 @@
 // lib/data/banner.data.ts
-import { GET_ACTIVE_BANNER } from "../graphql/queires/banner.queries";
+import { GET_ACTIVE_BANNER } from "../graphql/queries/banner.queries";
 
 export interface ActiveBanner {
   id: string;

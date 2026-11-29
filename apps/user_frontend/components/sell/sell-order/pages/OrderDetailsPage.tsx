@@ -5,7 +5,7 @@ import { useQuery } from "@apollo/client/react";
 import { Lock } from "lucide-react";
 import { useAuthCheck } from "../../../auth/hooks/useAuthCheck";
 import { AuthModal } from "../../../auth/AuthModal";
-import { GET_SELLING_ORDER } from "../../../../lib/graphql/queires/order.queries";
+import { GET_SELLING_ORDER } from "../../../../lib/graphql/queries/order.queries";
 import { OrderOfferView } from "../components/OrderOfferView";
 
 interface Props {

@@ -1,7 +1,7 @@
 import {
   GET_SELLING_PRODUCT_BY_SEO_NAME,
   GET_SELLING_PRODUCTS_BY_BRAND,
-} from "../graphql/queires/sellingProduct.queries";
+} from "../graphql/queries/sellingProduct.queries";
 
 export interface SellingVariantItem {
   id: string;

@@ -7,7 +7,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import { Button, PlaceholderCard } from "@repo/ui";
 import { useQuery } from "@apollo/client/react";
-import { GET_BUYING_PRODUCTS_BY_SECTION } from "../../lib/graphql/queires/buyingProduct.queries";
+import { GET_BUYING_PRODUCTS_BY_SECTION } from "../../lib/graphql/queries/buyingProduct.queries";
 import {
   type GetBuyingProductsBySectionData,
   type GetBuyingProductsBySectionVars,

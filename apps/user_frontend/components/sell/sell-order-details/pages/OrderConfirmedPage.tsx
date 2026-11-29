@@ -6,7 +6,7 @@ import { useQuery } from "@apollo/client/react";
 import { Home, Lock, Truck } from "lucide-react";
 import { useAuthCheck } from "../../../auth/hooks/useAuthCheck";
 import { AuthModal } from "../../../auth/AuthModal";
-import { GET_ORDER_DETAILS } from "../../../../lib/graphql/queires/orderDetails.queries";
+import { GET_ORDER_DETAILS } from "../../../../lib/graphql/queries/orderDetails.queries";
 import type { ConfirmedOrder } from "../types";
 import { ConfirmationHeader } from "../components/ConfirmationHeader";
 import { OrderInfoCard } from "../components/OrderInfoCard";

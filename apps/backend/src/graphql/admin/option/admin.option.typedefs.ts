@@ -12,6 +12,12 @@ export const typeDefs = `#graphql
     MUL
   }
 
+  enum OptionFlowAction {
+    CONTINUE
+    GO_TO_STEP
+    GO_TO_QUOTE
+  }
+
   type SellingOption {
     id: ID!
     conditionId: String!
@@ -19,8 +25,8 @@ export const typeDefs = `#graphql
     action: OptionAction!
     score: Int!
     scoreType: ScoreType!
-    isRedirect: Boolean!
-    redirectTo: String
+    flowAction: OptionFlowAction!
+    nextStepIds: [String!]!
     priority: Int!
     title: String
     description: String
@@ -76,8 +82,8 @@ export const typeDefs = `#graphql
     action: OptionAction
     score: Int
     scoreType: ScoreType
-    isRedirect: Boolean
-    redirectTo: String
+    flowAction: OptionFlowAction
+    nextStepIds: [String!]
     priority: Int
     title: String
     description: String
@@ -93,8 +99,8 @@ export const typeDefs = `#graphql
     action: OptionAction
     score: Int
     scoreType: ScoreType
-    isRedirect: Boolean
-    redirectTo: String
+    flowAction: OptionFlowAction
+    nextStepIds: [String!]
     priority: Int
     title: String
     description: String

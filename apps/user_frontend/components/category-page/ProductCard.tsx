@@ -1,6 +1,7 @@
 // components/product-carousel/ProductCard.tsx
 import { Heart } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export interface Product {
   id: string;
@@ -14,6 +15,8 @@ export interface Product {
   discountPercent: number;
   emiFrom: number;
   badge?: "Brand Warranty" | "Seller Warranty" | "Just In";
+  /** product detail page: /buy-used-<category>/old-<slug> */
+  href?: string;
 }
 
 const BADGE_STYLES: Record<string, string> = {
@@ -44,6 +47,7 @@ export function ProductCard({
     discountPercent,
     emiFrom,
     badge,
+    href,
   } = product;
 
   const isDark = variant === "dark";
@@ -53,7 +57,7 @@ export function ProductCard({
     <div
       className={`${
         fullWidth ? "w-full" : "shrink-0 w-[220px] sm:w-[250px] lg:w-[280px]"
-      } rounded-xl cursor-pointer overflow-hidden border ${
+      } relative rounded-xl cursor-pointer overflow-hidden border ${
         isDark || isFlash ? "" : "bg-card-surface border-card-border"
       }`}
       style={
@@ -64,6 +68,15 @@ export function ProductCard({
             : undefined
       }
     >
+      {/* stretched link: whole card opens the product page; wishlist (z-10) stays clickable */}
+      {href && (
+        <Link
+          href={href}
+          aria-label={`View ${name}`}
+          className="absolute inset-0"
+          style={{ zIndex: 5 }}
+        />
+      )}
       <div
         className={`relative aspect-square flex items-center justify-center ${
           isDark ? "" : isFlash ? "bg-white" : "bg-gray-200"

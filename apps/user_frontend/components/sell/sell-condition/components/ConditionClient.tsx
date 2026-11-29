@@ -12,8 +12,8 @@ import { isStepComplete } from "./stepRules";
 import { EvaluationSummary } from "./EvaluationSummary";
 import { DynamicConditionModal } from "./DynamicConditionModal";
 
-import { GET_USER_ASSESSMENT_FLOW } from "../../../../lib/graphql/queires/userAssessment.queries";
-import { GET_ME } from "../../../../lib/graphql/queires/userAuth.queries";
+import { GET_USER_ASSESSMENT_FLOW } from "../../../../lib/graphql/queries/userAssessment.queries";
+import { GET_ME } from "../../../../lib/graphql/queries/userAuth.queries";
 import { CREATE_SELLING_ORDER } from "../../../../lib/graphql/mutations/userAuth.mutations";
 import { AuthModal } from "../../../auth/AuthModal";
 

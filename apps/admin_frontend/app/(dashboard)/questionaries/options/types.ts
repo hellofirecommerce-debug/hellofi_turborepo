@@ -6,8 +6,8 @@ export interface Option {
   score: number;
   scoreType: string;
   priority: number;
-  isRedirect: boolean;
-  redirectTo?: string;
+  flowAction: "CONTINUE" | "GO_TO_STEP" | "GO_TO_QUOTE";
+  nextStepIds: string[];
   condition?: {
     id: string;
     title: string;
@@ -17,7 +17,6 @@ export interface Option {
       assessment?: { id: string; name: string };
     };
   };
-  // 👇 CHANGE TO PLURAL ARRAY
   popupConditions?: {
     id: string;
     title: string;
