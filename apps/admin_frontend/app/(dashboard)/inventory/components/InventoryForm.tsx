@@ -28,9 +28,13 @@ interface Category {
 
 type InventoryFormData = CreateInventoryProductInput;
 
+// brand dropdown option that switches to typing a brand name
+const OTHER_BRAND = "__other__";
+
 const initialForm: InventoryFormData = {
   imeiOrSerial: "",
   brandId: "",
+  manualBrand: "",
   categoryId: "",
   purchaseDate: "",
   productName: "",
@@ -120,6 +124,8 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
 
   // ── original bills ──
   const [billFiles, setBillFiles] = useState<File[]>([]);
+  // true = brand is typed (not in the Brand list) → form.manualBrand is used
+  const [typedBrand, setTypedBrand] = useState(false);
   const [removedBillIds, setRemovedBillIds] = useState<string[]>([]);
   const existingBills = (editData?.originalBills ?? [])
     .filter((b) => !removedBillIds.includes(b.id))
@@ -168,7 +174,8 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
     if (editData) {
       setForm({
         imeiOrSerial: editData.imeiOrSerial,
-        brandId: editData.brandId,
+        brandId: editData.brandId ?? "",
+        manualBrand: editData.manualBrand ?? "",
         categoryId: editData.categoryId,
         purchaseDate: (editData.purchaseDate ?? "").split("T")[0] ?? "",
         productName: editData.productName,
@@ -204,8 +211,20 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
       });
       setBillFiles([]);
       setRemovedBillIds([]);
+      setTypedBrand(!editData.brandId && !!editData.manualBrand);
     }
   }, [editData]);
+
+  const handleBrandSelect = (value: string) => {
+    const typed = value === OTHER_BRAND;
+    setTypedBrand(typed);
+    // a brand is either picked from the list or typed — never both
+    setForm((prev) => ({
+      ...prev,
+      brandId: typed ? "" : value,
+      manualBrand: typed ? prev.manualBrand : "",
+    }));
+  };
 
   const handleChange = (key: keyof InventoryFormData, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -268,6 +287,8 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
               onChange={(e) => {
                 handleChange("categoryId", e.target.value);
                 handleChange("brandId", "");
+                handleChange("manualBrand", "");
+                setTypedBrand(false);
               }}
               className={selectClass}
             >
@@ -289,8 +310,8 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
             </Label>
             <select
               title="Select brand"
-              value={form.brandId}
-              onChange={(e) => handleChange("brandId", e.target.value)}
+              value={typedBrand ? OTHER_BRAND : (form.brandId ?? "")}
+              onChange={(e) => handleBrandSelect(e.target.value)}
               disabled={!form.categoryId}
               className={`${selectClass} ${!form.categoryId ? "opacity-50 cursor-not-allowed" : ""}`}
             >
@@ -302,7 +323,17 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
                   {b.name}
                 </option>
               ))}
+              <option value={OTHER_BRAND}>Other: type brand name</option>
             </select>
+            {typedBrand && (
+              <Input
+                value={form.manualBrand ?? ""}
+                onChange={(e) => handleChange("manualBrand", e.target.value)}
+                placeholder="Enter brand name, e.g. boAt, Noise"
+                maxLength={100}
+                autoFocus
+              />
+            )}
           </div>
 
           {/* 3 — Product Name */}

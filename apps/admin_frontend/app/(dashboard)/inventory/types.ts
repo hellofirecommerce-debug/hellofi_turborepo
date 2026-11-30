@@ -2,7 +2,9 @@ export interface InventoryProduct {
   id: string;
   imeiOrSerial: string;
   orderId: string;
-  brandId: string;
+  brandId?: string | null;
+  // typed brand name when the brand is not in the Brand list
+  manualBrand?: string | null;
   categoryId: string;
   purchaseDate: string;
   productName: string;
@@ -66,7 +68,7 @@ export interface InventoryProduct {
   storage: string;
   createdAt: string;
   updatedAt: string;
-  brand: { id: string; name: string; image: string };
+  brand?: { id: string; name: string; image: string } | null;
   category: { id: string; name: string };
 }
 

@@ -24,7 +24,11 @@ export default function AddInventoryClient({ cities }: { cities: string[] }) {
       variables: {
         input: {
           imeiOrSerial: formData.imeiOrSerial,
-          brandId: formData.brandId,
+          brandId: formData.brandId || undefined,
+          // typed brand name, only when no brand was picked from the list
+          manualBrand: formData.brandId
+            ? undefined
+            : formData.manualBrand?.trim() || undefined,
           categoryId: formData.categoryId,
           purchaseDate: formData.purchaseDate,
           productName: formData.productName,

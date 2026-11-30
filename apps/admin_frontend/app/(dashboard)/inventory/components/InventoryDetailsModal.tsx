@@ -117,7 +117,7 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
               Purchase Details
             </h3>
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              <Field label="Brand" value={product.brand?.name} />
+              <Field label="Brand" value={product.brand?.name ?? product.manualBrand ?? undefined} />
               <Field label="Category" value={product.category?.name} />
               <Field label="Purchase Date" value={fmt(product.purchaseDate)} />
               <Field label="Cost Price" value={money(product.costPrice)} />

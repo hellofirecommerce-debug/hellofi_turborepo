@@ -23,6 +23,9 @@ import {
 
 interface InventoryStatus {}
 
+// typed brand name → trimmed value, or null when empty
+const resolveManualBrand = (name?: string | null) => name?.trim() || null;
+
 const inventoryInclude = {
   brand: true,
   category: true,
@@ -211,6 +214,12 @@ class AdminInventoryService {
               },
               {
                 productName: {
+                  contains: filter.search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                manualBrand: {
                   contains: filter.search,
                   mode: "insensitive" as const,
                 },
@@ -634,7 +643,7 @@ class AdminInventoryService {
 
     try {
       const validated = validateOrThrow(createInventoryProductSchema, input);
-      const { brandId, categoryId, ...rest } = validated;
+      const { brandId, categoryId, manualBrand, ...rest } = validated;
 
       if (originalBills.length > MAX_ORIGINAL_BILLS) {
         return throwInputError(
@@ -676,6 +685,8 @@ class AdminInventoryService {
           // relations are connected, not set as raw ids
           category: { connect: { id: categoryId } },
           ...(brandId && { brand: { connect: { id: brandId } } }),
+          // typed brand only when no Brand row was picked
+          manualBrand: brandId ? null : resolveManualBrand(manualBrand),
           // bills were uploaded, so the product has its original bill
           ...(uploaded.length > 0 && {
             hasOriginalBill: true,
@@ -702,7 +713,7 @@ class AdminInventoryService {
 
     try {
       const validated = validateOrThrow(updateInventoryProductSchema, input);
-      const { id, brandId, categoryId, ...updateData } = validated;
+      const { id, brandId, categoryId, manualBrand, ...updateData } = validated;
 
       const product = await prisma.inventoryProduct.findUnique({
         where: { id },
@@ -772,6 +783,10 @@ class AdminInventoryService {
               ? { connect: { id: brandId } }
               : { disconnect: true },
           }),
+          // picking a Brand clears the typed name; otherwise keep what was typed
+          ...(brandId
+            ? { manualBrand: null }
+            : manualBrand !== undefined && { manualBrand: resolveManualBrand(manualBrand) }),
           ...(uploaded.length > 0 && { hasOriginalBill: true }),
           ...(hasBillsOp && { originalBills: billsOp }),
           ...extraUpdate,

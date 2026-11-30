@@ -38,7 +38,9 @@ enum InventoryStatus {
     id: ID!
     imeiOrSerial: String!
     orderId: String!
-    brandId: String!
+    brandId: String
+    # typed brand name when the brand is not in the Brand table
+    manualBrand: String
     categoryId: String!
     purchaseDate: DateTime!
     productName: String!
@@ -121,7 +123,8 @@ enum InventoryStatus {
 
   input CreateInventoryProductInput {
     imeiOrSerial: String!
-    brandId: String!
+    brandId: String
+    manualBrand: String
     categoryId: String!
     purchaseDate: DateTime!
     productName: String!
@@ -151,7 +154,8 @@ enum InventoryStatus {
   input UpdateInventoryProductInput {
   id: ID!
   imeiOrSerial: String!
-  brandId: String!
+  brandId: String
+  manualBrand: String
   categoryId: String!
   purchaseDate: DateTime!
   productName: String!
@@ -217,10 +221,11 @@ type InventoryProductForInvoice {
   storage: String
   costPrice: Float!
   otherCharges: Float!
-  brandId: String!
+  brandId: String
+  manualBrand: String
   categoryId: String!
-  brand: Brand!
-  category: Category!
+  brand: Brand
+  category: Category
   status: String!
   isEligible: Boolean!
   ineligibleReason: String

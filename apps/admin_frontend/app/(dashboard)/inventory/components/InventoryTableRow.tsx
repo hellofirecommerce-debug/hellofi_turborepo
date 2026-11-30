@@ -96,7 +96,7 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
           )}
         </div>
       </TableCell>
-      <TableCell className="text-gray-500">{product.brand?.name}</TableCell>
+      <TableCell className="text-gray-500">{product.brand?.name ?? product.manualBrand ?? "—"}</TableCell>
       <TableCell className="text-gray-500">{product.category?.name}</TableCell>
 
       {/* Location */}

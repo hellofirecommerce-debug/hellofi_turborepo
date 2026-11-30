@@ -326,8 +326,10 @@ model InventoryProduct {
   otherCharges        Decimal  @default(0)
   sellingOtherCharges Decimal  @default(0)
 
-  brandId    String?
-  categoryId String
+  // brand: a Brand row (brandId) OR a typed name for brands not in the Brand table
+  brandId     String?
+  manualBrand String?
+  categoryId  String
 
   customerName    String
   customerEmail   String?

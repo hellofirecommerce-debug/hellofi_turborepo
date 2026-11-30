@@ -30,8 +30,15 @@ export const createInventoryProductSchema = z.object({
   // Identifiers
   imeiOrSerial: z.string().min(1, "IMEI or serial is required"),
 
-  // Category + Brand
+  // Category + Brand — pick a Brand (brandId) OR type a name (manualBrand)
+  // for brands that are not in the Brand table; brandId wins if both are sent
   brandId: z.string().optional(),
+  manualBrand: z
+    .string()
+    .trim()
+    .max(100, "Brand name is too long")
+    .optional()
+    .nullable(),
   categoryId: z.string().min(1, "Category is required"),
 
   // Purchase Details

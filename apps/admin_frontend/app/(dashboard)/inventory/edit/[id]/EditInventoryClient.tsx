@@ -49,7 +49,9 @@ export default function EditInventoryClient({ cities }: { cities: string[] }) {
         input: {
           id: input.id,
           imeiOrSerial: input.imeiOrSerial,
-          brandId: input.brandId,
+          brandId: input.brandId ?? "",
+          // typed brand name, only when no brand was picked from the list
+          manualBrand: input.brandId ? null : input.manualBrand?.trim() || null,
           categoryId: input.categoryId,
           purchaseDate: input.purchaseDate,
           productName: input.productName,

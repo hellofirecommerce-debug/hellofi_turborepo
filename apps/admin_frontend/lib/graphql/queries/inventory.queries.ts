@@ -8,6 +8,7 @@ export const GET_INVENTORY_PRODUCTS = gql`
         imeiOrSerial
         orderId
         brandId
+        manualBrand
         categoryId
         purchaseDate
         productName
@@ -93,6 +94,7 @@ export const GET_INVENTORY_PRODUCT_BY_ID = gql`
       imeiOrSerial
       orderId
       brandId
+      manualBrand
       categoryId
       purchaseDate
       productName
@@ -184,6 +186,7 @@ export const GET_INVENTORY_PRODUCT_FOR_INVOICE = gql`
       costPrice
       otherCharges
       brandId
+      manualBrand
       categoryId
       status
       isEligible
