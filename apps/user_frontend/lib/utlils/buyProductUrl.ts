@@ -2,10 +2,10 @@
 // Category seoName → buy listing path (mirrors BUY_MAP in app/[slug]/[slug2]/page.tsx)
 
 export const BUY_CATEGORY_LISTING: Record<string, { path: string; label: string }> = {
-  "mobile-phone": { path: "/buy-used-mobile-phones", label: "Refurbished Phones" },
-  laptop: { path: "/buy-used-laptops", label: "Refurbished Laptops" },
-  tablet: { path: "/buy-used-tablets", label: "Refurbished Tablets" },
-  "smart-watch": { path: "/buy-used-smartwatches", label: "Refurbished Smartwatches" },
+  "mobile-phone": { path: "/buy-used-mobile-phones", label: "Preowned Phones" },
+  laptop: { path: "/buy-used-laptops", label: "Preowned Laptops" },
+  tablet: { path: "/buy-used-tablets", label: "Preowned Tablets" },
+  "smart-watch": { path: "/buy-used-smartwatches", label: "Preowned Smartwatches" },
 };
 
 export const BUY_ALL_PATH = "/buy-used-gadgets";
@@ -24,6 +24,6 @@ export function getCategoryListing(seoName?: string | null, name?: string) {
   if (seoName && BUY_CATEGORY_LISTING[seoName]) return BUY_CATEGORY_LISTING[seoName];
   return {
     path: BUY_ALL_PATH,
-    label: name ? `Refurbished ${name}` : "Refurbished Gadgets",
+    label: name ? `Preowned ${name}` : "Preowned Gadgets",
   };
 }
