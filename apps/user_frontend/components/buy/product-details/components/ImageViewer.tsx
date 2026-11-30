@@ -16,8 +16,10 @@ interface Props {
   onClose: () => void;
 }
 
-const LENS = 240; // desktop magnifier size (px)
-const LENS_ZOOM = 2.5;
+// desktop magnifier: 200px rounded lens showing the image at 500%,
+// free to reach every edge of the image (half the lens may overhang)
+const LENS = 200;
+const LENS_BG_SIZE = "500%";
 const MAX_ZOOM = 4;
 const TAP_ZOOM = 2.5;
 
@@ -33,6 +35,16 @@ export function ImageViewer({ images, index, productName, onIndexChange, onClose
   const src = current ? largeImage(current) : null;
 
   const go = (dir: 1 | -1) => count > 1 && onIndexChange((index + dir + count) % count);
+
+  // keep the active thumbnail in view (mobile strip / desktop list)
+  const thumbsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    thumbsRef.current?.children[index]?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  }, [index]);
 
   // portal target + body scroll lock + keyboard
   useEffect(() => {
@@ -58,14 +70,15 @@ export function ImageViewer({ images, index, productName, onIndexChange, onClose
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 lg:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${productName} images`}
     >
+      {/* full screen on mobile; centred max-w-6xl card on desktop */}
       <div
-        className="relative flex h-full max-h-[860px] w-full max-w-[1350px] flex-col overflow-hidden rounded-2xl bg-white lg:h-[88vh] lg:flex-row lg:rounded-3xl"
+        className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-white lg:h-[90vh] lg:max-h-[800px] lg:max-w-6xl lg:flex-row lg:rounded-2xl lg:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -77,8 +90,8 @@ export function ImageViewer({ images, index, productName, onIndexChange, onClose
           <X size={24} />
         </button>
 
-        {/* ── Main image ── */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-3 pt-16 lg:p-12">
+        {/* ── Main image: 65% on desktop, divider on the right ── */}
+        <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-3 pt-14 lg:w-[65%] lg:flex-none lg:border-r lg:border-black lg:py-2 lg:pl-2 lg:pr-8">
           {src && (
             <ZoomableImage
               key={src}
@@ -114,10 +127,13 @@ export function ImageViewer({ images, index, productName, onIndexChange, onClose
           </p>
         </div>
 
-        {/* ── Thumbnails: strip on mobile, 2-column grid on desktop ── */}
+        {/* ── Thumbnails: strip on mobile, wrapping list on desktop (35%) ── */}
         {count > 1 && (
-          <div className="shrink-0 border-t border-card-border lg:w-[360px] lg:border-l lg:border-t-0 lg:border-gray-800 lg:my-10">
-            <div className="scrollbar-hide flex gap-2 overflow-x-auto p-3 lg:grid lg:max-h-full lg:grid-cols-2 lg:content-start lg:gap-3 lg:overflow-y-auto lg:px-10 lg:pt-14">
+          <div className="shrink-0 border-t border-card-border lg:flex lg:w-[35%] lg:min-h-0 lg:flex-col lg:border-t-0 lg:pl-8 lg:pt-14">
+            <div
+              ref={thumbsRef}
+              className="scrollbar-hide flex gap-2 overflow-x-auto p-2 lg:flex-wrap lg:content-start lg:overflow-y-auto lg:overflow-x-hidden lg:p-0 lg:pb-2"
+            >
               {images.map((img, i) => {
                 const thumb = thumbImage(img);
                 return (
@@ -127,10 +143,10 @@ export function ImageViewer({ images, index, productName, onIndexChange, onClose
                     aria-label={`Show image ${i + 1}`}
                     aria-current={i === index}
                     onClick={() => onIndexChange(i)}
-                    className={`h-20 w-24 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-white p-1.5 transition lg:h-[126px] lg:w-full ${
+                    className={`h-[94px] w-[94px] shrink-0 cursor-pointer overflow-hidden rounded-lg bg-white p-1.5 transition ${
                       i === index
-                        ? "border-sell-blue"
-                        : "border-card-border hover:border-gray-300"
+                        ? "border-2 border-sell-blue"
+                        : "border-[1.5px] border-gray-300 hover:border-gray-400"
                     }`}
                   >
                     {thumb && (
@@ -169,15 +185,22 @@ function ZoomableImage({
   const imgRef = useRef<HTMLImageElement>(null);
 
   // ── desktop magnifier ──
-  const [lens, setLens] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  // bg = cursor position in % of the image; left/top = lens box, centred on the
+  // cursor and allowed to overhang by half so every edge can be magnified
+  const [lens, setLens] = useState<{ bg: string; left: number; top: number } | null>(null);
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || !imgRef.current) return;
-    const r = imgRef.current.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    if (x < 0 || y < 0 || x > r.width || y > r.height) return setLens(null);
-    setLens({ x, y, w: r.width, h: r.height });
+    const { left, top, width, height } = imgRef.current.getBoundingClientRect();
+    const mx = e.clientX - left;
+    const my = e.clientY - top;
+    if (mx < 0 || my < 0 || mx > width || my > height) return setLens(null);
+
+    setLens({
+      bg: `${(mx / width) * 100}% ${(my / height) * 100}%`,
+      left: clamp(mx - LENS / 2, -LENS / 2, width - LENS / 2),
+      top: clamp(my - LENS / 2, -LENS / 2, height - LENS / 2),
+    });
   };
 
   // ── touch zoom / pan ──
@@ -274,21 +297,6 @@ function ZoomableImage({
     }
   };
 
-  // lens placement: centred on the cursor, kept inside the image
-  const lensStyle = lens && (() => {
-    const cx = clamp(lens.x, LENS / 2, lens.w - LENS / 2);
-    const cy = clamp(lens.y, LENS / 2, lens.h - LENS / 2);
-    return {
-      left: cx - LENS / 2,
-      top: cy - LENS / 2,
-      width: LENS,
-      height: LENS,
-      backgroundImage: `url("${src}")`,
-      backgroundSize: `${lens.w * LENS_ZOOM}px ${lens.h * LENS_ZOOM}px`,
-      backgroundPosition: `${-(lens.x * LENS_ZOOM - LENS / 2)}px ${-(lens.y * LENS_ZOOM - LENS / 2)}px`,
-    };
-  })();
-
   return (
     <div
       className="relative flex h-full w-full touch-none select-none items-center justify-center overflow-hidden"
@@ -304,20 +312,26 @@ function ZoomableImage({
           draggable={false}
           onPointerMove={onPointerMove}
           onPointerLeave={() => setLens(null)}
-          className={`max-h-[calc(100dvh-220px)] max-w-full rounded-2xl object-contain lg:max-h-[calc(88vh-6rem)] lg:rounded-3xl ${
+          className={`max-h-[calc(100dvh-190px)] max-w-full cursor-crosshair rounded-2xl object-contain lg:max-h-[70vh] ${
             touching ? "" : "transition-transform duration-150 ease-out"
-          } ${
-            lens ? "cursor-none" : "cursor-zoom-in"
           }`}
           style={{
             transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
           }}
         />
-        {lensStyle && (
+        {lens && (
           <div
             aria-hidden
-            className="pointer-events-none absolute hidden rounded-2xl border border-white/70 bg-no-repeat shadow-2xl lg:block"
-            style={lensStyle}
+            className="pointer-events-none absolute hidden rounded-2xl bg-no-repeat shadow-xl lg:block"
+            style={{
+              width: LENS,
+              height: LENS,
+              left: lens.left,
+              top: lens.top,
+              backgroundImage: `url("${src}")`,
+              backgroundSize: LENS_BG_SIZE,
+              backgroundPosition: lens.bg,
+            }}
           />
         )}
       </div>
