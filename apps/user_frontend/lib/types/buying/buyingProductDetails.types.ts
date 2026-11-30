@@ -22,7 +22,6 @@ export interface BuyingProductImageDetail {
   lg?: string | null;
   alt?: string | null;
   priority: number;
-  isDefault: boolean;
 }
 
 export interface BuyingVariantDetail {

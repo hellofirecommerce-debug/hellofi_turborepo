@@ -537,8 +537,11 @@ class UserBuyingProductService {
           variants: {
             orderBy: [{ price: "asc" }, { id: "asc" }],
             include: {
+              // gallery images only — the default (card/thumbnail) image is
+              // for listings and is not shown on the product page
               images: {
-                orderBy: [{ isDefault: "desc" }, { priority: "asc" }],
+                where: { isDefault: false },
+                orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
               },
             },
           },

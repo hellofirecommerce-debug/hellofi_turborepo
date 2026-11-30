@@ -1,9 +1,9 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { CalendarDays, Search, X } from "lucide-react";
-import { Button, Input } from "@repo/ui";
-import { useDebounce } from "use-debounce";
+import React, { useState } from "react";
+import { CalendarDays, X } from "lucide-react";
+import { Button } from "@repo/ui";
 import { toast } from "sonner";
+import { SearchInput } from "../../../../../components/filters/SearchInput";
 import { OrderFilterState, TimelineStatusOption } from "../types";
 import { DATE_FILTER_OPTIONS, MONTHS, dateFilterLabel } from "../helpers";
 
@@ -20,35 +20,6 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({
   </div>
 );
 
-// search box: applies 500ms after you stop typing
-const DebouncedSearch: React.FC<{
-  value: string;
-  onCommit: (v: string) => void;
-  placeholder: string;
-}> = ({ value, onCommit, placeholder }) => {
-  const [text, setText] = useState(value);
-  const [debounced] = useDebounce(text, 500);
-
-  useEffect(() => {
-    if (debounced !== value) onCommit(debounced);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
-
-  return (
-    <div className="relative">
-      <Search
-        size={15}
-        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-      />
-      <Input
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={placeholder}
-        className="pl-9 w-full h-10"
-      />
-    </div>
-  );
-};
 
 interface Props {
   value: OrderFilterState; // applied filter (lives in the page)
@@ -104,23 +75,23 @@ export const SellingOrderFilterBar: React.FC<Props> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* row 1 */}
         <Field label="Order No">
-          <DebouncedSearch
+          <SearchInput
             value={value.orderNo}
-            onCommit={(v) => onChange({ orderNo: v })}
+            onChange={(v) => onChange({ orderNo: v ?? "" })}
             placeholder="Search by order no..."
           />
         </Field>
         <Field label="Product Name">
-          <DebouncedSearch
+          <SearchInput
             value={value.productName}
-            onCommit={(v) => onChange({ productName: v })}
+            onChange={(v) => onChange({ productName: v ?? "" })}
             placeholder="Search by product name..."
           />
         </Field>
         <Field label="Customer">
-          <DebouncedSearch
+          <SearchInput
             value={value.customer}
-            onCommit={(v) => onChange({ customer: v })}
+            onChange={(v) => onChange({ customer: v ?? "" })}
             placeholder="Name or number..."
           />
         </Field>

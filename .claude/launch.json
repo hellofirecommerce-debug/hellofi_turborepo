@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--workspace=user_frontend"],
       "port": 3000
+    },
+    {
+      "name": "admin_frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace=admin_frontend"],
+      "port": 3001
     }
   ]
 }

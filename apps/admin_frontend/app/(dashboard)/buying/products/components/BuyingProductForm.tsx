@@ -7,7 +7,8 @@ import { GET_BRANDS } from "../../../../../lib/graphql/queries/brand.queries";
 import { BuyingProductBasicInfo } from "./BuyingProductBasicInfo";
 import { BuyingProductSpecs } from "./BuyingProductSpecs";
 import { BuyingProductVariants } from "./BuyingProductVariants";
-import { VariantImageEntry, VariantImageState } from "../types";
+import { VariantImageState } from "../types";
+import { toVariantForm, toVariantImageState } from "./variantForm";
 import {
   CreateBuyingProductInput,
   CreateBuyingVariantInput,
@@ -63,7 +64,6 @@ export const BuyingProductForm: React.FC<Props> = ({
     variants: [],
   });
 
-  const S3_BASE_URL = process.env.NEXT_PUBLIC_CDN_URL;
   const [variantKeys, setVariantKeys] = useState<string[]>([]);
   const [variantImageMap, setVariantImageMap] = useState<
     Map<string, VariantImageState>
@@ -113,50 +113,14 @@ export const BuyingProductForm: React.FC<Props> = ({
           group: s.group,
           sortOrder: s.sortOrder,
         })),
-        variants: editData.variants.map((v) => ({
-          variantKey: v.id,
-          variantSubtitle: v.variantSubtitle ?? "",
-          inventoryProductId: v.inventoryProductId ?? undefined,
-          storage: v.storage ?? "",
-          ram: v.ram ?? "",
-          color: v.color ?? "",
-          colorCode: v.colorCode ?? "",
-          price: v.price,
-          mrp: v.mrp,
-          emiBasePrice: v.emiBasePrice ?? undefined,
-          quantity: v.quantity,
-          condition: v.condition,
-          warrantyType: v.warrantyType,
-          warrantyDescription: v.warrantyDescription ?? "",
-          whatsInTheBox: v.whatsInTheBox ?? [],
-          whatsExtra: v.whatsExtra ?? "",
-          productSpec: v.productSpec ?? "",
-          availability: v.availability,
-          screenSize: v.screenSize ?? "",
-          os: (v.os ?? "") as any,
-          processor: v.processor ?? "",
-          batteryCapacity: v.batteryCapacity ?? "",
-          liveLink: v.liveLink ?? "",
-        })),
+        variants: editData.variants.map(toVariantForm),
       });
 
       setVariantKeys(keys);
       setExpandedVariants(keys.map((_, i) => i));
-
-      const imageMap = new Map<string, VariantImageState>();
-      editData.variants.forEach((v) => {
-        const defaultIndex = v.images.findIndex((img) => img.isDefault);
-        imageMap.set(v.id, {
-          images: v.images.map((img) => ({
-            file: null,
-            preview: `${S3_BASE_URL}/${img.md}`,
-            s3Key: img.md,
-            isExisting: true,
-          })),
-          defaultImageIndex: defaultIndex >= 0 ? defaultIndex : 0,
-        });
-      });
-      setVariantImageMap(imageMap);
+      setVariantImageMap(
+        new Map(editData.variants.map((v) => [v.id, toVariantImageState(v)])),
+      );
     }
   }, [editData]);
 

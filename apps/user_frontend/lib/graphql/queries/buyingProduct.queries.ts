@@ -147,7 +147,6 @@ export const GET_BUYING_PRODUCT_BY_SLUG = gql`
           lg
           alt
           priority
-          isDefault
         }
       }
       specifications {

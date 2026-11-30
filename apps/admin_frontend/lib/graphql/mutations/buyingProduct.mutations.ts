@@ -139,6 +139,32 @@ export const ADD_VARIANT_TO_PRODUCT = gql`
   }
 `;
 
+// Edit ONE variant: fields + images (kept S3 keys in display order, then new files)
+export const UPDATE_BUYING_VARIANT = gql`
+  mutation UpdateBuyingVariant(
+    $variantId: ID!
+    $input: UpdateBuyingVariantInput!
+    $images: [Upload!]
+    $existingImageKeys: [String!]!
+    $defaultImageIndex: Int!
+  ) {
+    updateBuyingVariant(
+      variantId: $variantId
+      input: $input
+      images: $images
+      existingImageKeys: $existingImageKeys
+      defaultImageIndex: $defaultImageIndex
+    ) {
+      id
+      sku
+      variantSubtitle
+      price
+      mrp
+      quantity
+    }
+  }
+`;
+
 export const DELETE_VARIANT = gql`
   mutation DeleteVariant($variantId: ID!) {
     deleteVariant(variantId: $variantId) {

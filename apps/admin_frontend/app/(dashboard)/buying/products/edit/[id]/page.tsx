@@ -10,6 +10,7 @@ import { UPDATE_BUYING_PRODUCT } from "../../../../../../lib/graphql/mutations/b
 import { CreateBuyingProductInput } from "@repo/validations";
 import { BuyingProduct } from "../../types";
 import { VariantImageState } from "../../types";
+import { sanitizeVariantInput, splitVariantImages } from "../../components/variantForm";
 
 export default function EditBuyingProductPage() {
   const params = useParams();
@@ -37,37 +38,18 @@ export default function EditBuyingProductPage() {
     variantKeys: string[],
   ) => {
     const variantImages = variantKeys.map((key) => {
-      const state = variantImageMap.get(key) ?? {
-        images: [],
-        defaultImageIndex: 0,
-      };
-      const newImages = state.images.filter(
-        (img) => !img.isExisting && img.file,
+      const { newFiles, existingImageKeys, defaultImageIndex } = splitVariantImages(
+        variantImageMap.get(key) ?? { images: [], defaultImageIndex: 0 },
       );
-      const existingImageKeys = state.images
-        .filter((img) => img.isExisting)
-        .map((img) => img.s3Key);
-
-      return {
-        variantKey: key,
-        defaultImageIndex: state.defaultImageIndex,
-        images: newImages.map((e) => e.file as File),
-        existingImageKeys,
-      };
+      return { variantKey: key, defaultImageIndex, images: newFiles, existingImageKeys };
     });
 
-    // ── Sanitize variants — remove empty string enums ──
+    // ── Sanitize — empty selects ("") are not valid enums on the API ──
     const sanitizedInput = {
       ...formData,
       platform: (formData as any).platform || undefined,
       featuredSection: (formData as any).featuredSection || undefined,
-      variants: (formData.variants ?? []).map((v: any) => ({
-        ...v,
-        os: v.os || undefined,
-        condition: v.condition || undefined,
-        availability: v.availability || undefined,
-        warrantyType: v.warrantyType || undefined,
-      })),
+      variants: (formData.variants ?? []).map(sanitizeVariantInput),
     };
 
     await updateProduct({

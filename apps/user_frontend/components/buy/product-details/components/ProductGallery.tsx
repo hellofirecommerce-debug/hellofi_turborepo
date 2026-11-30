@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, Heart } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Heart, Maximize2 } from "lucide-react";
+import { ImageViewer } from "./ImageViewer";
 import type { BuyingProductImageDetail } from "../../../../lib/types/buying/buyingProductDetails.types";
 import { largeImage, thumbImage } from "../../../../lib/utlils/productDetails.utils";
 import { formatINR } from "../../../../lib/utlils/format";
@@ -17,6 +18,7 @@ interface Props {
 export function ProductGallery({ images, productName, savings, liveLink }: Props) {
   const [active, setActive] = useState(0);
   const [wishlisted, setWishlisted] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   const count = images.length;
@@ -87,17 +89,27 @@ export function ProductGallery({ images, productName, savings, liveLink }: Props
         </div>
 
         {mainSrc ? (
-          <div className="absolute inset-0 m-auto h-[78%] w-[78%]">
-            <Image
-              key={mainSrc}
-              src={mainSrc}
-              alt={current?.alt || productName}
-              fill
-              priority
-              className="object-contain"
-              sizes="(max-width: 1024px) 90vw, 50vw"
-            />
-          </div>
+          <button
+            type="button"
+            aria-label="Open image viewer"
+            onClick={() => setViewerOpen(true)}
+            className="absolute inset-0 cursor-zoom-in"
+          >
+            <span className="absolute inset-0 m-auto block h-[78%] w-[78%]">
+              <Image
+                key={mainSrc}
+                src={mainSrc}
+                alt={current?.alt || productName}
+                fill
+                priority
+                className="object-contain"
+                sizes="(max-width: 1024px) 90vw, 50vw"
+              />
+            </span>
+            <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm">
+              <Maximize2 size={15} />
+            </span>
+          </button>
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-gray-400">
             {productName}
@@ -167,6 +179,16 @@ export function ProductGallery({ images, productName, savings, liveLink }: Props
             );
           })}
         </div>
+      )}
+
+      {viewerOpen && count > 0 && (
+        <ImageViewer
+          images={images}
+          index={active}
+          productName={productName}
+          onIndexChange={setActive}
+          onClose={() => setViewerOpen(false)}
+        />
       )}
     </div>
   );

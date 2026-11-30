@@ -128,6 +128,22 @@ export const resolvers = {
       );
     },
 
+    updateBuyingVariant: async (_: any, args: any, context: GraphQLContext) => {
+      AdminAuthService.requireAdmin(context.req);
+
+      const uploads = await Promise.all(args.images ?? []);
+      const buffers = await Promise.all(
+        uploads.map((upload: any) => streamToBuffer(upload.createReadStream())),
+      );
+
+      return AdminBuyingProductService.updateBuyingVariant(args.variantId, args.input, {
+        defaultImageIndex: args.defaultImageIndex,
+        buffers,
+        fileNames: uploads.map((upload: any) => upload.filename),
+        existingImageKeys: args.existingImageKeys ?? [],
+      });
+    },
+
     deleteVariant: async (
       _: any,
       args: { variantId: string },

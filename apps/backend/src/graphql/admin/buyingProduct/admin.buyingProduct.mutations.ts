@@ -19,6 +19,15 @@ export const mutations = `#graphql
     defaultImageIndex: Int!
   ): BuyingVariant!
 
+  # Edit ONE variant: its fields + images (kept keys in order, new uploads appended)
+  updateBuyingVariant(
+    variantId: ID!
+    input: UpdateBuyingVariantInput!
+    images: [Upload!]
+    existingImageKeys: [String!]!
+    defaultImageIndex: Int!
+  ): BuyingVariant!
+
   deleteVariant(variantId: ID!): DeleteResponse!
 
   addVariantImages(

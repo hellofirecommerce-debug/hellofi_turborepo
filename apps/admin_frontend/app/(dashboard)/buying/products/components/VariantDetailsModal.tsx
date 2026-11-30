@@ -1,6 +1,8 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { Modal, Badge } from "@repo/ui";
 import { BuyingProduct, BuyingVariant } from "../types";
 
@@ -62,6 +64,13 @@ export const VariantDetailsModal: React.FC<Props> = ({ product, onClose }) => {
                         ? "In Stock"
                         : "Out of Stock"}
                     </Badge>
+                    <Link
+                      href={`/buying/products/edit/${product.id}/variant/${variant.id}`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors hover:border-[rgb(33,76,123)] hover:bg-blue-50 hover:text-[rgb(33,76,123)]"
+                    >
+                      <Pencil size={12} />
+                      Edit
+                    </Link>
                   </div>
                 </div>
 

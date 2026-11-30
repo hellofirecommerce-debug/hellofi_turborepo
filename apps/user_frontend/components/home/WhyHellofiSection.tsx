@@ -204,7 +204,7 @@ export function WhyHelloFiSection() {
               For every device sold
             </p>
             <p className="text-gray-400 text-xs leading-relaxed">
-              Every refurbished device keeps e-waste out of landfills and gives
+              Every preowned device keeps e-waste out of landfills and gives
               great tech a second chance.
             </p>
           </div>

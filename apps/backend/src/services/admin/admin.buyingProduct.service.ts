@@ -12,8 +12,10 @@ import { generateSKU } from "../../lib/utils/generateSKU";
 import {
   createBuyingProductSchema,
   updateBuyingProductSchema,
+  updateBuyingVariantSchema,
   CreateBuyingProductInput,
   UpdateBuyingProductInput,
+  UpdateBuyingVariantInput,
 } from "@repo/validations";
 import { generateRandomString } from "../../lib/utils/generateRandomString";
 
@@ -145,6 +147,126 @@ function buildVariantData(
     whatsInTheBox: v.whatsInTheBox ?? [],
     whatsExtra: v.whatsExtra ?? null,
   };
+}
+
+// ── Fields written when an existing variant is edited ──
+function buildVariantUpdateData(v: any) {
+  return {
+    variantSubtitle: v.variantSubtitle ?? undefined,
+    inventoryProductId: v.inventoryProductId || null,
+    liveLink: v.liveLink ?? null,
+    color: v.color ?? null,
+    colorCode: v.colorCode ?? null,
+    storage: v.storage ?? null,
+    ram: v.ram ?? null,
+    price: v.price ?? undefined,
+    mrp: v.mrp ?? undefined,
+    emiBasePrice: v.emiBasePrice ?? null,
+    quantity: v.quantity ?? undefined,
+    productSpec: v.productSpec ?? null,
+    condition: v.condition as any,
+    availability: v.availability as any,
+    screenSize: v.screenSize ?? null,
+    os: (v.os || null) as any,
+    processor: v.processor ?? null,
+    batteryCapacity: v.batteryCapacity ?? null,
+    warrantyType: v.warrantyType as any,
+    warrantyDescription: v.warrantyDescription ?? null,
+    whatsInTheBox: v.whatsInTheBox ?? [],
+    whatsExtra: v.whatsExtra ?? null,
+  };
+}
+
+/** Images for one variant in an update: kept S3 keys (in order) + new uploads. */
+export interface VariantImageSync {
+  variantId: string;
+  defaultImageIndex: number;
+  buffers: Buffer[];
+  fileNames: string[];
+  existingImageKeys?: string[];
+}
+
+// ── Remove image rows + their S3 files ──
+async function deleteImagesByIds(imageIds: string[]): Promise<void> {
+  if (imageIds.length === 0) return;
+
+  const images = await prisma.buyingProductImage.findMany({
+    where: { id: { in: imageIds } },
+  });
+
+  for (const img of images) {
+    for (const key of [img.xs, img.sm, img.md, img.lg].filter(Boolean) as string[]) {
+      await S3Service.deleteFile(key);
+    }
+  }
+
+  await prisma.buyingProductImage.deleteMany({ where: { id: { in: imageIds } } });
+}
+
+// ── Existing images: delete removed ones, apply new order, move the default flag ──
+async function syncExistingVariantImages(vi: VariantImageSync) {
+  if (!vi.existingImageKeys) return;
+  const keep = vi.existingImageKeys;
+
+  const currentImages = await prisma.buyingProductImage.findMany({
+    where: { variantId: vi.variantId },
+  });
+
+  await deleteImagesByIds(
+    currentImages.filter((img) => img.md && !keep.includes(img.md)).map((img) => img.id),
+  );
+
+  if (keep.length === 0) return;
+
+  for (let i = 0; i < keep.length; i++) {
+    const key = keep[i];
+    if (!key) continue;
+    await prisma.buyingProductImage.updateMany({
+      where: { variantId: vi.variantId, md: key },
+      data: { priority: i },
+    });
+  }
+
+  // default points at an existing image → move the flag to it
+  const defaultKey =
+    vi.defaultImageIndex < keep.length ? keep[vi.defaultImageIndex] : undefined;
+  if (defaultKey) {
+    await prisma.buyingProductImage.updateMany({
+      where: { variantId: vi.variantId },
+      data: { isDefault: false },
+    });
+    await prisma.buyingProductImage.updateMany({
+      where: { variantId: vi.variantId, md: defaultKey },
+      data: { isDefault: true },
+    });
+  }
+}
+
+// ── New images: compress + upload after the response is sent ──
+function uploadNewVariantImagesInBackground(productId: string, list: VariantImageSync[]) {
+  setImmediate(async () => {
+    for (const vi of list) {
+      if (!vi.buffers || vi.buffers.length === 0) continue;
+
+      const existingKeysLength = vi.existingImageKeys?.length ?? 0;
+      const defaultIsNewImage = vi.defaultImageIndex >= existingKeysLength;
+
+      if (defaultIsNewImage) {
+        await prisma.buyingProductImage.updateMany({
+          where: { variantId: vi.variantId },
+          data: { isDefault: false },
+        });
+      }
+
+      await processAndUploadVariantImages(
+        productId,
+        vi.variantId,
+        vi.buffers,
+        vi.fileNames,
+        defaultIsNewImage ? vi.defaultImageIndex - existingKeysLength : -1,
+      );
+    }
+  });
 }
 
 // ── Enforce: Mega Dhamaka allows max 1 Apple product + 1 non-Apple product per category ──
@@ -512,36 +634,12 @@ class AdminBuyingProductService {
   }
 
   async deleteVariantImages(imageIds: string[]): Promise<void> {
-    if (imageIds.length === 0) return;
-
-    const images = await prisma.buyingProductImage.findMany({
-      where: { id: { in: imageIds } },
-    });
-
-    for (const img of images) {
-      const keysToDelete = [img.xs, img.sm, img.md, img.lg].filter(
-        Boolean,
-      ) as string[];
-
-      for (const key of keysToDelete) {
-        await S3Service.deleteFile(key);
-      }
-    }
-
-    await prisma.buyingProductImage.deleteMany({
-      where: { id: { in: imageIds } },
-    });
+    return deleteImagesByIds(imageIds);
   }
 
   async updateBuyingProduct(
     input: UpdateBuyingProductInput,
-    variantImages?: {
-      variantId: string;
-      defaultImageIndex: number;
-      buffers: Buffer[];
-      fileNames: string[];
-      existingImageKeys?: string[];
-    }[],
+    variantImages?: VariantImageSync[],
   ) {
     try {
       const validated = validateOrThrow(updateBuyingProductSchema, input);
@@ -641,30 +739,7 @@ class AdminBuyingProductService {
           if (isExisting) {
             await prisma.buyingVariant.update({
               where: { id: v.variantKey },
-              data: {
-                variantSubtitle: v.variantSubtitle ?? undefined,
-                inventoryProductId: v.inventoryProductId ?? null,
-                liveLink: v.liveLink ?? null,
-                color: v.color ?? null,
-                colorCode: v.colorCode ?? null,
-                storage: v.storage ?? null,
-                ram: v.ram ?? null,
-                price: v.price ?? undefined,
-                mrp: v.mrp ?? undefined,
-                emiBasePrice: v.emiBasePrice ?? null,
-                quantity: v.quantity ?? undefined,
-                productSpec: v.productSpec ?? null,
-                condition: v.condition as any,
-                availability: v.availability as any,
-                screenSize: v.screenSize ?? null,
-                os: (v.os || null) as any,
-                processor: v.processor ?? null,
-                batteryCapacity: v.batteryCapacity ?? null,
-                warrantyType: v.warrantyType as any,
-                warrantyDescription: v.warrantyDescription ?? null,
-                whatsInTheBox: v.whatsInTheBox ?? [],
-                whatsExtra: v.whatsExtra ?? null,
-              },
+              data: buildVariantUpdateData(v),
             });
           } else {
             const existingCount = await prisma.buyingVariant.count({
@@ -693,52 +768,8 @@ class AdminBuyingProductService {
       }
 
       // ── Handle image deletions + priority update + default image change ──
-      if (variantImages && variantImages.length > 0) {
-        for (const vi of variantImages) {
-          if (!vi.existingImageKeys) continue;
-
-          const currentImages = await prisma.buyingProductImage.findMany({
-            where: { variantId: vi.variantId },
-          });
-
-          // ── Delete removed images ──
-          const removedImageIds = currentImages
-            .filter((img) => img.md && !vi.existingImageKeys!.includes(img.md))
-            .map((img) => img.id);
-
-          await this.deleteVariantImages(removedImageIds);
-
-          if (vi.existingImageKeys.length === 0) continue;
-
-          // ── Update priority for existing images based on new order ──
-          for (let i = 0; i < vi.existingImageKeys.length; i++) {
-            const key = vi.existingImageKeys[i];
-            if (!key) continue;
-            await prisma.buyingProductImage.updateMany({
-              where: { variantId: vi.variantId, md: key },
-              data: { priority: i },
-            });
-          }
-
-          // ── Handle default image change for existing images ──
-          const defaultIsExisting =
-            vi.defaultImageIndex < vi.existingImageKeys.length;
-
-          if (defaultIsExisting) {
-            const defaultKey = vi.existingImageKeys[vi.defaultImageIndex];
-            if (!defaultKey) continue;
-
-            await prisma.buyingProductImage.updateMany({
-              where: { variantId: vi.variantId },
-              data: { isDefault: false },
-            });
-
-            await prisma.buyingProductImage.updateMany({
-              where: { variantId: vi.variantId, md: defaultKey },
-              data: { isDefault: true },
-            });
-          }
-        }
+      for (const vi of variantImages ?? []) {
+        await syncExistingVariantImages(vi);
       }
 
       // ── Update product fields ──
@@ -760,36 +791,57 @@ class AdminBuyingProductService {
 
       // ── Upload new images in background ──
       if (variantImages && variantImages.length > 0) {
-        setImmediate(async () => {
-          for (const vi of variantImages) {
-            if (!vi.buffers || vi.buffers.length === 0) continue;
-
-            const existingKeysLength = vi.existingImageKeys?.length ?? 0;
-            const defaultIsNewImage =
-              vi.defaultImageIndex >= existingKeysLength;
-            const newImageDefaultIndex = defaultIsNewImage
-              ? vi.defaultImageIndex - existingKeysLength
-              : -1;
-
-            if (defaultIsNewImage) {
-              await prisma.buyingProductImage.updateMany({
-                where: { variantId: vi.variantId },
-                data: { isDefault: false },
-              });
-            }
-
-            await processAndUploadVariantImages(
-              id,
-              vi.variantId,
-              vi.buffers,
-              vi.fileNames,
-              newImageDefaultIndex,
-            );
-          }
-        });
+        uploadNewVariantImagesInBackground(id, variantImages);
       }
 
       return updated;
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
+  // ── Edit ONE variant (fields + images) without touching the product or other variants ──
+  async updateBuyingVariant(
+    variantId: string,
+    input: UpdateBuyingVariantInput,
+    images: Omit<VariantImageSync, "variantId">,
+  ) {
+    try {
+      const validated = validateOrThrow(updateBuyingVariantSchema, {
+        ...input,
+        variantKey: variantId,
+      });
+
+      const variant = await prisma.buyingVariant.findUnique({
+        where: { id: variantId },
+        select: { id: true, productId: true },
+      });
+      if (!variant) return throwNotFoundError("Variant not found");
+
+      const keptCount = images.existingImageKeys?.length ?? 0;
+      const totalImages = keptCount + images.buffers.length;
+      if (totalImages === 0) {
+        throwInputError("A variant must have at least one image");
+        return;
+      }
+      if (images.defaultImageIndex < 0 || images.defaultImageIndex >= totalImages) {
+        throwInputError("Invalid default image selection");
+        return;
+      }
+
+      await prisma.buyingVariant.update({
+        where: { id: variantId },
+        data: buildVariantUpdateData(validated),
+      });
+
+      const sync: VariantImageSync = { ...images, variantId };
+      await syncExistingVariantImages(sync);
+      uploadNewVariantImagesInBackground(variant.productId, [sync]);
+
+      return prisma.buyingVariant.findUnique({
+        where: { id: variantId },
+        include: buyingProductInclude.variants.include,
+      });
     } catch (error) {
       handleServiceError(error);
     }

@@ -1,14 +1,10 @@
 "use client";
 import React from "react";
 import { useQuery } from "@apollo/client/react";
-import { Label } from "@repo/ui";
 import { GET_CATEGORIES } from "../../lib/graphql/queries/category.queries";
-import { GET_ASSESSMENTS } from "../../lib/graphql/queries/assessment.queries";
-import { GET_STEPS } from "../../lib/graphql/queries/assessment.queries";
+import { GET_ASSESSMENTS, GET_STEPS } from "../../lib/graphql/queries/assessment.queries";
 import { GET_CONDITIONS } from "../../lib/graphql/queries/condition.queries";
-
-const selectClass =
-  "w-full h-9 px-3 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-[3px] focus:border-[rgb(33,76,123)] focus:ring-[rgb(33,76,123)]/25";
+import { FilterSelect, toOptions } from "../filters/FilterSelect";
 
 interface FilterValue {
   categoryId?: string;
@@ -17,11 +13,16 @@ interface FilterValue {
   conditionId?: string;
 }
 
+type Level = "category" | "assessment" | "step" | "condition";
+
 interface Props {
   value: FilterValue;
   onChange: (key: keyof FilterValue, value: string | undefined) => void;
-  levels?: ("category" | "assessment" | "step" | "condition")[];
+  levels?: Level[];
 }
+
+// parent → child order; changing a level clears everything below it
+const ORDER: (keyof FilterValue)[] = ["categoryId", "assessmentId", "stepId", "conditionId"];
 
 export const CascadeFilter: React.FC<Props> = ({
   value,
@@ -42,113 +43,40 @@ export const CascadeFilter: React.FC<Props> = ({
     skip: !value.stepId,
   });
 
-  const resetBelow = (key: keyof FilterValue) => {
-    const order: (keyof FilterValue)[] = [
-      "categoryId",
-      "assessmentId",
-      "stepId",
-      "conditionId",
-    ];
-    const idx = order.indexOf(key);
-    if (idx === -1) return;
-    order.slice(idx + 1).forEach((k) => onChange(k, undefined));
+  const config: Record<
+    Level,
+    { key: keyof FilterValue; label: string; all: string; needs?: string; items: any[]; text: string }
+  > = {
+    category: { key: "categoryId", label: "Category", all: "All Categories", items: catData?.getCategories ?? [], text: "name" },
+    assessment: { key: "assessmentId", label: "Assessment", all: "All Assessments", needs: "category", items: assessData?.getAssessments?.items ?? [], text: "name" },
+    step: { key: "stepId", label: "Step", all: "All Steps", needs: "assessment", items: stepData?.getSteps?.items ?? [], text: "stepName" },
+    condition: { key: "conditionId", label: "Condition", all: "All Conditions", needs: "step", items: condData?.getConditions?.items ?? [], text: "title" },
+  };
+
+  const select = (key: keyof FilterValue, v: string | undefined) => {
+    onChange(key, v);
+    ORDER.slice(ORDER.indexOf(key) + 1).forEach((k) => onChange(k, undefined));
   };
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {levels.includes("category") && (
-        <div className="flex flex-col gap-1.5">
-          <Label>Category</Label>
-          <select
-            value={value.categoryId ?? ""}
-            onChange={(e) => {
-              onChange("categoryId", e.target.value || undefined);
-              resetBelow("categoryId");
-            }}
-            className={selectClass}
-          >
-            <option value="">All Categories</option>
-            {catData?.getCategories?.map((c: any) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {levels.includes("assessment") && (
-        <div className="flex flex-col gap-1.5">
-          <Label>Assessment</Label>
-          <select
-            value={value.assessmentId ?? ""}
-            onChange={(e) => {
-              onChange("assessmentId", e.target.value || undefined);
-              resetBelow("assessmentId");
-            }}
-            disabled={!value.categoryId}
-            className={`${selectClass} ${!value.categoryId ? "opacity-50" : ""}`}
-          >
-            <option value="">
-              {value.categoryId ? "All Assessments" : "Pick category"}
-            </option>
-            {assessData?.getAssessments?.items?.map((a: any) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {levels.includes("step") && (
-        <div className="flex flex-col gap-1.5">
-          <Label>Step</Label>
-          <select
-            value={value.stepId ?? ""}
-            onChange={(e) => {
-              onChange("stepId", e.target.value || undefined);
-              resetBelow("stepId");
-            }}
-            disabled={!value.assessmentId}
-            className={`${selectClass} ${
-              !value.assessmentId ? "opacity-50" : ""
-            }`}
-          >
-            <option value="">
-              {value.assessmentId ? "All Steps" : "Pick assessment"}
-            </option>
-            {stepData?.getSteps?.items?.map((s: any) => (
-              <option key={s.id} value={s.id}>
-                {s.stepName}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {levels.includes("condition") && (
-        <div className="flex flex-col gap-1.5">
-          <Label>Condition</Label>
-          <select
-            value={value.conditionId ?? ""}
-            onChange={(e) =>
-              onChange("conditionId", e.target.value || undefined)
-            }
-            disabled={!value.stepId}
-            className={`${selectClass} ${!value.stepId ? "opacity-50" : ""}`}
-          >
-            <option value="">
-              {value.stepId ? "All Conditions" : "Pick step"}
-            </option>
-            {condData?.getConditions?.items?.map((c: any) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      {levels.map((level) => {
+        const c = config[level];
+        const parentKey = c.needs ? config[c.needs as Level].key : undefined;
+        const disabled = !!parentKey && !value[parentKey];
+        return (
+          <FilterSelect
+            key={level}
+            label={c.label}
+            value={value[c.key]}
+            onChange={(v) => select(c.key, v)}
+            options={toOptions(c.items, (i) => i.id, (i) => i[c.text])}
+            allLabel={c.all}
+            disabled={disabled}
+            disabledLabel={`Pick ${c.needs}`}
+          />
+        );
+      })}
     </div>
   );
 };
