@@ -14,13 +14,27 @@ interface Trigger {
 interface Props {
   triggers: Trigger[];
   onChange: (triggers: Trigger[]) => void;
+  /** only conditions of this assessment can trigger the rule */
+  assessmentId?: string;
 }
 
-export const RuleTriggersEditor: React.FC<Props> = ({ triggers, onChange }) => {
-  const { data } = useQuery<any>(GET_CONDITIONS, {
-    variables: { filter: { pageSize: 500 } },
+export const RuleTriggersEditor: React.FC<Props> = ({
+  triggers,
+  onChange,
+  assessmentId,
+}) => {
+  const { data, loading } = useQuery<any>(GET_CONDITIONS, {
+    variables: { filter: { assessmentId, pageSize: 500 } },
+    skip: !assessmentId,
   });
-  const conditions = data?.getConditions?.items ?? [];
+  const conditions: any[] = assessmentId ? (data?.getConditions?.items ?? []) : [];
+
+  // group the dropdown by step so conditions with similar titles stay clear
+  const byStep = conditions.reduce<Record<string, any[]>>((acc, c) => {
+    const step = c.step?.stepName ?? "Other";
+    (acc[step] ??= []).push(c);
+    return acc;
+  }, {});
 
   const addTrigger = () =>
     onChange([...triggers, { conditionId: "", optionId: "", logic: "OR" }]);
@@ -41,12 +55,19 @@ export const RuleTriggersEditor: React.FC<Props> = ({ triggers, onChange }) => {
           variant="outline"
           size="sm"
           onClick={addTrigger}
+          disabled={!assessmentId}
           className="gap-1.5"
         >
           <Plus size={14} />
           Add Trigger
         </Button>
       </div>
+
+      {!assessmentId && (
+        <p className="text-xs text-gray-400">
+          Select an assessment above to choose trigger conditions.
+        </p>
+      )}
 
       {triggers.map((t, i) => {
         const selected = conditions.find((c: any) => c.id === t.conditionId);
@@ -65,11 +86,21 @@ export const RuleTriggersEditor: React.FC<Props> = ({ triggers, onChange }) => {
                 }
                 className="w-full h-9 px-3 text-sm border border-gray-300 rounded-md"
               >
-                <option value="">Select</option>
-                {conditions.map((c: any) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
+                <option value="">
+                  {!assessmentId
+                    ? "Select assessment first"
+                    : loading
+                      ? "Loading conditions..."
+                      : "Select"}
+                </option>
+                {Object.entries(byStep).map(([stepName, list]) => (
+                  <optgroup key={stepName} label={stepName}>
+                    {list.map((c: any) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>

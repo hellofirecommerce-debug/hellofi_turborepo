@@ -40,7 +40,8 @@ class AdminConditionService {
   }) {
     try {
       const page = Math.max(1, filter?.page ?? 1);
-      const pageSize = Math.min(50, Math.max(1, filter?.pageSize ?? 10));
+      // admin pickers load a whole assessment's conditions at once (up to 500)
+      const pageSize = Math.min(500, Math.max(1, filter?.pageSize ?? 10));
       const skip = (page - 1) * pageSize;
 
       const where: any = {};

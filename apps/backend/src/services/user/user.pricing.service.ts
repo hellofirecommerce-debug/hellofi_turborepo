@@ -85,11 +85,35 @@ class UserPricingService {
     let totalAddition = 0;
     const selectedOptionIds = new Set<string>();
 
+    // Steps reached through a "Go to step" option (e.g. laptop → Select
+    // Specifications) only record details: the routing option carries the
+    // price change, so plain answers inside those steps never deduct.
+    const routedStepIds = this.getRoutedStepIds(answers, optionIndex);
+
     for (const ans of answers) {
       const entry = optionIndex.get(ans.optionId);
       if (!entry) continue;
 
       const { option, condition, step } = entry;
+
+      // informational answer: keep it on the quote, but apply ₹0 and keep it
+      // out of rule triggers. Options that themselves route still count.
+      if (routedStepIds.has(step.id) && this.isPlainOption(option)) {
+        breakdown.push({
+          stepId: step.id,
+          stepName: step.stepName,
+          conditionId: condition.id,
+          conditionTitle: condition.title,
+          optionId: option.id,
+          optionLabel: option.label,
+          score: 0,
+          scoreType: option.scoreType,
+          action: "NONE",
+          appliedValue: 0,
+        });
+        continue;
+      }
+
       selectedOptionIds.add(option.id);
 
       const brandScore = await prisma.optionBrandScore.findUnique({
@@ -153,6 +177,28 @@ class UserPricingService {
       totalDeduction,
       totalAddition,
     };
+  }
+
+  /** an option without its own flow action (CONTINUE / unset) */
+  private isPlainOption(option: { flowAction?: string | null }) {
+    return !option.flowAction || option.flowAction === "CONTINUE";
+  }
+
+  /** ids of every step a selected "Go to step" option routes into */
+  private getRoutedStepIds(
+    answers: SelectedAnswer[],
+    optionIndex: Map<string, { option: any; step: any }>,
+  ): Set<string> {
+    const routed = new Set<string>();
+    for (const ans of answers) {
+      const entry = optionIndex.get(ans.optionId);
+      if (entry?.option.flowAction !== "GO_TO_STEP") continue;
+      for (const stepId of entry.option.nextStepIds ?? []) {
+        // never treat the routing option's own step as informational
+        if (stepId !== entry.step.id) routed.add(stepId);
+      }
+    }
+    return routed;
   }
 
   private computeValue(

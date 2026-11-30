@@ -102,6 +102,8 @@ export const PricingRuleForm: React.FC<Props> = ({
               setAssessmentId(e.target.value);
               setStepId("");
               setForm((p) => ({ ...p, conditionId: "" }));
+              // triggers belong to the assessment — start fresh when it changes
+              setTriggers([]);
             }}
             disabled={isEdit}
             className={`${selectClass} ${isEdit ? "opacity-60 bg-gray-50" : ""}`}
@@ -219,7 +221,11 @@ export const PricingRuleForm: React.FC<Props> = ({
         </div>
       </div>
 
-      <RuleTriggersEditor triggers={triggers} onChange={setTriggers} />
+      <RuleTriggersEditor
+        triggers={triggers}
+        onChange={setTriggers}
+        assessmentId={assessmentId}
+      />
 
       <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
         <Button size="md" onClick={handleSubmit} disabled={isLoading}>
