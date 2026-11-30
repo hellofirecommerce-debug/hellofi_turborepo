@@ -42,6 +42,59 @@ export const GET_OPTIONS = gql`
   }
 `;
 
+// one option + its brand / series / product score overrides (Option Scores page)
+export const GET_OPTION_SCORES = gql`
+  query GetOptionScores($id: ID!) {
+    getOptionById(id: $id) {
+      id
+      label
+      action
+      score
+      scoreType
+      condition {
+        id
+        title
+        step {
+          id
+          stepName
+          assessment {
+            id
+            name
+            category {
+              id
+              name
+            }
+          }
+        }
+      }
+      brandScores {
+        id
+        brandId
+        brandName
+        score
+        scoreType
+        action
+      }
+      seriesScores {
+        id
+        seriesId
+        seriesName
+        score
+        scoreType
+        action
+      }
+      productScores {
+        id
+        productId
+        productName
+        score
+        scoreType
+        action
+      }
+    }
+  }
+`;
+
 export const GET_OPTION_BY_ID = gql`
   query GetOptionById($id: ID!) {
     getOptionById(id: $id) {

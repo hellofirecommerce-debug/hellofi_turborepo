@@ -1,5 +1,9 @@
 import prisma from "@repo/db";
-import { handleServiceError, throwNotFoundError } from "../../lib/utils/error";
+import {
+  handleServiceError,
+  throwNotFoundError,
+  throwInputError,
+} from "../../lib/utils/error";
 import { validateOrThrow } from "../../lib/utils/validateOrThrow";
 import {
   createConditionRuleSchema,
@@ -7,7 +11,15 @@ import {
   createBrandScoreSchema,
   createSeriesScoreSchema,
   createProductScoreSchema,
+  updateOptionScoreSchema,
 } from "@repo/validations";
+
+// only the fields an override edit may change (its brand/series/product stays fixed)
+const scoreUpdateData = (v: { score?: number; scoreType?: string; action?: string }) => ({
+  ...(v.score !== undefined && { score: v.score }),
+  ...(v.scoreType !== undefined && { scoreType: v.scoreType as any }),
+  ...(v.action !== undefined && { action: v.action as any }),
+});
 
 const ruleInclude = {
   condition: {
@@ -158,6 +170,10 @@ class AdminPricingRuleService {
   async createBrandScore(input: any) {
     try {
       const validated = validateOrThrow(createBrandScoreSchema, input);
+      const dup = await prisma.optionBrandScore.findUnique({
+        where: { optionId_brandId: { optionId: validated.optionId, brandId: validated.brandId } },
+      });
+      if (dup) return throwInputError("This brand already has an override for this option. Edit it instead.");
       return await prisma.optionBrandScore.create({ data: validated });
     } catch (error) {
       handleServiceError(error);
@@ -184,6 +200,10 @@ class AdminPricingRuleService {
   async createSeriesScore(input: any) {
     try {
       const validated = validateOrThrow(createSeriesScoreSchema, input);
+      const dup = await prisma.optionSeriesScore.findUnique({
+        where: { optionId_seriesId: { optionId: validated.optionId, seriesId: validated.seriesId } },
+      });
+      if (dup) return throwInputError("This series already has an override for this option. Edit it instead.");
       return await prisma.optionSeriesScore.create({ data: validated });
     } catch (error) {
       handleServiceError(error);
@@ -210,6 +230,10 @@ class AdminPricingRuleService {
   async createProductScore(input: any) {
     try {
       const validated = validateOrThrow(createProductScoreSchema, input);
+      const dup = await prisma.optionProductScore.findUnique({
+        where: { optionId_productId: { optionId: validated.optionId, productId: validated.productId } },
+      });
+      if (dup) return throwInputError("This product already has an override for this option. Edit it instead.");
       return await prisma.optionProductScore.create({ data: validated });
     } catch (error) {
       handleServiceError(error);
@@ -225,6 +249,42 @@ class AdminPricingRuleService {
 
       await prisma.optionProductScore.delete({ where: { id } });
       return { message: "Product score deleted", id };
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // UPDATE OVERRIDES (score / scoreType / action)
+  // ─────────────────────────────────────────────
+  async updateBrandScore(input: any) {
+    try {
+      const { id, ...v } = validateOrThrow(updateOptionScoreSchema, input);
+      const existing = await prisma.optionBrandScore.findUnique({ where: { id } });
+      if (!existing) return throwNotFoundError("Brand score not found");
+      return await prisma.optionBrandScore.update({ where: { id }, data: scoreUpdateData(v) });
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
+  async updateSeriesScore(input: any) {
+    try {
+      const { id, ...v } = validateOrThrow(updateOptionScoreSchema, input);
+      const existing = await prisma.optionSeriesScore.findUnique({ where: { id } });
+      if (!existing) return throwNotFoundError("Series score not found");
+      return await prisma.optionSeriesScore.update({ where: { id }, data: scoreUpdateData(v) });
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
+  async updateProductScore(input: any) {
+    try {
+      const { id, ...v } = validateOrThrow(updateOptionScoreSchema, input);
+      const existing = await prisma.optionProductScore.findUnique({ where: { id } });
+      if (!existing) return throwNotFoundError("Product score not found");
+      return await prisma.optionProductScore.update({ where: { id }, data: scoreUpdateData(v) });
     } catch (error) {
       handleServiceError(error);
     }

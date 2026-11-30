@@ -115,4 +115,12 @@ export const typeDefs = `#graphql
     scoreType: ScoreType!
     action: OptionAction!
   }
+
+  # edit a brand / series / product override; its target (brand/series/product) is fixed
+  input UpdateOptionScoreInput {
+    id: ID!
+    score: Int
+    scoreType: ScoreType
+    action: OptionAction
+  }
 `;

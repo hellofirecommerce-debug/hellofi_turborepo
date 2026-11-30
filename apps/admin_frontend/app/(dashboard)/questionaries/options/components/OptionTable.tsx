@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
-import { Pencil, MessageSquare, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Pencil, MessageSquare, Trash2, SlidersHorizontal } from "lucide-react";
 import { Button } from "@repo/ui";
 import { Table } from "../../../../../components/table/Table";
 import { TableHeader } from "../../../../../components/table/TableHeader";
@@ -87,6 +88,14 @@ export const OptionTable: React.FC<Props> = ({
                     >
                       <Pencil size={14} />
                     </Button>
+                    <Link
+                      href={`/questionaries/option-scores?optionId=${o.id}`}
+                      title="Brand / series / product scores"
+                      className="inline-flex h-8 items-center gap-1 rounded-md border border-gray-200 px-2 text-xs font-medium text-gray-500 transition-colors hover:border-[rgb(33,76,123)] hover:text-[rgb(33,76,123)]"
+                    >
+                      <SlidersHorizontal size={13} />
+                      Scores
+                    </Link>
                     <Button
                       variant="ghost"
                       size="icon"

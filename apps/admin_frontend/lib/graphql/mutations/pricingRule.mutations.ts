@@ -77,3 +77,28 @@ export const DELETE_PRODUCT_SCORE = gql`
     }
   }
 `;
+
+// ── edit an existing override (score / scoreType / action) ──
+export const UPDATE_BRAND_SCORE = gql`
+  mutation UpdateBrandScore($input: UpdateOptionScoreInput!) {
+    updateBrandScore(input: $input) {
+      id
+    }
+  }
+`;
+
+export const UPDATE_SERIES_SCORE = gql`
+  mutation UpdateSeriesScore($input: UpdateOptionScoreInput!) {
+    updateSeriesScore(input: $input) {
+      id
+    }
+  }
+`;
+
+export const UPDATE_PRODUCT_SCORE = gql`
+  mutation UpdateProductScore($input: UpdateOptionScoreInput!) {
+    updateProductScore(input: $input) {
+      id
+    }
+  }
+`;

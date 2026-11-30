@@ -104,5 +104,21 @@ export const resolvers = {
       AdminAuthService.requireAdmin(ctx.req);
       return AdminPricingRuleService.deleteProductScore(args.id);
     },
+
+    // ── edit an existing override (score / type / action) ──
+    updateBrandScore: async (_: any, args: { input: any }, ctx: GraphQLContext) => {
+      AdminAuthService.requireAdmin(ctx.req);
+      return AdminPricingRuleService.updateBrandScore(args.input);
+    },
+
+    updateSeriesScore: async (_: any, args: { input: any }, ctx: GraphQLContext) => {
+      AdminAuthService.requireAdmin(ctx.req);
+      return AdminPricingRuleService.updateSeriesScore(args.input);
+    },
+
+    updateProductScore: async (_: any, args: { input: any }, ctx: GraphQLContext) => {
+      AdminAuthService.requireAdmin(ctx.req);
+      return AdminPricingRuleService.updateProductScore(args.input);
+    },
   },
 };

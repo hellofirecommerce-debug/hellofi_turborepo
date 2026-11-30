@@ -54,6 +54,7 @@ const navItems: NavItem[] = [
       { name: "Steps", path: "/questionaries/steps" },
       { name: "Conditions", path: "/questionaries/conditions" },
       { name: "Options", path: "/questionaries/options" },
+      { name: "Option Scores", path: "/questionaries/option-scores" },
       { name: "Pricing Rules", path: "/questionaries/pricing-rules" },
     ],
   },

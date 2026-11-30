@@ -4,6 +4,9 @@ export const mutations = `#graphql
   deleteConditionRule(id: ID!): DeleteResponse!
 
   createBrandScore(input: CreateBrandScoreInput!): OptionBrandScore!
+  updateBrandScore(input: UpdateOptionScoreInput!): OptionBrandScore!
+  updateSeriesScore(input: UpdateOptionScoreInput!): OptionSeriesScore!
+  updateProductScore(input: UpdateOptionScoreInput!): OptionProductScore!
   deleteBrandScore(id: ID!): DeleteResponse!
 
   createSeriesScore(input: CreateSeriesScoreInput!): OptionSeriesScore!

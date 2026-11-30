@@ -69,7 +69,16 @@ export const createProductScoreSchema = z.object({
   action: scoreActionEnum,
 });
 
+// edit an existing brand / series / product override (target stays fixed)
+export const updateOptionScoreSchema = z.object({
+  id: z.string().min(1),
+  score: z.number().int().optional(),
+  scoreType: scoreTypeEnum.optional(),
+  action: scoreActionEnum.optional(),
+});
+
 // ─── Types ───
+export type UpdateOptionScoreInput = z.infer<typeof updateOptionScoreSchema>;
 export type CreateConditionRuleInput = z.infer<
   typeof createConditionRuleSchema
 >;
