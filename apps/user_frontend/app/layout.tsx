@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "../components/layout/Navbar";
 import { BottomNav } from "../components/layout/BottomNav";
 import { Footer } from "../components/layout/Footer";
+import { SnapmintLoader } from "../components/layout/SnapmintLoader";
 import Providers from "./providers";
 
 const poppins = Poppins({
@@ -33,6 +34,7 @@ export default function RootLayout({
           <main className="pt-20">{children}</main>
           <BottomNav />
           <Footer />
+          <SnapmintLoader />
         </Providers>
       </body>
     </html>

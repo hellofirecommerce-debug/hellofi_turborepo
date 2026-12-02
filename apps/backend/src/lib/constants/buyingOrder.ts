@@ -29,3 +29,22 @@ export function codAdvanceForUnit(categorySeoName: string | null | undefined, pr
       return 500;
   }
 }
+
+/** Snapmint EMI is offered only inside this range (₹) */
+export const SNAPMINT_MIN_TOTAL = 1999;
+export const SNAPMINT_MAX_TOTAL = 100000;
+
+/** Snapmint's EMI journey (KYC, mandate) takes longer → hold stock longer */
+export const SNAPMINT_RESERVATION_MINUTES = 30;
+
+/** buy listing path per category (mirrors user_frontend lib/utlils/buyProductUrl.ts) */
+const BUY_LISTING: Record<string, string> = {
+  "mobile-phone": "/buy-used-mobile-phones",
+  laptop: "/buy-used-laptops",
+  tablet: "/buy-used-tablets",
+  "smart-watch": "/buy-used-smartwatches",
+};
+
+/** /buy-used-<category>/old-<slug> — product page on the website */
+export const buyProductPath = (slug: string, categorySeoName?: string | null) =>
+  `${(categorySeoName && BUY_LISTING[categorySeoName]) || "/buy-used-gadgets"}/old-${slug}`;

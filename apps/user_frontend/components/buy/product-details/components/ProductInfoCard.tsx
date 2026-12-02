@@ -4,6 +4,7 @@ import { CONDITION_META, WARRANTY_META } from "../../../../lib/constants/buying"
 import { formatINR } from "../../../../lib/utlils/format";
 import { calculateDiscount } from "../../../../lib/utlils/calculateDiscount";
 import { REVIEW_SUMMARY } from "../../../../lib/content/product-details/productDetails.content";
+import { RazorpayAffordabilityWidget } from "./RazorpayAffordabilityWidget";
 
 interface Props {
   productName: string;
@@ -85,6 +86,9 @@ export function ProductInfoCard({ productName, variant }: Props) {
         Inclusive of all taxes
         {variant.emiBasePrice ? ` • EMI from ${formatINR(variant.emiBasePrice)}/mo` : ""}
       </p>
+
+      {/* Razorpay EMI / Pay Later offers */}
+      <RazorpayAffordabilityWidget amount={variant.price} />
 
       {savings > 0 && (
         <div className="mt-4 flex items-center gap-3 rounded-xl border border-card-border bg-card-surface px-4 py-3">

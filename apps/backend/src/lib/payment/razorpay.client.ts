@@ -19,9 +19,6 @@ const auth = () => {
   return { username: keyId, password: keySecret };
 };
 
-/** public key id — safe to send to the browser */
-export const razorpayKeyId = () => keys().keyId;
-
 /** rupees → paise (Razorpay works in the smallest unit) */
 export const toPaise = (rupees: number) => Math.round(rupees * 100);
 

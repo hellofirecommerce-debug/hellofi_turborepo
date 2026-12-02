@@ -1,8 +1,10 @@
 export const mutations = `#graphql
-  # reserves stock and opens a Razorpay order, then the client opens Razorpay checkout
+  # reserves stock and starts payment:
+  #   FULL / COD_ADVANCE → open Razorpay checkout with the returned razorpay fields
+  #   SNAPMINT           → redirect the browser to redirectUrl
   createBuyingOrder(input: CreateBuyingOrderInput!): CreateBuyingOrderResult!
   # Razorpay checkout handler response
   verifyBuyingPayment(input: VerifyBuyingPaymentInput!): VerifyBuyingPaymentResult!
-  # checkout closed or failed: releases the reserved stock
+  # Razorpay checkout closed or failed: releases the reserved stock
   cancelBuyingPayment(paymentId: ID!): Boolean!
 `;

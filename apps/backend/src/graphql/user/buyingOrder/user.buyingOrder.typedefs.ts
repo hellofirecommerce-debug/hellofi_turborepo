@@ -2,6 +2,7 @@ export const typeDefs = `#graphql
   enum CheckoutPaymentType {
     FULL
     COD_ADVANCE
+    SNAPMINT
   }
 
   # which methods the Razorpay popup shows
@@ -16,7 +17,8 @@ export const typeDefs = `#graphql
   input CreateBuyingOrderInput {
     addressId: ID!
     paymentType: CheckoutPaymentType!
-    method: CheckoutPaymentMethod!
+    # required for FULL / COD_ADVANCE, ignored for SNAPMINT
+    method: CheckoutPaymentMethod
   }
 
   type RazorpayPrefill {
@@ -29,8 +31,10 @@ export const typeDefs = `#graphql
     orderId: ID!
     orderNo: String!
     paymentId: ID!
-    razorpayOrderId: String!
-    razorpayKeyId: String!
+    # Razorpay only
+    razorpayOrderId: String
+    # Snapmint only — send the browser here
+    redirectUrl: String
     # in paise
     amount: Int!
     currency: String!
@@ -54,11 +58,14 @@ export const typeDefs = `#graphql
     message: String!
   }
 
-  type CodQuote {
-    available: Boolean!
-    advanceAmount: Float!
-    remainingAmount: Float!
-    message: String
+  type CheckoutPaymentOptions {
+    totalAmount: Float!
+    codAvailable: Boolean!
+    codAdvanceAmount: Float!
+    codRemainingAmount: Float!
+    codMessage: String
+    snapmintAvailable: Boolean!
+    snapmintMessage: String
   }
 
   type BuyingOrderAddress {

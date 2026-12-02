@@ -1,5 +1,5 @@
 export const queries = `#graphql
-  # advance to pay now / balance on delivery for the current cart
-  getCodQuote: CodQuote!
+  # COD advance / Snapmint availability for the current cart
+  getCheckoutPaymentOptions: CheckoutPaymentOptions!
   getBuyingOrderSummary(orderId: ID!): BuyingOrderSummary!
 `;

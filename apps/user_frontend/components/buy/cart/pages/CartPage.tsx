@@ -7,9 +7,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { ArrowLeft, MapPin, ShoppingCart, Truck } from "lucide-react";
 import type { Address } from "../../../../lib/types/address.types";
 import { AddressPickerModal } from "../components/AddressPickerModal";
-
-// chosen delivery address survives a refresh within the session
-const ADDRESS_KEY = "hf-cart-address";
+import { readCheckoutAddress, saveCheckoutAddress } from "../../../../lib/utlils/checkoutAddress";
 import { toast } from "sonner";
 import { useAuthCheck } from "../../../auth/hooks/useAuthCheck";
 import { AuthModal } from "../../../auth/AuthModal";
@@ -79,21 +77,12 @@ export function CartPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [address, setAddress] = useState<Address | null>(null);
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(ADDRESS_KEY);
-      if (saved) setAddress(JSON.parse(saved));
-    } catch {
-      /* storage unavailable — just ask again */
-    }
+    setAddress(readCheckoutAddress());
   }, []);
   const chooseAddress = (a: Address) => {
     setAddress(a);
     setPickerOpen(false);
-    try {
-      sessionStorage.setItem(ADDRESS_KEY, JSON.stringify(a));
-    } catch {
-      /* ignore */
-    }
+    saveCheckoutAddress(a);
   };
 
   const proceed = () => {
@@ -101,8 +90,7 @@ export function CartPage() {
       setPickerOpen(true);
       return;
     }
-    // TODO: payment step (buying checkout) is not built yet
-    toast.info("Payment step is coming next.");
+    router.push("/checkout/payment");
   };
 
   const availableItems = cart?.items.filter((i) => i.isAvailable) ?? [];

@@ -12,6 +12,7 @@ import createApolloGraphqlServer from "./graphql";
 import { adminAuthMiddleware } from "./middlewares/adminAuthMiddleware";
 import { userAuthMiddleware } from "./middlewares/userAuthMiddleware";
 import razorpayWebhook from "./routes/razorpay.webhook";
+import { snapmintRedirects, snapmintWebhook } from "./routes/snapmint.routes";
 import UserBuyingOrderService from "./services/user/user.buyingOrder.service";
 
 async function init() {
@@ -23,6 +24,9 @@ async function init() {
 
   app.use(graphqlUploadExpress({ maxFileSize: 100_000_000, maxFiles: 10 }));
   app.use(express.json());
+  // Snapmint posts JSON or form data
+  app.use("/snapmint-webhook", express.urlencoded({ extended: true }), snapmintWebhook);
+  app.use("/api/snapmint", express.urlencoded({ extended: true }), snapmintRedirects);
   app.use(cookieParser()); // ← needed for req.cookies to work
   app.use(compression());
   app.use(

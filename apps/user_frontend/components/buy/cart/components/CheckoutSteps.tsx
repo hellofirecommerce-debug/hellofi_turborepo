@@ -1,9 +1,16 @@
 import { Check } from "lucide-react";
 
-const STEPS = ["Cart", "Address", "Payment"];
+const DEFAULT_STEPS = ["Cart", "Address", "Payment"];
 
 /** Cart → Address → Payment progress (current = 0-based step) */
-export function CheckoutSteps({ current }: { current: number }) {
+export function CheckoutSteps({
+  current,
+  steps: STEPS = DEFAULT_STEPS,
+}: {
+  current: number;
+  /** labels, e.g. ["Address", "Payment", "Confirmation"] on the order summary */
+  steps?: string[];
+}) {
   return (
     <ol className="flex items-center gap-2" aria-label="Checkout progress">
       {STEPS.map((label, i) => {
