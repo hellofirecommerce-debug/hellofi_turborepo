@@ -11,3 +11,4 @@ export * from "./banner/banner.schema";
 export * from "./assessment";
 export * from "./auth/user.auth.schema";
 export * from "./checkout/checkout.schema";
+export * from "./cart/cart.schema";

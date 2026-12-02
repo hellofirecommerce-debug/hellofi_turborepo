@@ -126,6 +126,7 @@ model User {
   addresses     Address[]
   sessions      Session[]
   sellingOrders SellingOrder[]
+  cart          Cart?
 
   @@index([email])
   @@index([contact])
@@ -274,6 +275,7 @@ model BuyingVariant {
 
   product          BuyingProduct        @relation(fields: [productId], references: [id], onDelete: Cascade)
   images           BuyingProductImage[]
+  cartItems        CartItem[]
   inventoryProduct InventoryProduct?    @relation(fields: [inventoryProductId], references: [id], onDelete: SetNull) // ← add this
 }
 
@@ -291,6 +293,39 @@ model BuyingProductImage {
   updatedAt DateTime @updatedAt
 
   variant BuyingVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+// ── Buying cart: one per user. Items point at a variant only — price and stock
+//    are always read live from BuyingVariant, so the cart never goes stale.
+//    Adding to cart does NOT reserve stock (that happens at checkout). ──
+model Cart {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id         String   @id @default(uuid())
+  cartId     String
+  variantId  String
+  quantity   Int      @default(1)
+  // ticked for checkout (unticked items stay in the cart, excluded from totals)
+  isSelected Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  cart    Cart          @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant BuyingVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+  @@index([variantId])
+  @@map("cart_items")
 }
 
 model BuyingSpecification {

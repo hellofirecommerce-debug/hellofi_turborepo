@@ -426,13 +426,29 @@ class UserBuyingProductService {
       let nextCursor: string | null;
 
       if (isPriceSort) {
-        // ── Price sort needs the min variant price per product — cursor pagination
-        //     doesn't compose cleanly with this, so use offset derived from cursor
-        //     (cursor here is treated as an offset string for simplicity). ──
-        const offset = filter.cursor ? parseInt(filter.cursor, 10) : 0;
+        // ── Price sort across ALL matching products (not just one page):
+        //     rank products in the DB by their cheapest matching variant (the
+        //     price shown on the card), then page through that ranking.
+        //     cursor = offset into the ranking. ──
+        const offset = Math.max(0, parseInt(filter.cursor ?? "0", 10) || 0);
+        const dir = filter.sort === "PRICE_ASC" ? ("asc" as const) : ("desc" as const);
+
+        const { variants: _variants, ...productScope } = productWhere;
+        const ranked = await prisma.buyingVariant.groupBy({
+          by: ["productId"],
+          where: { ...variantFilter, product: productScope },
+          _min: { price: true },
+          // productId breaks ties so equal prices never shuffle between pages
+          orderBy: [{ _min: { price: dir } }, { productId: "asc" }],
+          skip: offset,
+          take: limit + 1,
+        });
+
+        hasMore = ranked.length > limit;
+        const pageIds = ranked.slice(0, limit).map((r) => r.productId);
 
         const products = await prisma.buyingProduct.findMany({
-          where: productWhere,
+          where: { id: { in: pageIds } },
           include: {
             brand: true,
             category: true,
@@ -448,22 +464,13 @@ class UserBuyingProductService {
               },
             },
           },
-          take: limit + 1,
-          skip: offset,
         });
 
-        const sorted = products
-          .filter((p) => p.variants.length > 0)
-          .sort((a, b) => {
-            const priceA = a.variants[0]!.price.toNumber();
-            const priceB = b.variants[0]!.price.toNumber();
-            return filter.sort === "PRICE_ASC"
-              ? priceA - priceB
-              : priceB - priceA;
-          });
-
-        hasMore = sorted.length > limit;
-        pageItems = hasMore ? sorted.slice(0, limit) : sorted;
+        // findMany ignores the id order → put products back in ranked order
+        const byId = new Map(products.map((p) => [p.id, p]));
+        pageItems = pageIds
+          .map((id) => byId.get(id))
+          .filter((p): p is NonNullable<typeof p> => !!p && p.variants.length > 0);
         nextCursor = hasMore ? String(offset + limit) : null;
       } else {
         // ── NEWEST — real cursor-based pagination, stable ordering by createdAt+id ──
