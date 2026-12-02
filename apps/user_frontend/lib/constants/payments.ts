@@ -7,7 +7,7 @@
 // only in the backend .env.
 
 /** Razorpay key id (rzp_test_… / rzp_live_…) */
-export const RAZORPAY_KEY_ID = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "";
+export const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID ?? "";
 
 /** Snapmint merchant id, used by the Snapmint EMI widget script */
-export const SNAPMINT_MERCHANT_ID = process.env.NEXT_PUBLIC_SNAPMINT_MERCHANT_ID ?? "";
+export const SNAPMINT_MERCHANT_ID = process.env.SNAPMINT_MERCHANT_ID ?? "";

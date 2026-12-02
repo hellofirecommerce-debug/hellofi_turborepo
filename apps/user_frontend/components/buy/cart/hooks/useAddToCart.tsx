@@ -3,12 +3,13 @@
 // item is added automatically once they log in.
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useMutation } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { toast } from "sonner";
 import { useAuthCheck } from "../../../auth/hooks/useAuthCheck";
 import { AuthModal } from "../../../auth/AuthModal";
 import { ADD_TO_CART } from "../../../../lib/graphql/mutations/cart.mutations";
-import { GET_MY_CART_COUNT } from "../../../../lib/graphql/queries/cart.queries";
+import { GET_MY_CART, GET_MY_CART_COUNT } from "../../../../lib/graphql/queries/cart.queries";
+import type { Cart } from "../../../../lib/types/buying/cart.types";
 
 export const CART_URL = "/checkout/cart";
 
@@ -27,7 +28,21 @@ export function useAddToCart() {
     refetchQueries: [{ query: GET_MY_CART_COUNT }],
   });
 
+  // which variants are already in the cart (addToCart returns the full cart,
+  // so Apollo updates this automatically after an add)
+  const { data: cartData } = useQuery<{ getMyCart: Cart }>(GET_MY_CART, {
+    skip: !isLoggedIn,
+    fetchPolicy: "cache-and-network",
+  });
+  const isInCart = (variantId: string) =>
+    !!cartData?.getMyCart.items.some((i) => i.variantId === variantId);
+
   const run = async ({ variantId, goToCart }: Pending) => {
+    // already there → no second request, no error
+    if (isInCart(variantId)) {
+      router.push(CART_URL);
+      return;
+    }
     try {
       await mutate({ variables: { input: { variantId, quantity: 1 } } });
       if (goToCart) {
@@ -80,5 +95,5 @@ export function useAddToCart() {
     />
   );
 
-  return { addToCart, adding, authModal };
+  return { addToCart, adding, authModal, isInCart };
 }

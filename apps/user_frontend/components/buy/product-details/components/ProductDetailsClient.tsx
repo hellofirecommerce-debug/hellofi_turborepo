@@ -70,7 +70,8 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
   );
 
   // logged out → AuthModal first, item is added right after login
-  const { addToCart, adding, authModal } = useAddToCart();
+  const { addToCart, adding, authModal, isInCart } = useAddToCart();
+  const inCart = isInCart(variant.id);
   const onAddToCart = () => addToCart(variant.id);
   const onBuyNow = () => addToCart(variant.id, { goToCart: true });
 
@@ -150,6 +151,7 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
               disabled={!inStock || adding}
               onAddToCart={onAddToCart}
               onBuyNow={onBuyNow}
+              inCart={inCart}
             />
           </div>
         </div>
@@ -165,6 +167,7 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
         disabled={!inStock || adding}
         onAddToCart={onAddToCart}
         onBuyNow={onBuyNow}
+        inCart={inCart}
       />
       {authModal}
     </>

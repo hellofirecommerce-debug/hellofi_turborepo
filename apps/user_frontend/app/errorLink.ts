@@ -2,7 +2,20 @@ import { ApolloLink } from "@apollo/client";
 import { map } from "rxjs";
 import { toast } from "sonner";
 
-const SILENT_OPERATIONS: string[] = [];
+// Operations whose component shows its OWN message for errors — the global red
+// toast would be a duplicate (e.g. "already in your cart" shown twice).
+const SILENT_OPERATIONS: string[] = [
+  "AddToCart",
+  "UpdateCartItem",
+  "RemoveCartItem",
+  "SetAllCartItemsSelected",
+  "DeleteAddress",
+  "CreateBuyingOrder",
+  "VerifyBuyingPayment",
+  "CancelBuyingPayment",
+  "GetCheckoutPaymentOptions",
+  "GetBuyingOrderSummary",
+];
 
 export function createErrorLink() {
   return new ApolloLink((operation, forward) => {

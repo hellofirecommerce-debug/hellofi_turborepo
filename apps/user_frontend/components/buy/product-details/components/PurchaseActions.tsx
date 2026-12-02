@@ -7,10 +7,12 @@ interface Props {
   disabled: boolean;
   onAddToCart: () => void;
   onBuyNow: () => void;
+  /** variant already in the cart → "Go to Cart" instead of adding again */
+  inCart?: boolean;
 }
 
 /** Inline Add to Cart / Buy Now buttons (desktop + in-flow on mobile). */
-export function PurchaseActions({ disabled, onAddToCart, onBuyNow }: Props) {
+export function PurchaseActions({ disabled, onAddToCart, onBuyNow, inCart }: Props) {
   return (
     <div className="flex flex-col gap-2.5">
       <button
@@ -19,7 +21,7 @@ export function PurchaseActions({ disabled, onAddToCart, onBuyNow }: Props) {
         onClick={onAddToCart}
         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-sell-blue py-3 text-sm font-semibold text-white transition hover:bg-primary-light-hover disabled:cursor-not-allowed disabled:bg-gray-300"
       >
-        <ShoppingBag size={16} /> Add to Cart
+        <ShoppingBag size={16} /> {inCart ? "Go to Cart" : "Add to Cart"}
       </button>
       <button
         type="button"
@@ -39,7 +41,7 @@ interface StickyProps extends Props {
 }
 
 /** Fixed bottom bar for phones/tablets (BottomNav is hidden on product pages). */
-export function MobilePurchaseBar({ price, mrp, disabled, onAddToCart, onBuyNow }: StickyProps) {
+export function MobilePurchaseBar({ price, mrp, disabled, onAddToCart, onBuyNow, inCart }: StickyProps) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-card-border bg-white/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-3xl items-center gap-3">
@@ -56,7 +58,7 @@ export function MobilePurchaseBar({ price, mrp, disabled, onAddToCart, onBuyNow 
             onClick={onAddToCart}
             className="cursor-pointer rounded-lg border-2 border-sell-blue py-2.5 text-xs font-semibold text-sell-blue transition disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 sm:text-sm"
           >
-            Add to Cart
+            {inCart ? "Go to Cart" : "Add to Cart"}
           </button>
           <button
             type="button"
