@@ -51,9 +51,18 @@ export function useRazorpayCheckout() {
       script.async = true;
       document.body.appendChild(script);
     }
-    const onLoad = () => setReady(true);
+    const onLoad = () => {
+      console.info("[payment] Razorpay checkout.js loaded");
+      setReady(true);
+    };
+    const onError = () =>
+      console.error("[payment] Razorpay checkout.js failed to load (ad-blocker / network / CSP?)");
     script.addEventListener("load", onLoad);
-    return () => script?.removeEventListener("load", onLoad);
+    script.addEventListener("error", onError);
+    return () => {
+      script?.removeEventListener("load", onLoad);
+      script?.removeEventListener("error", onError);
+    };
   }, []);
 
   /** opens the popup; exactly one of the three callbacks fires */

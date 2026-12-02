@@ -34,6 +34,7 @@ import { PaymentMethodCard } from "../components/PaymentMethodCard";
 import { MobilePayBar, PaymentSidebar } from "../components/PaymentSidebar";
 import { PaymentResultModal } from "../components/PaymentResultModal";
 import { useRazorpayCheckout } from "../hooks/useRazorpayCheckout";
+import { paymentError, paymentLog } from "../paymentLog";
 
 function Skeleton() {
   return (
@@ -122,14 +123,28 @@ export function PaymentPage() {
   }, [options]);
 
   const pay = async () => {
+    paymentLog("pay clicked", {
+      option: selected,
+      paymentType: option.paymentType,
+      method: option.method,
+      payNow,
+      hasAddress: !!address,
+      razorpayKeySet: !!RAZORPAY_KEY_ID,
+      razorpayScriptReady: razorpay.ready,
+    });
     if (!address || busy) return;
     if (option.paymentType !== "SNAPMINT") {
       // check BEFORE creating the order, so no stock is reserved for nothing
       if (!RAZORPAY_KEY_ID) {
+        paymentError(
+          "NEXT_PUBLIC_RAZORPAY_KEY_ID is empty in this build — add it in Vercel (with the NEXT_PUBLIC_ prefix) and redeploy",
+          null,
+        );
         toast.error("Online payment is not configured. Please try again later");
         return;
       }
       if (!razorpay.ready) {
+        paymentError("Razorpay checkout.js has not loaded yet (blocked or slow network?)", null);
         toast.error("Payment service is still loading. Please try again in a moment");
         return;
       }
@@ -148,15 +163,29 @@ export function PaymentPage() {
       });
       const order = data!.createBuyingOrder;
       createdPaymentId = order.paymentId;
+      paymentLog("order created", {
+        orderId: order.orderId,
+        orderNo: order.orderNo,
+        paymentId: order.paymentId,
+        razorpayOrderId: order.razorpayOrderId,
+        amountPaise: order.amount,
+        snapmintRedirect: !!order.redirectUrl,
+      });
 
       // ── Snapmint: its own page takes over, it returns to /order-summary/:id ──
       if (order.redirectUrl) {
+        paymentLog("redirecting to Snapmint");
         window.location.href = order.redirectUrl;
         return;
       }
 
+      paymentLog("opening Razorpay popup");
       razorpay.open(order, option.method, {
         onSuccess: async (resp) => {
+          paymentLog("Razorpay success → verifying", {
+            razorpayOrderId: resp.razorpay_order_id,
+            razorpayPaymentId: resp.razorpay_payment_id,
+          });
           try {
             const { data: v } = await verifyPayment({
               variables: {
@@ -169,6 +198,7 @@ export function PaymentPage() {
               },
             });
             const r = v!.verifyBuyingPayment;
+            paymentLog("verify result", { success: r.success, message: r.message });
             setResult({
               success: r.success,
               orderId: order.orderId,
@@ -178,7 +208,8 @@ export function PaymentPage() {
                   : null
                 : r.message,
             });
-          } catch {
+          } catch (verifyErr) {
+            paymentError("verify request failed (webhook/cron will still settle it)", verifyErr);
             // the webhook still settles it — the order page shows the final state
             setResult({
               success: false,
@@ -190,11 +221,13 @@ export function PaymentPage() {
           }
         },
         onFailed: () => {
+          paymentLog("Razorpay payment failed → releasing stock", { paymentId: order.paymentId });
           cancelPayment({ variables: { paymentId: order.paymentId } }).catch(() => {});
           setResult({ success: false, orderId: order.orderId });
           setBusy(false);
         },
         onDismiss: () => {
+          paymentLog("Razorpay popup closed without paying → releasing stock", { paymentId: order.paymentId });
           // closed without paying → free the reserved stock right away
           cancelPayment({ variables: { paymentId: order.paymentId } }).catch(() => {});
           toast.info("Payment cancelled. You can try again.");
@@ -202,6 +235,10 @@ export function PaymentPage() {
         },
       });
     } catch (err: any) {
+      paymentError(createdPaymentId ? "popup could not open" : "createBuyingOrder failed", {
+        message: err?.message,
+        code: err?.errors?.[0]?.extensions?.code ?? err?.graphQLErrors?.[0]?.extensions?.code,
+      });
       // order was created but the popup couldn't open → release its stock now
       if (createdPaymentId) {
         cancelPayment({ variables: { paymentId: createdPaymentId } }).catch(() => {});
