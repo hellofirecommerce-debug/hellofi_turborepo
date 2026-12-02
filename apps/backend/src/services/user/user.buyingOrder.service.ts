@@ -25,6 +25,7 @@ import { generateRandomString } from "../../lib/utils/generateRandomString";
 import {
   createRazorpayOrder,
   fetchRazorpayPayment,
+  fetchRazorpayOrderPayments,
   isValidCheckoutSignature,
   toPaise,
 } from "../../lib/payment/razorpay.client";
@@ -110,9 +111,35 @@ class UserBuyingOrderService {
   // ── billable cart lines + totals (the cart service already prices them live) ──
   private async checkoutCart(userId: string) {
     const cart = await UserCartService.getCart(userId);
-    const lines = (cart?.items ?? []).filter((i) => i.isSelected && i.billableQuantity > 0);
-    if (!cart || lines.length === 0) return throwInputError("No items selected for checkout");
+    const selected = (cart?.items ?? []).filter((i) => i.isSelected);
+    const lines = selected.filter((i) => i.billableQuantity > 0);
+    if (!cart || selected.length === 0) return throwInputError("No items selected for checkout");
+    if (lines.length === 0) {
+      return throwInputError(
+        "The items in your cart are currently reserved or out of stock. Please try again after 5 mins",
+      );
+    }
     return { lines, summary: cart.summary };
+  }
+
+  /**
+   * A customer starting checkout again releases their OWN earlier unpaid
+   * Razorpay attempts first (closed tab, popup that never opened…), so their
+   * own hold never blocks them. Snapmint attempts are left alone — the
+   * customer may still be finishing the EMI on Snapmint's page.
+   */
+  private async releaseOwnPendingAttempts(userId: string) {
+    const pending = await prisma.buyingPayment.findMany({
+      where: {
+        paymentStatus: "PENDING",
+        paymentMethod: { not: "SNAPMINT" },
+        order: { userId },
+      },
+      select: { id: true },
+    });
+    for (const p of pending) {
+      await this.markPaymentFailed(p.id, { message: "Replaced by a new checkout attempt" });
+    }
   }
 
   private codQuoteFor(
@@ -176,6 +203,7 @@ class UserBuyingOrderService {
       ]);
       if (!address) return throwInputError("Selected address not found. Please choose another address");
 
+      await this.releaseOwnPendingAttempts(userId);
       const { lines, summary } = await this.checkoutCart(userId);
       const total = summary.totalAmount;
       const isCod = input.paymentType === "COD_ADVANCE";
@@ -654,26 +682,49 @@ class UserBuyingOrderService {
     return true;
   }
 
-  /** release stock held by orders nobody paid for (run on a timer) */
-  async releaseExpiredReservations() {
+  /**
+   * Cron (every 3 min): settle payments that are still PENDING.
+   *  • Razorpay: ask Razorpay — captured → success (a webhook was missed),
+   *    otherwise past the hold time → failed + stock released.
+   *  • Snapmint: no status API → past its (longer) hold time → failed.
+   */
+  async reconcilePendingPayments() {
     const ago = (min: number) => new Date(Date.now() - min * 60_000);
-    const stale = await prisma.buyingPayment.findMany({
+    const pending = await prisma.buyingPayment.findMany({
       where: {
         paymentStatus: "PENDING",
-        OR: [
-          { paymentMethod: { not: "SNAPMINT" }, createdAt: { lt: ago(RESERVATION_MINUTES) } },
-          { paymentMethod: "SNAPMINT", createdAt: { lt: ago(SNAPMINT_RESERVATION_MINUTES) } },
-        ],
+        createdAt: { lt: ago(2) }, // let fresh checkouts finish on their own
       },
-      select: { id: true },
+      select: { id: true, paymentMethod: true, razorpayOrderId: true, createdAt: true },
+      orderBy: { createdAt: "asc" },
       take: 100,
     });
-    for (const p of stale) {
-      await this.markPaymentFailed(p.id, { message: "Payment window expired" }).catch((err) =>
-        console.error("release reservation failed:", p.id, err),
-      );
+
+    const result = { checked: pending.length, paid: 0, expired: 0 };
+    for (const p of pending) {
+      try {
+        if (p.paymentMethod !== "SNAPMINT" && p.razorpayOrderId) {
+          const attempts = await fetchRazorpayOrderPayments(p.razorpayOrderId);
+          const captured = attempts.find((a) => a.status === "captured");
+          if (captured) {
+            if (await this.markPaymentSuccess(p.id, { razorpayPaymentId: captured.id, channel: captured.method })) {
+              result.paid++;
+            }
+            continue;
+          }
+          // money authorised but not captured yet → give it more time
+          if (attempts.some((a) => a.status === "authorized")) continue;
+        }
+
+        const holdMinutes = p.paymentMethod === "SNAPMINT" ? SNAPMINT_RESERVATION_MINUTES : RESERVATION_MINUTES;
+        if (p.createdAt < ago(holdMinutes)) {
+          if (await this.markPaymentFailed(p.id, { message: "Payment window expired" })) result.expired++;
+        }
+      } catch (err) {
+        console.error("reconcile payment failed:", p.id, err);
+      }
     }
-    return stale.length;
+    return result;
   }
 
   // ── order summary page ──

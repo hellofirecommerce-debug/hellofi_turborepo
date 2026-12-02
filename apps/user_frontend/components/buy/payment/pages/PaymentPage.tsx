@@ -27,7 +27,7 @@ import type {
 } from "../../../../lib/types/buying/order.types";
 import { readCheckoutAddress } from "../../../../lib/utlils/checkoutAddress";
 import { formatINR } from "../../../../lib/utlils/format";
-import { SNAPMINT_MERCHANT_ID } from "../../../../lib/constants/payments";
+import { RAZORPAY_KEY_ID, SNAPMINT_MERCHANT_ID } from "../../../../lib/constants/payments";
 import { CheckoutSteps } from "../../cart/components/CheckoutSteps";
 import { PAYMENT_OPTIONS, EMI_TENURES, type PaymentOptionId } from "../paymentOptions";
 import { PaymentMethodCard } from "../components/PaymentMethodCard";
@@ -123,11 +123,19 @@ export function PaymentPage() {
 
   const pay = async () => {
     if (!address || busy) return;
-    if (option.paymentType !== "SNAPMINT" && !razorpay.ready) {
-      toast.error("Payment service is still loading. Please try again in a moment");
-      return;
+    if (option.paymentType !== "SNAPMINT") {
+      // check BEFORE creating the order, so no stock is reserved for nothing
+      if (!RAZORPAY_KEY_ID) {
+        toast.error("Online payment is not configured. Please try again later");
+        return;
+      }
+      if (!razorpay.ready) {
+        toast.error("Payment service is still loading. Please try again in a moment");
+        return;
+      }
     }
     setBusy(true);
+    let createdPaymentId: string | null = null;
     try {
       const { data } = await createOrder({
         variables: {
@@ -139,6 +147,7 @@ export function PaymentPage() {
         },
       });
       const order = data!.createBuyingOrder;
+      createdPaymentId = order.paymentId;
 
       // ── Snapmint: its own page takes over, it returns to /order-summary/:id ──
       if (order.redirectUrl) {
@@ -193,6 +202,10 @@ export function PaymentPage() {
         },
       });
     } catch (err: any) {
+      // order was created but the popup couldn't open → release its stock now
+      if (createdPaymentId) {
+        cancelPayment({ variables: { paymentId: createdPaymentId } }).catch(() => {});
+      }
       // STOCK_RESERVED → "… Please try again after 5 mins"
       toast.error(err?.message || "Unable to place the order right now. Please try again");
       setBusy(false);

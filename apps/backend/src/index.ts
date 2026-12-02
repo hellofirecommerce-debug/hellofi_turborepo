@@ -13,7 +13,7 @@ import { adminAuthMiddleware } from "./middlewares/adminAuthMiddleware";
 import { userAuthMiddleware } from "./middlewares/userAuthMiddleware";
 import razorpayWebhook from "./routes/razorpay.webhook";
 import { snapmintRedirects, snapmintWebhook } from "./routes/snapmint.routes";
-import UserBuyingOrderService from "./services/user/user.buyingOrder.service";
+import { startBuyingOrderCron } from "./jobs/buyingOrder.cron";
 
 async function init() {
   const app = express();
@@ -71,12 +71,8 @@ async function init() {
 
   app.listen(PORT, () => console.log("Server is running at PORT:", PORT));
 
-  // free stock held by buying orders that were never paid
-  setInterval(() => {
-    UserBuyingOrderService.releaseExpiredReservations().catch((err) =>
-      console.error("releaseExpiredReservations failed:", err),
-    );
-  }, 5 * 60_000).unref();
+  // every 3 min: settle pending buying payments + free unpaid stock
+  startBuyingOrderCron();
 }
 
 init();

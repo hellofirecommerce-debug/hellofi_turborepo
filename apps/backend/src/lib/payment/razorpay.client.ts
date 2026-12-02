@@ -40,7 +40,16 @@ export async function fetchRazorpayPayment(paymentId: string) {
   return data as { id: string; method?: string; status: string; order_id: string };
 }
 
-const safeEqual = (a: string, b: string) => {
+/** every payment attempt made against a Razorpay order (used by the reconcile cron) */
+export async function fetchRazorpayOrderPayments(orderId: string) {
+  const { data } = await axios.get(`${API}/orders/${orderId}/payments`, {
+    auth: auth(),
+    timeout: 10_000,
+  });
+  return (data?.items ?? []) as { id: string; status: string; method?: string }[];
+}
+
+const safeEqual =(a: string, b: string) => {
   const x = Buffer.from(a);
   const y = Buffer.from(b);
   return x.length === y.length && crypto.timingSafeEqual(x, y);
