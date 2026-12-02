@@ -127,6 +127,7 @@ model User {
   sessions      Session[]
   sellingOrders SellingOrder[]
   cart          Cart?
+  buyingOrders  BuyingOrder[]
 
   @@index([email])
   @@index([contact])
@@ -276,6 +277,7 @@ model BuyingVariant {
   product          BuyingProduct        @relation(fields: [productId], references: [id], onDelete: Cascade)
   images           BuyingProductImage[]
   cartItems        CartItem[]
+  orderItems       BuyingOrderItem[]
   inventoryProduct InventoryProduct?    @relation(fields: [inventoryProductId], references: [id], onDelete: SetNull) // ← add this
 }
 
@@ -1276,6 +1278,267 @@ model Address {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  buyingOrders BuyingOrder[] // orders that were shipped here (snapshot kept on the order)
+
   @@index([userId])
   @@map("addresses")
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// BUYING ORDERS — customer purchases of pre-owned devices.
+// Address, pricing and product details are SNAPSHOTS taken when the order is
+// placed, so later edits to products/addresses never change a past order.
+// ════════════════════════════════════════════════════════════════════════
+
+enum BuyingOrderPaymentStatus {
+  UNPAID
+  CONVENIENCE_PAID
+  ADVANCE_PAID
+  COD_ADVANCE_PAID // COD advance paid
+  FULLY_PAID
+  FAILED
+  COD_PENDING // COD confirmed, waiting for delivery
+  COD_COLLECTED // full payment collected at delivery
+  CANCELLED
+}
+
+enum BuyingOrderType {
+  ADVANCE
+  CONVENIENCE
+  REMAINING
+  FULL
+  COD
+}
+
+enum BuyingOrderItemStatus {
+  CREATED
+  BOOKED
+  PROCESSING
+  CONVENIENCE_PAID
+  PAYMENT_COMPLETED
+  INSPECTION_COMPLETED
+  DOORSTEP
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  FAILED
+}
+
+enum BuyingRefundStatus {
+  NONE
+  PENDING
+  APPROVED
+  INITIATED
+  SUCCESSFUL
+  FAILED
+  REJECTED
+  PARTIAL
+  CANCELLED
+}
+
+enum BuyingPaymentType {
+  ADVANCE
+  CONVENIENCE
+  REMAINING
+  FULL
+  COD
+  COD_ADVANCE
+}
+
+enum BuyingPaymentMethod {
+  RAZORPAY
+  COD
+  COD_ADVANCE
+  SNAPMINT
+  OTHER
+}
+
+enum BuyingPaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  FRAUD
+}
+
+model BuyingOrder {
+  id            String                   @id @default(uuid())
+  orderNo       String                   @unique
+  userId        String
+  paymentStatus BuyingOrderPaymentStatus @default(UNPAID)
+  orderType     BuyingOrderType?
+
+  remainingAmountPaymentLink Boolean @default(false)
+
+  // ── shipping address snapshot (addressId only points back to the source) ──
+  addressId                  String?
+  shippingName               String
+  shippingContact            String
+  shippingAlternateContactNo String?
+  shippingEmail              String
+  shippingAddress            String
+  shippingPinCode            String
+  shippingLandMark           String?
+  shippingCityDistrict       String
+  shippingState              String
+  shippingGst                String?
+  shippingAddressType        AddressType?
+
+  // ── pricing snapshot ──
+  totalAmount     Decimal
+  totalMrp        Decimal
+  discountOnMrp   Decimal @default(0)
+  platformFee     Decimal @default(0)
+  couponDiscount  Decimal @default(0)
+  discount        Decimal @default(0)
+  deliveryCharges Decimal @default(0)
+  couponCode      String?
+
+  // ── payment plan ──
+  convenienceFee     Decimal   @default(0)
+  convenienceFeePaid Boolean   @default(false)
+  advanceFee         Decimal   @default(0)
+  advancePaid        Boolean   @default(false)
+  remainingAmount    Decimal?
+  codAdvanceFee      Decimal   @default(0)
+  codAdvancePaid     Boolean   @default(false)
+  codRemainingAmount Decimal   @default(0)
+  codCollectedAt     DateTime?
+  codCollectedBy     String?
+
+  itemsToBeDelivered Int?
+  invoice            String?
+  invoiceAvailable   Boolean   @default(false)
+  deliveredAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User              @relation(fields: [userId], references: [id])
+  address  Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  items    BuyingOrderItem[]
+  payments BuyingPayment[]
+
+  @@index([userId])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@map("buying_orders")
+}
+
+model BuyingOrderItem {
+  id      String @id @default(uuid())
+  orderId String
+
+  // ── links back to the catalogue (null if the product/variant is deleted later) ──
+  productId          String?
+  variantId          String?
+  inventoryProductId String? // the physical unit (IMEI/serial) sold
+
+  // ── product snapshot ──
+  productName     String
+  productSlug     String?
+  brand           String?
+  brandSeoName    String?
+  category        String?
+  categorySeoName String?
+  color           String?
+  colorCode       String?
+  storage         String?
+  ram             String?
+  condition       BuyingCondition?
+  sku             String?
+  shortId         String?
+  screenSize      String?
+  processor       String?
+  batteryCapacity String?
+  os              BuyingOS?
+  warrantyType    WarrantyType?
+  imageXs         String?
+  imageSm         String?
+  imageMd         String?
+  imageLg         String?
+  imageAlt        String?
+
+  quantity Int
+  price    Decimal
+  mrp      Decimal
+
+  // ── fulfilment ──
+  status            BuyingOrderItemStatus @default(CREATED)
+  orderTimelineName String?
+  trackingId        String?
+  deliveredAt       DateTime?
+  cancelReason      String?
+
+  // ── refund ──
+  refundStatus       BuyingRefundStatus @default(NONE)
+  refundAmount       Decimal?
+  refundReason       String?
+  refundMethod       String?
+  refundProcessedBy  String?
+  refundProcessedAt  DateTime?
+  refundSuccessfulAt DateTime?
+  refundMessage      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order         BuyingOrder                    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant       BuyingVariant?                 @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  statusHistory BuyingOrderItemStatusHistory[]
+
+  @@index([orderId])
+  @@index([variantId])
+  @@index([status])
+  @@map("buying_order_items")
+}
+
+// one row per status change of an order item (timeline)
+model BuyingOrderItemStatusHistory {
+  id          String                @id @default(uuid())
+  itemId      String
+  status      BuyingOrderItemStatus
+  message     String?
+  description String?
+  createdAt   DateTime              @default(now())
+
+  item BuyingOrderItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@map("buying_order_item_status_history")
+}
+
+model BuyingPayment {
+  id      String @id @default(uuid())
+  orderId String
+
+  receiptId     String  @unique
+  transactionId String? @unique
+  amount        Decimal
+
+  // ── gateway references ──
+  razorpayOrderId   String? @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+  snapmintId        String?
+
+  paymentType    BuyingPaymentType
+  paymentMethod  BuyingPaymentMethod
+  paymentStatus  BuyingPaymentStatus @default(PENDING)
+  paymentChannel String?
+
+  isRetry         Boolean @default(false)
+  message         String?
+  pendingReason   String?
+  processed       Boolean @default(false)
+  webhookVerified Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order BuyingOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([paymentStatus])
+  @@map("buying_payments")
 }

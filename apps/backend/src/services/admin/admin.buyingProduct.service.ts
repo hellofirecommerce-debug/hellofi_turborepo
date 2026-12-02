@@ -1,3 +1,4 @@
+import { resetStock } from "../../lib/redis/stockGate";
 import prisma from "@repo/db";
 import {
   handleServiceError,
@@ -741,6 +742,7 @@ class AdminBuyingProductService {
               where: { id: v.variantKey },
               data: buildVariantUpdateData(v),
             });
+            await resetStock([v.variantKey]); // stock may have changed → reload the checkout gate
           } else {
             const existingCount = await prisma.buyingVariant.count({
               where: { productId: id },
@@ -833,6 +835,7 @@ class AdminBuyingProductService {
         where: { id: variantId },
         data: buildVariantUpdateData(validated),
       });
+      await resetStock([variantId]); // stock may have changed → reload the checkout gate
 
       const sync: VariantImageSync = { ...images, variantId };
       await syncExistingVariantImages(sync);
@@ -971,6 +974,7 @@ class AdminBuyingProductService {
       );
 
       await prisma.buyingVariant.delete({ where: { id: variantId } });
+      await resetStock([variantId]);
       return { id: variantId, message: "Variant deleted successfully" };
     } catch (error) {
       handleServiceError(error);

@@ -27,12 +27,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={poppins.variable} suppressHydrationWarning>
       <body className="font-[family-name:var(--font-poppins)] bg-white text-[#1a1a2e] antialiased">
-        <Navbar />
-        <main className="pt-20">
-          <Providers>{children}</Providers>
-        </main>
-        <BottomNav />
-        <Footer />
+        {/* Providers wrap the whole page so the header (cart badge) can use Apollo too */}
+        <Providers>
+          <Navbar />
+          <main className="pt-20">{children}</main>
+          <BottomNav />
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

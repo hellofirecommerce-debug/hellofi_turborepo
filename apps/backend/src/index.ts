@@ -11,10 +11,15 @@ import cookieParser from "cookie-parser";
 import createApolloGraphqlServer from "./graphql";
 import { adminAuthMiddleware } from "./middlewares/adminAuthMiddleware";
 import { userAuthMiddleware } from "./middlewares/userAuthMiddleware";
+import razorpayWebhook from "./routes/razorpay.webhook";
+import UserBuyingOrderService from "./services/user/user.buyingOrder.service";
 
 async function init() {
   const app = express();
   const PORT = Number(process.env.PORT) || 8000;
+
+  // Razorpay webhook needs the RAW body for its signature → before express.json()
+  app.use("/razorpay-webhook", express.raw({ type: "application/json" }), razorpayWebhook);
 
   app.use(graphqlUploadExpress({ maxFileSize: 100_000_000, maxFiles: 10 }));
   app.use(express.json());
@@ -61,6 +66,13 @@ async function init() {
   );
 
   app.listen(PORT, () => console.log("Server is running at PORT:", PORT));
+
+  // free stock held by buying orders that were never paid
+  setInterval(() => {
+    UserBuyingOrderService.releaseExpiredReservations().catch((err) =>
+      console.error("releaseExpiredReservations failed:", err),
+    );
+  }, 5 * 60_000).unref();
 }
 
 init();

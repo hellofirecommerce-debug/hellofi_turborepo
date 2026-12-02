@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useAddToCart } from "../../cart/hooks/useAddToCart";
 import type {
   BuyingProductDetail,
   BuyingVariantDetail,
@@ -18,7 +18,6 @@ import {
   PLACEHOLDER_REVIEWS,
   REVIEW_SUMMARY,
 } from "../../../../lib/content/product-details/productDetails.content";
-import { whatsappHref } from "../../../../lib/constants/contact";
 import { ProductGallery } from "./ProductGallery";
 import { TrustBadges } from "./TrustBadges";
 import { ProductInfoCard } from "./ProductInfoCard";
@@ -70,13 +69,10 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
     [product.specifications, variant],
   );
 
-  // TODO: replace with real cart / checkout once the buying cart API exists
-  const onAddToCart = () =>
-    toast.info("Online cart is coming soon — tap Buy Now to reserve this device on WhatsApp.");
-  const onBuyNow = () => {
-    const text = `Hi HelloFi, I'd like to buy ${title} — SKU ${variant.sku}.`;
-    window.open(whatsappHref(text), "_blank", "noopener");
-  };
+  // logged out → AuthModal first, item is added right after login
+  const { addToCart, adding, authModal } = useAddToCart();
+  const onAddToCart = () => addToCart(variant.id);
+  const onBuyNow = () => addToCart(variant.id, { goToCart: true });
 
   const warranty = WARRANTY_META[variant.warrantyType];
   const warrantyLabel = warranty?.badge ?? warranty?.label ?? "Warranty";
@@ -151,7 +147,7 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
           </div>
           <div className="hidden lg:block">
             <PurchaseActions
-              disabled={!inStock}
+              disabled={!inStock || adding}
               onAddToCart={onAddToCart}
               onBuyNow={onBuyNow}
             />
@@ -166,10 +162,11 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
       <MobilePurchaseBar
         price={variant.price}
         mrp={variant.mrp}
-        disabled={!inStock}
+        disabled={!inStock || adding}
         onAddToCart={onAddToCart}
         onBuyNow={onBuyNow}
       />
+      {authModal}
     </>
   );
 }

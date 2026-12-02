@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { DesktopNav } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
+import { CartLink } from "./CartLink";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -33,25 +34,29 @@ export function Navbar() {
 
           <DesktopNav />
 
-          <div className="hidden lg:block">
+          <div className="flex items-center gap-2">
+            <CartLink />
+
+            <div className="hidden lg:block">
+              <Button
+                asChild
+                variant="default"
+                size="md"
+                className="rounded-full bg-black text-white hover:bg-primary-light-hover w-full cursor-pointer"
+              >
+                <Link href="/auth/login">LOGIN / SIGNUP</Link>
+              </Button>
+            </div>
+
             <Button
-              asChild
-              variant="default"
-              size="md"
-              className="rounded-full bg-black text-white hover:bg-primary-light-hover w-full cursor-pointer"
+              variant="ghost"
+              size="icon"
+              className="lg:hidden cursor-pointer"
+              onClick={() => setMobileOpen(!mobileOpen)}
             >
-              <Link href="/auth/login">LOGIN / SIGNUP</Link>
+              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
             </Button>
           </div>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden cursor-pointer"
-            onClick={() => setMobileOpen(!mobileOpen)}
-          >
-            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-          </Button>
         </div>
       </div>
 

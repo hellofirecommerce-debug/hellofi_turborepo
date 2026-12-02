@@ -12,3 +12,4 @@ export * from "./assessment";
 export * from "./auth/user.auth.schema";
 export * from "./checkout/checkout.schema";
 export * from "./cart/cart.schema";
+export * from "./buyingOrder/buyingOrder.schema";

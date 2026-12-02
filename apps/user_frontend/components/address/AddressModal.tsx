@@ -6,15 +6,19 @@ import { AlertCircle, CheckCircle2, X } from "lucide-react";
 import {
   CREATE_ADDRESS,
   UPDATE_ADDRESS,
-} from "../../../../lib/graphql/mutations/checkout.mutations";
-import { CHECK_PINCODE } from "../../../../lib/graphql/queries/checkout.queries";
-import type { Address, AddressType } from "../types";
+} from "../../lib/graphql/mutations/checkout.mutations";
+import { CHECK_PINCODE } from "../../lib/graphql/queries/checkout.queries";
+import type { Address, AddressType } from "../../lib/types/address.types";
 
 interface Props {
   isOpen: boolean;
   address?: Address | null; // present = edit mode
   onClose: () => void;
   onSaved: (address: Address) => void;
+  /** "pickup" (sell) shows doorstep-pickup coverage; "delivery" (buy) doesn't */
+  purpose?: "pickup" | "delivery";
+  /** full-screen sheet on phones with the buttons fixed at the bottom */
+  fullScreenOnMobile?: boolean;
 }
 
 interface FormState {
@@ -113,7 +117,14 @@ function Field({
   );
 }
 
-export function AddressModal({ isOpen, address, onClose, onSaved }: Props) {
+export function AddressModal({
+  isOpen,
+  address,
+  onClose,
+  onSaved,
+  purpose = "pickup",
+  fullScreenOnMobile = false,
+}: Props) {
   const client = useApolloClient();
   const isEdit = !!address;
 
@@ -229,7 +240,7 @@ export function AddressModal({ isOpen, address, onClose, onSaved }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -237,7 +248,11 @@ export function AddressModal({ isOpen, address, onClose, onSaved }: Props) {
         aria-modal="true"
         aria-label={isEdit ? "Edit address" : "Add new address"}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
+        className={`flex w-full max-w-lg flex-col bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl ${
+          fullScreenOnMobile
+            ? "h-[100dvh] max-w-none sm:h-auto sm:max-w-lg"
+            : "max-h-[92dvh] rounded-t-2xl"
+        }`}
       >
         {/* header */}
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
@@ -327,7 +342,8 @@ export function AddressModal({ isOpen, address, onClose, onSaved }: Props) {
                   }
                   placeholder="6-digit pincode"
                 />
-                {pinInfo && (
+                {/* pickup coverage note — not relevant to delivery addresses */}
+                {pinInfo && purpose === "pickup" && (
                   <span
                     className={`mt-1 flex items-center gap-1 text-[11px] font-medium ${
                       pinInfo.serviceable

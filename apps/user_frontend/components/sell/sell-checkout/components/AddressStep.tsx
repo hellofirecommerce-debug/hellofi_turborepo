@@ -7,7 +7,7 @@ import { DELETE_ADDRESS } from "../../../../lib/graphql/mutations/checkout.mutat
 import { CHECK_PINCODE } from "../../../../lib/graphql/queries/checkout.queries";
 import type { Address, AreaInfo } from "../types";
 import { AddressCard } from "./AddressCard";
-import { AddressModal } from "./AddressModal";
+import { AddressModal } from "../../../address/AddressModal";
 
 interface Props {
   addresses: Address[];

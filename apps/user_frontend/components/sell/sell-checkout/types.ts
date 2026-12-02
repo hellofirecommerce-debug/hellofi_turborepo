@@ -8,24 +8,10 @@ export type {
   PaymentMethod,
 } from "../../../lib/types/selling/sellOrder.types";
 
-export type AddressType = "HOME" | "WORK" | "OTHER";
-export type PickupMethod = "DOORSTEP" | "DROP_TO_OFFICE";
+// addresses are shared with the buy checkout
+export type { Address, AddressType } from "../../../lib/types/address.types";
 
-export interface Address {
-  id: string;
-  name: string;
-  contact: string;
-  alternateContactNo?: string | null;
-  email: string;
-  address: string;
-  pinCode: string;
-  landMark?: string | null;
-  cityDistrict: string;
-  state: string;
-  gst?: string | null;
-  addressType: AddressType;
-  isDefault: boolean;
-}
+export type PickupMethod = "DOORSTEP" | "DROP_TO_OFFICE";
 
 export interface CheckoutOrder extends SellOrderSummary {
   totalAmount: number;
