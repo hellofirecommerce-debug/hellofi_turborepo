@@ -11,7 +11,10 @@ export const RESERVATION_MINUTES = 10;
  * Advance to pay online for a COD order, per unit, by category seoName.
  * (Same slabs as the old site.)
  */
-export function codAdvanceForUnit(categorySeoName: string | null | undefined, price: number) {
+export function codAdvanceForUnit(
+  categorySeoName: string | null | undefined,
+  price: number,
+) {
   // iMac / Mac mini / Mac Studio share the laptop slabs
   const slug = categorySeoName?.includes("mac") ? "laptop" : categorySeoName;
   switch (slug) {
@@ -31,7 +34,7 @@ export function codAdvanceForUnit(categorySeoName: string | null | undefined, pr
 }
 
 /** Snapmint EMI is offered only inside this range (₹) */
-export const SNAPMINT_MIN_TOTAL = 1999;
+export const SNAPMINT_MIN_TOTAL = 999;
 export const SNAPMINT_MAX_TOTAL = 100000;
 
 /** Snapmint's EMI journey (KYC, mandate) takes longer → hold stock longer */
