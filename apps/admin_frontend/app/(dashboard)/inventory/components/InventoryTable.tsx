@@ -10,6 +10,7 @@ import { InventoryProduct } from "../types";
 import { SortableHeader, SortConfig } from "./InventorySortableHeader";
 import { InventoryDetailsModal } from "./InventoryDetailsModal";
 import { InventoryTableRow } from "./InventoryTableRow";
+import { PrintLabelModal } from "./PrintLabelModal";
 
 interface InventoryTableProps {
   data: InventoryProduct[];
@@ -47,6 +48,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   onToggleAll,
 }) => {
   const [viewProduct, setViewProduct] = useState<InventoryProduct | null>(null);
+  const [labelProduct, setLabelProduct] = useState<InventoryProduct | null>(null);
 
   const selectedOnPage = data.filter((p) => selectedIds.includes(p.id)).length;
   const allSelected = data.length > 0 && selectedOnPage === data.length;
@@ -166,6 +168,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                     onEdit={onEdit}
                     onDelete={onDelete}
                     onMarkAsSold={onMarkAsSold}
+                    onPrintLabel={setLabelProduct}
                   />
                 ))
               )}
@@ -186,6 +189,8 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
         product={viewProduct}
         onClose={() => setViewProduct(null)}
       />
+
+      <PrintLabelModal product={labelProduct} onClose={() => setLabelProduct(null)} />
     </div>
   );
 };

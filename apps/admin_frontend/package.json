@@ -20,6 +20,7 @@
     "@tailwindcss/postcss": "^4.2.2",
     "apollo-upload-client": "^19.0.0",
     "extract-files": "^13.0.0",
+    "jsbarcode": "^3.12.3",
     "lucide-react": "^1.7.0",
     "motion": "^12.38.0",
     "next": "16.1.0",

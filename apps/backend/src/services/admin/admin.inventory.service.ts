@@ -466,10 +466,27 @@ class AdminInventoryService {
     }
   }
 
-  async getInventoryProductForInvoice(imeiOrSerial: string) {
+  // `imeiOrSerial` also accepts the inventory Order ID (HF-…) printed on the barcode label
+  async getInventoryProductForInvoice(rawCode: string) {
     try {
+      const imeiOrSerial = (rawCode ?? "").trim();
+
+      // Labels encode the Order ID without dashes (shorter barcode → thicker,
+      // easier-to-scan bars). Match it with or without dashes, any case
+      // (the Order ID ends with the serial's last 5 chars, which may be lowercase).
+      const compact = imeiOrSerial.replace(/[^a-z0-9]/gi, "");
+      const byOrderId = compact
+        ? await prisma.$queryRaw<{ id: string }[]>`
+            SELECT "id" FROM "inventory_products"
+            WHERE "isActive" = true
+              AND UPPER(REPLACE("orderId", '-', '')) = UPPER(${compact})
+            LIMIT 1`
+        : [];
+
       const product = await prisma.inventoryProduct.findFirst({
-        where: { imeiOrSerial, isActive: true },
+        where: byOrderId[0]
+          ? { id: byOrderId[0].id }
+          : { imeiOrSerial, isActive: true },
         include: {
           brand: true,
           category: true,
@@ -497,7 +514,7 @@ class AdminInventoryService {
           category: null,
           status: "NOT_FOUND",
           isEligible: false,
-          ineligibleReason: `No product found with IMEI/Serial "${imeiOrSerial}"`,
+          ineligibleReason: `No product found with Inventory ID / IMEI / Serial "${imeiOrSerial}"`,
         };
       }
 

@@ -1,7 +1,7 @@
 "use client";
 import { InvoiceData } from "../../../page";
 import { Accordion, Button } from "@repo/ui";
-import { Plus } from "lucide-react";
+import { Plus, ScanBarcode, Loader2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 import {
@@ -66,6 +66,11 @@ export function InvoiceItemsSection({
   const [exchangeBrands, setExchangeBrands] = useState<Record<number, Brand[]>>(
     initialExchangeBrands ?? {},
   );
+  // barcode scan box (USB scanners type the code + Enter)
+  const [scanCode, setScanCode] = useState("");
+  const [scanning, setScanning] = useState(false);
+  const [scanMsg, setScanMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const scanInputRef = useRef<HTMLInputElement>(null);
 
   const { data: categoriesData } = useQuery<{ getCategories: Category[] }>(
     GET_CATEGORIES,
@@ -78,8 +83,10 @@ export function InvoiceItemsSection({
   const [fetchAvailable] = useLazyQuery<{
     getAvailableForInvoice: { items: AvailableProduct[] };
   }>(GET_AVAILABLE_FOR_INVOICE);
+  // always ask the server: a product may have been sold / invoiced since the last lookup
   const [fetchExact] = useLazyQuery<GetInventoryProductForInvoiceResponse>(
     GET_INVENTORY_PRODUCT_FOR_INVOICE,
+    { fetchPolicy: "network-only" },
   );
 
   // ── Sync initialExchangeBrands when it arrives from parent ──
@@ -309,6 +316,83 @@ export function InvoiceItemsSection({
     }
   };
 
+  // ── barcode scanned (inventory Order ID or IMEI/serial) → fill the next product row ──
+  const handleScan = async (raw: string) => {
+    const code = raw.trim();
+    if (!code || scanning) return;
+    setScanning(true);
+    setScanMsg(null);
+    try {
+      const { data: result } = await fetchExact({
+        variables: { imeiOrSerial: code },
+      });
+      const inv = result?.getInventoryProductForInvoice;
+      if (!inv || !inv.isEligible) {
+        setScanMsg({ ok: false, text: inv?.ineligibleReason ?? `Nothing found for "${code}"` });
+        return;
+      }
+      if (data.items.some((i) => i.inventoryProductId === inv.id)) {
+        setScanMsg({ ok: false, text: `${inv.productName} is already on this invoice` });
+        return;
+      }
+
+      const productLabel =
+        inv.storage || inv.ram
+          ? `${inv.productName} (${[inv.ram, inv.storage].filter(Boolean).join("/")})`
+          : inv.productName;
+
+      // use the first empty row, else add a new one
+      const emptyIndex = data.items.findIndex(
+        (i) => !i.inventoryProductId && !i.serialNumber && !i.product,
+      );
+      const newItems = [...data.items];
+      const index = emptyIndex >= 0 ? emptyIndex : newItems.length;
+      const base =
+        emptyIndex >= 0
+          ? newItems[emptyIndex]!
+          : {
+              id: Date.now().toString(),
+              hsnSac: "",
+              qty: 1,
+              uom: "Nos",
+              rate: 0,
+              total: 0,
+              discount: 0,
+              gstAmount: 0,
+              gross: 0,
+              cgstPercent: 0,
+              cgstAmount: 0,
+              sgstPercent: 0,
+              sgstAmount: 0,
+              igstPercent: 0,
+              igstAmount: 0,
+              sortOrder: newItems.length,
+            };
+      newItems[index] = {
+        ...base,
+        inventoryProductId: inv.id,
+        product: productLabel,
+        serialNumber: inv.imeiOrSerial,
+      } as (typeof newItems)[number];
+      onChange({ ...data, items: newItems });
+      setImeiStatus((prev) => ({
+        ...prev,
+        [index]: {
+          loading: false,
+          eligible: true,
+          product: { productName: inv.productName, storage: inv.storage, ram: inv.ram },
+        },
+      }));
+      setScanMsg({ ok: true, text: `Added ${productLabel} · ${inv.imeiOrSerial}. Enter the rate.` });
+    } catch {
+      setScanMsg({ ok: false, text: "Could not look up this code. Please try again" });
+    } finally {
+      setScanning(false);
+      setScanCode("");
+      scanInputRef.current?.focus();
+    }
+  };
+
   const handleImeiChange = (index: number, value: string) => {
     const newItems = [...data.items];
     newItems[index] = {
@@ -473,6 +557,37 @@ export function InvoiceItemsSection({
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
             Products
           </span>
+
+          {/* scan the inventory label → product row fills itself */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2 rounded-lg border-2 border-dashed border-[rgb(33,76,123)]/40 bg-blue-50/40 px-3 py-2 focus-within:border-[rgb(33,76,123)]">
+              {scanning ? (
+                <Loader2 size={18} className="shrink-0 animate-spin text-[rgb(33,76,123)]" />
+              ) : (
+                <ScanBarcode size={18} className="shrink-0 text-[rgb(33,76,123)]" />
+              )}
+              <input
+                ref={scanInputRef}
+                value={scanCode}
+                onChange={(e) => setScanCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault(); // don't submit the invoice form
+                    handleScan(scanCode);
+                  }
+                }}
+                placeholder="Scan barcode label (or type Inventory ID / IMEI) and press Enter"
+                className="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </div>
+            {scanMsg && (
+              <p className={`text-xs ${scanMsg.ok ? "text-green-700" : "text-red-600"}`}>
+                {scanMsg.text}
+              </p>
+            )}
+          </div>
           {data.items.map((item, index) => (
             <InvoiceItemRow
               key={item.id}

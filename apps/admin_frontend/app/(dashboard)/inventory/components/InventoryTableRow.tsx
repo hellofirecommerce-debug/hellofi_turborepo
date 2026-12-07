@@ -6,6 +6,7 @@ import {
   Eye,
   FileText,
   MapPin,
+  Barcode,
 } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
 import { TableRow } from "../../../../components/table/TableRow";
@@ -53,6 +54,7 @@ interface InventoryTableRowProps {
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   onMarkAsSold: (product: InventoryProduct) => void;
+  onPrintLabel: (product: InventoryProduct) => void;
 }
 
 export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
@@ -63,6 +65,7 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
   onEdit,
   onDelete,
   onMarkAsSold,
+  onPrintLabel,
 }) => {
   const bills = product.originalBills ?? [];
 
@@ -212,6 +215,15 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
             title="View Details"
           >
             <Eye size={14} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onPrintLabel(product)}
+            className="h-8 w-8 border border-gray-200 text-gray-500 hover:border-[rgb(33,76,123)] hover:text-[rgb(33,76,123)] hover:bg-blue-50"
+            title="Print Barcode Label"
+          >
+            <Barcode size={14} />
           </Button>
           <Button
             variant="ghost"

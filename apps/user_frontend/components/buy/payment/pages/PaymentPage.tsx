@@ -152,7 +152,7 @@ export function PaymentPage() {
     setBusy(true);
     let createdPaymentId: string | null = null;
     try {
-      const { data } = await createOrder({
+      const { data, error } = await createOrder({
         variables: {
           input: {
             addressId: address.id,
@@ -161,7 +161,10 @@ export function PaymentPage() {
           },
         },
       });
-      const order = data!.createBuyingOrder;
+      // errorPolicy "all" → server errors come back here instead of being thrown
+      const order = data?.createBuyingOrder;
+      // (the GraphQL error keeps .errors[0].extensions.code for the catch below)
+      if (!order) throw error ?? new Error("Unable to place the order right now. Please try again");
       createdPaymentId = order.paymentId;
       paymentLog("order created", {
         orderId: order.orderId,
@@ -187,7 +190,7 @@ export function PaymentPage() {
             razorpayPaymentId: resp.razorpay_payment_id,
           });
           try {
-            const { data: v } = await verifyPayment({
+            const { data: v, error: verifyError } = await verifyPayment({
               variables: {
                 input: {
                   paymentId: order.paymentId,
@@ -197,7 +200,8 @@ export function PaymentPage() {
                 },
               },
             });
-            const r = v!.verifyBuyingPayment;
+            const r = v?.verifyBuyingPayment;
+            if (!r) throw verifyError ?? new Error("verifyBuyingPayment returned no data");
             paymentLog("verify result", { success: r.success, message: r.message });
             setResult({
               success: r.success,

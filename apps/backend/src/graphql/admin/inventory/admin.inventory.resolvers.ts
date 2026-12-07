@@ -75,7 +75,8 @@ export const resolvers = {
       );
     },
 
-    getAvailableForInvoice: async (_: any, args: any, context: any) => {
+    getAvailableForInvoice: async (_: any, args: any, context: GraphQLContext) => {
+      AdminAuthService.requireAdmin(context.req);
       return AdminInventoryService.getAvailableForInvoice({
         search: args.search,
         brandId: args.brandId,
@@ -85,7 +86,8 @@ export const resolvers = {
       });
     },
 
-    getInventoryProductForInvoice: async (_: any, args: any, context: any) => {
+    getInventoryProductForInvoice: async (_: any, args: any, context: GraphQLContext) => {
+      AdminAuthService.requireAdmin(context.req);
       return AdminInventoryService.getInventoryProductForInvoice(
         args.imeiOrSerial,
       );
