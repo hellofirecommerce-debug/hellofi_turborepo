@@ -49,6 +49,7 @@ enum InventoryStatus {
     costPrice: Float!
     otherCharges: Float!
     sellingOtherCharges: Float
+    expectedListingPrice: Float
     customerName: String!
     customerEmail: String
     customerPhone: String!
@@ -132,6 +133,7 @@ enum InventoryStatus {
     storage: String
     costPrice: Float!
     otherCharges: Float
+    expectedListingPrice: Float
     customerName: String!
     customerEmail: String
     customerPhone: String!
@@ -163,6 +165,7 @@ enum InventoryStatus {
   storage:String
   costPrice: Float!
   otherCharges: Float
+  expectedListingPrice: Float
   customerName: String!
   customerEmail: String
   customerPhone: String!

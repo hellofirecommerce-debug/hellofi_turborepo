@@ -59,6 +59,8 @@ export default function EditInventoryClient({ cities }: { cities: string[] }) {
           storage: input.storage,
           costPrice: input.costPrice,
           otherCharges: input.otherCharges,
+          // null clears it when the box is emptied
+          expectedListingPrice: input.expectedListingPrice ?? null,
           customerName: input.customerName,
           customerEmail: input.customerEmail || undefined,
           customerPhone: input.customerPhone,

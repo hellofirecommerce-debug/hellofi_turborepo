@@ -355,13 +355,15 @@ model InventoryProduct {
   imeiOrSerial String
   orderId      String
 
-  purchaseDate        DateTime
-  productName         String
-  ram                 String?
-  storage             String?
-  costPrice           Decimal
-  otherCharges        Decimal  @default(0)
-  sellingOtherCharges Decimal  @default(0)
+  purchaseDate         DateTime
+  productName          String
+  ram                  String?
+  storage              String?
+  costPrice            Decimal
+  otherCharges         Decimal  @default(0)
+  sellingOtherCharges  Decimal  @default(0)
+  // price we plan to list / sell this device at (set when adding/editing)
+  expectedListingPrice Decimal?
 
   // brand: a Brand row (brandId) OR a typed name for brands not in the Brand table
   brandId     String?

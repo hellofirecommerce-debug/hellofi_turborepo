@@ -40,6 +40,7 @@ const initialForm: InventoryFormData = {
   productName: "",
   costPrice: 0,
   otherCharges: 0,
+  expectedListingPrice: null,
   customerName: "",
   customerEmail: "",
   customerPhone: "",
@@ -181,6 +182,10 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
         productName: editData.productName,
         costPrice: editData.costPrice,
         otherCharges: editData.otherCharges,
+        expectedListingPrice:
+          editData.expectedListingPrice != null
+            ? Number(editData.expectedListingPrice)
+            : null,
         customerName: editData.customerName,
         customerEmail: editData.customerEmail ?? "",
         customerPhone: editData.customerPhone,
@@ -498,6 +503,47 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
                 }))
               }
             />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>Expected Listing Price (₹)</Label>
+            <Input
+              type="number"
+              placeholder="e.g. 52000"
+              min={0}
+              value={
+                form.expectedListingPrice == null
+                  ? ""
+                  : String(form.expectedListingPrice)
+              }
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  // empty box = not set
+                  expectedListingPrice:
+                    e.target.value === "" ? null : Number(e.target.value),
+                }))
+              }
+            />
+            {form.expectedListingPrice != null && form.costPrice > 0 && (
+              <p
+                className={`text-xs ${
+                  form.expectedListingPrice -
+                    form.costPrice -
+                    (form.otherCharges ?? 0) >=
+                  0
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}
+              >
+                Expected margin: ₹
+                {(
+                  form.expectedListingPrice -
+                  form.costPrice -
+                  (form.otherCharges ?? 0)
+                ).toLocaleString("en-IN")}
+              </p>
+            )}
           </div>
         </div>
       </div>

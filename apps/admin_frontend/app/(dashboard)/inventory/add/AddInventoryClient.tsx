@@ -36,6 +36,7 @@ export default function AddInventoryClient({ cities }: { cities: string[] }) {
           storage: formData.storage,
           costPrice: formData.costPrice,
           otherCharges: formData.otherCharges,
+          expectedListingPrice: formData.expectedListingPrice ?? undefined,
           customerName: formData.customerName,
           customerEmail: formData.customerEmail || undefined,
           customerPhone: formData.customerPhone,

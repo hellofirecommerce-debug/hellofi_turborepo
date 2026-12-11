@@ -125,6 +125,10 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
                 label="Other Charges"
                 value={money(product.otherCharges)}
               />
+              <Field
+                label="Expected Listing Price"
+                value={money(product.expectedListingPrice)}
+              />
               {(product as any).ram && (
                 <Field label="RAM" value={(product as any).ram} />
               )}

@@ -46,6 +46,12 @@ export const createInventoryProductSchema = z.object({
   productName: z.string().min(1, "Product name is required"),
   costPrice: z.number().min(0, "Cost price must be positive"),
   otherCharges: z.number().min(0).default(0),
+  // optional; null clears it on edit
+  expectedListingPrice: z
+    .number()
+    .min(0, "Expected listing price must be positive")
+    .nullable()
+    .optional(),
   ram: z.string().optional(),
   storage: z.string().optional(),
 

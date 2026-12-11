@@ -16,6 +16,7 @@ export const GET_INVENTORY_PRODUCTS = gql`
         storage
         costPrice
         otherCharges
+        expectedListingPrice
         customerName
         customerEmail
         customerPhone
@@ -102,6 +103,7 @@ export const GET_INVENTORY_PRODUCT_BY_ID = gql`
       storage
       costPrice
       otherCharges
+      expectedListingPrice
       customerName
       customerEmail
       customerPhone

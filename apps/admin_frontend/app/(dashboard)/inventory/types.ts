@@ -11,6 +11,7 @@ export interface InventoryProduct {
   costPrice: number;
   otherCharges: number;
   sellingOtherCharges?: number;
+  expectedListingPrice?: number | null;
   customerName: string;
   customerEmail?: string;
   customerPhone: string;
