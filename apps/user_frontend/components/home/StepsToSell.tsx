@@ -84,7 +84,7 @@ export function StepsToSell() {
         </div>
 
         {/* Steps: vertical timeline on phones/tablets, 4 in a row on desktop */}
-        <ol className="relative grid gap-5 lg:grid-cols-4 lg:gap-6">
+        <ol className="relative grid gap-3 lg:grid-cols-4 lg:gap-6">
           {/* connecting line — horizontal (desktop) */}
           <span
             aria-hidden="true"
@@ -95,7 +95,7 @@ export function StepsToSell() {
             ({ title, description, tag, icon: Icon, tagIcon: TagIcon }, i) => (
               <motion.li
                 key={title}
-                className="relative flex gap-4 lg:flex-col lg:items-center"
+                className="relative flex gap-3 sm:gap-4 lg:flex-col lg:items-center"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
@@ -105,7 +105,7 @@ export function StepsToSell() {
                 {i < STEPS.length - 1 && (
                   <span
                     aria-hidden="true"
-                    className="lg:hidden absolute left-5 top-10 -bottom-5 w-0.5 -translate-x-1/2 bg-primary/25"
+                    className="lg:hidden absolute left-5 top-10 -bottom-3 w-0.5 -translate-x-1/2 bg-primary/25"
                   />
                 )}
 
@@ -116,19 +116,28 @@ export function StepsToSell() {
 
                 {/* card */}
                 <motion.div
-                  className="relative w-full flex-1 rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_4px_18px_-6px_rgba(15,23,42,0.12)] transition-shadow hover:shadow-[0_12px_28px_-10px_rgba(27,112,205,0.35)]"
+                  className="relative flex w-full flex-1 items-start gap-3 rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_4px_18px_-6px_rgba(15,23,42,0.12)] transition-shadow hover:shadow-[0_12px_28px_-10px_rgba(27,112,205,0.35)] lg:block"
                   whileHover={{ y: -4 }}
                 >
-                  {/* corner badge */}
+                  {/* corner badge (desktop) */}
                   <span
                     aria-hidden="true"
-                    className="absolute -right-1.5 -top-1.5 flex size-7 items-center justify-center rounded-lg bg-primary text-white shadow-md"
+                    className="hidden lg:flex absolute -right-1.5 -top-1.5 size-7 items-center justify-center rounded-lg bg-primary text-white shadow-md"
                   >
                     <Icon size={14} strokeWidth={2.5} />
                   </span>
 
-                  {/* illustration panel */}
-                  <div className="relative flex h-24 sm:h-28 items-center justify-center overflow-hidden rounded-xl bg-linear-to-br from-blue-50 via-primary-surface to-blue-100">
+                  {/* compact icon tile (phones/tablets) */}
+                  <span
+                    aria-hidden="true"
+                    className="lg:hidden flex size-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-50 to-blue-100 text-primary"
+                  >
+                    <Icon className="size-6" strokeWidth={2} />
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                  {/* illustration panel (desktop) */}
+                  <div className="relative hidden lg:flex h-28 items-center justify-center overflow-hidden rounded-xl bg-linear-to-br from-blue-50 via-primary-surface to-blue-100">
                     {/* soft decorative circles */}
                     <span className="absolute -left-6 -bottom-8 size-24 rounded-full bg-primary/10" />
                     <span className="absolute -right-4 -top-6 size-16 rounded-full bg-primary-light/10" />
@@ -140,16 +149,17 @@ export function StepsToSell() {
                     </span>
                   </div>
 
-                  <h3 className="mt-3 text-base sm:text-lg font-semibold text-section-title leading-snug">
+                  <h3 className="lg:mt-3 text-[15px] sm:text-base lg:text-lg font-semibold text-section-title leading-snug">
                     {title}
                   </h3>
-                  <p className="mt-1 text-[13px] sm:text-sm leading-relaxed text-gray-500">
+                  <p className="mt-0.5 lg:mt-1 text-[13px] sm:text-sm leading-snug lg:leading-relaxed text-gray-500">
                     {description}
                   </p>
-                  <p className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
-                    <TagIcon size={13} strokeWidth={2.5} aria-hidden="true" />
+                  <p className="mt-1.5 lg:mt-2.5 inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide text-primary">
+                    <TagIcon size={12} strokeWidth={2.5} aria-hidden="true" />
                     {tag}
                   </p>
+                  </div>
                 </motion.div>
               </motion.li>
             ),
