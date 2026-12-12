@@ -11,16 +11,61 @@ import {
   Watch,
   Headphones,
   Grid3X3,
+  ChevronRight,
 } from "lucide-react";
 import { Button } from "@repo/ui";
 
+// Each card has its own soft gradient + matching icon tile and arrow
+// (full class strings so Tailwind can see them)
 const CATEGORIES = [
-  { label: "Mobiles", icon: Smartphone, href: "/sell/mobiles" },
-  { label: "Laptops", icon: Laptop, href: "/sell/laptops" },
-  { label: "MacBook", icon: Monitor, href: "/sell/macbook" },
-  { label: "Tablets", icon: Tablet, href: "/sell/tablets" },
-  { label: "Smartwatches", icon: Watch, href: "/sell/smartwatches" },
-  { label: "Other Gadgets", icon: Headphones, href: "/sell/other" },
+  {
+    label: "Mobiles",
+    icon: Smartphone,
+    href: "/sell/mobiles",
+    card: "from-emerald-50 to-white border-emerald-100 hover:border-emerald-300",
+    tile: "bg-emerald-100 text-emerald-600",
+    arrow: "bg-emerald-600",
+  },
+  {
+    label: "Laptops",
+    icon: Laptop,
+    href: "/sell/laptops",
+    card: "from-blue-50 to-white border-blue-100 hover:border-blue-300",
+    tile: "bg-blue-100 text-blue-600",
+    arrow: "bg-blue-600",
+  },
+  {
+    label: "MacBook",
+    icon: Monitor,
+    href: "/sell/macbook",
+    card: "from-violet-50 to-white border-violet-100 hover:border-violet-300",
+    tile: "bg-violet-100 text-violet-600",
+    arrow: "bg-violet-600",
+  },
+  {
+    label: "Tablets",
+    icon: Tablet,
+    href: "/sell/tablets",
+    card: "from-amber-50 to-white border-amber-100 hover:border-amber-300",
+    tile: "bg-amber-100 text-amber-600",
+    arrow: "bg-amber-500",
+  },
+  {
+    label: "Smartwatches",
+    icon: Watch,
+    href: "/sell/smartwatches",
+    card: "from-rose-50 to-white border-rose-100 hover:border-rose-300",
+    tile: "bg-rose-100 text-rose-600",
+    arrow: "bg-rose-500",
+  },
+  {
+    label: "Other Gadgets",
+    icon: Headphones,
+    href: "/sell/other",
+    card: "from-cyan-50 to-white border-cyan-100 hover:border-cyan-300",
+    tile: "bg-cyan-100 text-cyan-700",
+    arrow: "bg-cyan-600",
+  },
 ];
 
 export function SellSection() {
@@ -29,10 +74,10 @@ export function SellSection() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
         <div className="flex-1">
-          <h2 className="text-2xl lg:text-3xl font-extrabold text-black mb-2">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-section-title leading-tight mb-3">
             What Are You Selling Today?
           </h2>
-          <p className="text-sm text-gray-500 max-w-4xl">
+          <p className="text-[15px] sm:text-base lg:text-lg font-medium leading-relaxed text-gray-600 max-w-3xl">
             Get the Best Price for Your Old & Used Electronics with Same-Day
             Free Doorstep Pickup. No Hidden Charges, No Hassle, No Last Minute
             Negotiations and No Third Party Pickup Executives Just a Smooth,
@@ -62,7 +107,7 @@ export function SellSection() {
           </p>
           {/* 2 cols on mobile, 3 cols on sm+ */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1">
-            {CATEGORIES.map(({ label, icon: Icon, href }, i) => (
+            {CATEGORIES.map(({ label, icon: Icon, href, card, tile, arrow }, i) => (
               <motion.div
                 key={label}
                 initial={{ opacity: 0, y: 30 }}
@@ -77,15 +122,21 @@ export function SellSection() {
               >
                 <Link
                   href={href}
-                  className="flex flex-col items-center justify-center gap-2 border-2 border-gray-200 rounded-2xl py-6 px-3 hover:border-primary hover:bg-primary-surface transition-colors group h-full"
+                  className={`group relative flex h-full flex-col items-center justify-center gap-2.5 rounded-2xl border bg-linear-to-br px-3 py-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.15)] ${card}`}
                 >
-                  <div className="w-11 h-11 rounded-full bg-primary-surface flex items-center justify-center group-hover:bg-primary transition-colors">
-                    <Icon
-                      size={20}
-                      className="text-primary group-hover:text-white transition-colors"
-                    />
+                  {/* small arrow, like the reference cards */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full text-white shadow-sm transition-transform group-hover:translate-x-0.5 ${arrow}`}
+                  >
+                    <ChevronRight size={14} strokeWidth={2.75} />
+                  </span>
+                  <div
+                    className={`flex size-12 items-center justify-center rounded-xl ${tile}`}
+                  >
+                    <Icon size={22} strokeWidth={2} />
                   </div>
-                  <span className="text-xs font-semibold text-black text-center">
+                  <span className="text-[13px] sm:text-sm font-semibold text-section-title text-center leading-tight">
                     {label}
                   </span>
                 </Link>

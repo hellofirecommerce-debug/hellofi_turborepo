@@ -97,7 +97,18 @@ export const VideoTestimonialCarousel: React.FC<Props> = ({ stories = [] }) => {
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as const }}
     >
-      <h2 className="text-2xl sm:text-3xl font-bold text-center text-[#1a1a2e] mb-8 tracking-tight uppercase">
+      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#0d3a73] via-primary to-primary-light px-2 pt-8 pb-4 sm:px-4 sm:pt-10 shadow-[0_20px_40px_-20px_rgba(27,112,205,0.6)]">
+      {/* soft decorative glows */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-20 -top-20 size-64 rounded-full bg-white/10 blur-2xl"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full bg-primary-light/40 blur-3xl"
+      />
+
+      <h2 className="relative text-2xl sm:text-3xl font-semibold text-center text-white mb-2 sm:mb-4 tracking-tight">
         Customer Testimonials
       </h2>
 
@@ -107,9 +118,9 @@ export const VideoTestimonialCarousel: React.FC<Props> = ({ stories = [] }) => {
           type="button"
           title="Previous"
           onClick={() => swiper?.slidePrev()}
-          className="flex absolute left-1 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-md items-center justify-center hover:bg-gray-50 transition-colors cursor-pointer"
+          className="flex absolute left-1 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-md items-center justify-center hover:bg-primary-surface transition-colors cursor-pointer"
         >
-          <ChevronLeft size={18} className="text-gray-700" />
+          <ChevronLeft size={18} className="text-primary" />
         </button>
 
         {/* Next */}
@@ -117,9 +128,9 @@ export const VideoTestimonialCarousel: React.FC<Props> = ({ stories = [] }) => {
           type="button"
           title="Next"
           onClick={() => swiper?.slideNext()}
-          className="flex absolute right-1 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-md items-center justify-center hover:bg-gray-50 transition-colors cursor-pointer"
+          className="flex absolute right-1 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-md items-center justify-center hover:bg-primary-surface transition-colors cursor-pointer"
         >
-          <ChevronRight size={18} className="text-gray-700" />
+          <ChevronRight size={18} className="text-primary" />
         </button>
 
         {ready && (
@@ -203,6 +214,7 @@ export const VideoTestimonialCarousel: React.FC<Props> = ({ stories = [] }) => {
             ))}
           </Swiper>
         )}
+      </div>
       </div>
     </motion.section>
   );

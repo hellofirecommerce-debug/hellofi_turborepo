@@ -1,135 +1,62 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "motion/react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay } from "swiper/modules";
-import "swiper/css";
+import { MapPin } from "lucide-react";
 
 const CITIES = [
-  {
-    name: "Bangalore",
-    stat: "7K+ Active Customer",
-    image: "/images/cities/bangalore.png",
-  },
-  {
-    name: "Agartala",
-    stat: "2K+ Satisfied Customers",
-    image: "/images/cities/agartala.png",
-  },
-  {
-    name: "Hyderabad",
-    stat: "4K+ Pickups Completed",
-    image: "/images/cities/hyderabad.png",
-  },
-  {
-    name: "Mysore",
-    stat: "2+ Devices Sold/hour",
-    image: "/images/cities/mysore.png",
-  },
-  {
-    name: "Odisha",
-    stat: "50+ Pickups Every Day",
-    image: "/images/cities/odisha.png",
-  },
-  {
-    name: "Mumbai",
-    stat: "3K+ Satisfied Sellers",
-    image: "/images/cities/mumbai.png",
-  },
+  { name: "Bangalore", stat: "7K+ Active Customer" },
+  { name: "Agartala", stat: "2K+ Satisfied Customers" },
+  { name: "Hyderabad", stat: "4K+ Pickups Completed" },
+  { name: "Mysore", stat: "2+ Devices Sold/hour" },
+  { name: "Odisha", stat: "50+ Pickups Every Day" },
+  { name: "Mumbai", stat: "3K+ Satisfied Sellers" },
 ];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function CitiesSection() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <motion.h2
-        className="text-xl font-bold text-black mb-6 text-center sm:text-left"
-        initial={{ opacity: 0, y: 20 }}
+      <motion.div
+        className="rounded-3xl border border-blue-100 bg-linear-to-b from-primary-surface to-white px-5 py-7 sm:px-8 sm:py-9"
+        initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.5, ease: EASE }}
       >
-        We Pickup In These Cities
-      </motion.h2>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-primary">
+          <MapPin size={13} strokeWidth={2.5} aria-hidden="true" />
+          Doorstep Pickup
+        </span>
 
-      {/* Desktop: 6 equal columns */}
-      <div className="hidden sm:grid grid-cols-6 gap-3">
-        {CITIES.map((city, i) => (
-          <motion.div
-            key={city.name}
-            className="relative rounded-2xl overflow-hidden h-[160px] group cursor-pointer"
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{
-              duration: 0.5,
-              delay: i * 0.1,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            whileHover={{ y: -6 }}
-          >
-            <Image
-              src={city.image}
-              alt={city.name}
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-3">
-              <p className="text-white font-bold text-sm">{city.name}</p>
-              <p className="text-white/80 text-[10px]">{city.stat}</p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+        <h2 className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-section-title leading-tight">
+          We Pickup In <span className="text-primary">These Cities</span>
+        </h2>
 
-      {/* Mobile: Swiper coverflow */}
-      <div className="sm:hidden h-[225px] sm:h-[350px]">
-        <Swiper
-          modules={[Autoplay]}
-          autoplay={{ delay: 2500, disableOnInteraction: false }}
-          loop={true}
-          centeredSlides={true}
-          slidesPerView={2.2}
-          spaceBetween={12}
-          style={{ padding: "20px 0 10px 0", overflow: "visible" }}
-        >
-          {CITIES.map((city) => (
-            <SwiperSlide key={city.name}>
-              {({ isActive }) => (
-                <div
-                  className="transition-all duration-300"
-                  style={{
-                    transform: isActive
-                      ? "translateY(-12px) scale(1)"
-                      : "translateY(0) scale(0.9)",
-                    opacity: isActive ? 1 : 0.6,
-                  }}
-                >
-                  <div
-                    className="relative rounded-2xl overflow-hidden transition-all duration-300"
-                    style={{ height: isActive ? "190px" : "150px" }}
-                  >
-                    <Image
-                      src={city.image}
-                      alt={city.name}
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-2">
-                      <p className="text-white font-bold text-sm">
-                        {city.name}
-                      </p>
-                      <p className="text-white/80 text-[10px]">{city.stat}</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </SwiperSlide>
+        <ul className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
+          {CITIES.map((city, i) => (
+            <motion.li
+              key={city.name}
+              className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white py-2 pl-3 pr-4 shadow-[0_2px_8px_rgba(27,112,205,0.08)] transition-colors hover:border-primary"
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, delay: i * 0.05 }}
+            >
+              <MapPin
+                size={15}
+                strokeWidth={2.25}
+                className="shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-semibold text-section-title">
+                {city.name}
+              </span>
+              <span className="text-xs text-gray-500">· {city.stat}</span>
+            </motion.li>
           ))}
-        </Swiper>
-      </div>
+        </ul>
+      </motion.div>
     </section>
   );
 }

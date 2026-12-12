@@ -27,13 +27,14 @@ export function HeroSection() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
+          {/* Tagline pill */}
           <motion.p
-            className="text-xs font-semibold tracking-widest text-gray-500 uppercase mb-4"
+            className="w-fit max-w-full self-start mb-5 rounded-full border border-hero-pill-border bg-hero-pill-bg px-4 py-1.5 sm:px-5 sm:py-2 lg:px-4 xl:px-5 text-center text-[13px] sm:text-sm lg:text-[13px] xl:text-base font-semibold leading-snug text-hero-pill-text shadow-[0_4px_14px_rgba(91,63,214,0.12)]"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
           >
-            Sustainable Tech Platform
+            #1 Platform to Buy &amp; Sell Preowned Gadgets
           </motion.p>
 
           <motion.h1
@@ -61,7 +62,7 @@ export function HeroSection() {
 
           {/* CTAs */}
           <motion.div
-            className="flex flex-wrap justify-center lg:justify-start gap-3 mb-8"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 mb-6 w-full"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.45 }}
@@ -70,17 +71,17 @@ export function HeroSection() {
               asChild
               variant="default"
               size="lg"
-              className="rounded-full bg-primary-light text-white hover:bg-primary-light-hover"
+              className="h-12 w-full rounded-full bg-primary-light px-6 text-[15px] font-bold text-white shadow-[0_10px_24px_-8px_rgba(39,126,255,0.65)] transition-all hover:-translate-y-0.5 hover:bg-primary-light-hover hover:shadow-[0_14px_28px_-8px_rgba(39,126,255,0.75)] active:translate-y-0"
             >
-              <Link href="/buy">Buy Preowned</Link>
+              <Link href="/buy">Buy Preowned Gadgets</Link>
             </Button>
             <Button
               asChild
               variant="default"
               size="lg"
-              className="rounded-full bg-primary text-white hover:bg-primary-hover"
+              className="h-12 w-full rounded-full bg-primary px-6 text-[15px] font-bold text-white shadow-[0_10px_24px_-8px_rgba(27,112,205,0.65)] transition-all hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_28px_-8px_rgba(27,112,205,0.75)] active:translate-y-0"
             >
-              <Link href="/sell">Sell Your Gadget</Link>
+              <Link href="/sell">Sell Old Gadgets</Link>
             </Button>
           </motion.div>
 

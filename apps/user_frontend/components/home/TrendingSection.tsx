@@ -7,7 +7,7 @@ import { Autoplay, Navigation } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import { motion } from "motion/react";
 import { PlaceholderCard, Button } from "@repo/ui";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import "swiper/css";
 
 const TRENDING_PRODUCTS = [
@@ -67,20 +67,30 @@ export function TrendingSection() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <p className="text-xs font-semibold tracking-widest text-gray-500 uppercase mb-1">
+      <div className="flex items-end justify-between gap-4 mb-6 lg:mb-8">
+        <div className="min-w-0">
+          <p className="text-[11px] sm:text-xs font-semibold tracking-widest text-gray-500 uppercase mb-1.5">
             Featured Products
           </p>
-          <h2 className="text-xl lg:text-3xl font-extrabold text-primary uppercase">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-section-title leading-tight">
             Trending on HelloFi
           </h2>
+          {/* accent underline */}
+          <span
+            aria-hidden="true"
+            className="mt-2.5 sm:mt-3 block h-1 sm:h-1.5 w-24 sm:w-36 lg:w-44 rounded-full bg-linear-to-r from-section-bar-from to-section-bar-to"
+          />
         </div>
         <Link
           href="/shop"
-          className="text-sm font-semibold text-primary hover:underline whitespace-nowrap"
+          className="group mb-3 sm:mb-4 inline-flex shrink-0 items-center gap-1.5 sm:gap-2 text-sm sm:text-base lg:text-lg font-semibold text-section-accent hover:text-section-accent-hover transition-colors whitespace-nowrap"
         >
-          SEE ALL &raquo;
+          See All
+          <ArrowRight
+            className="size-4 sm:size-5 transition-transform group-hover:translate-x-1"
+            strokeWidth={2.25}
+            aria-hidden="true"
+          />
         </Link>
       </div>
 

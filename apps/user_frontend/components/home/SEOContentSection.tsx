@@ -1,6 +1,13 @@
 "use client";
 
-import { Banknote, CircleCheck, ShieldCheck, Tag, Truck } from "lucide-react";
+import {
+  Banknote,
+  CircleCheck,
+  MapPin,
+  ShieldCheck,
+  Tag,
+  Truck,
+} from "lucide-react";
 import { motion } from "motion/react";
 
 const fadeUp = {
@@ -226,17 +233,18 @@ export function SEOContentSection() {
 
       {/* Serviceable areas */}
       <motion.div
-        className="bg-card-surface border border-card-border rounded-xl py-4 mb-10"
+        className="rounded-3xl border border-blue-100 bg-linear-to-b from-primary-surface to-white px-5 py-7 sm:px-8 mb-10"
         {...fadeUp}
       >
-        <h2 className="text-base font-bold text-black mb-2 text-center">
-          Serviceable areas where HelloFi provides services
+        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-section-title leading-snug mb-2">
+          Serviceable areas where <span className="text-primary">HelloFi</span>{" "}
+          provides services
         </h2>
-        <p className="text-xs text-gray-400 text-center mb-4">
+        <p className="text-sm text-gray-500 mb-5">
           We are looking forward to expanding our operations to more cities
           soon.
         </p>
-        <div className="flex flex-wrap justify-center gap-2 ">
+        <div className="flex flex-wrap gap-2.5">
           {[
             "Bangalore",
             "Hyderabad",
@@ -250,13 +258,19 @@ export function SEOContentSection() {
           ].map((city, i) => (
             <motion.span
               key={city}
-              className="border border-gray-200 bg-white rounded-full px-4 py-1 text-xs font-medium text-gray-600 hover:border-primary hover:text-primary cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white py-1.5 pl-3 pr-4 text-[13px] font-semibold text-section-title shadow-[0_2px_8px_rgba(27,112,205,0.08)] hover:border-primary hover:text-primary cursor-pointer transition-colors"
               initial={{ opacity: 0, scale: 0.85 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.35, delay: i * 0.05 }}
               whileHover={{ scale: 1.05 }}
             >
+              <MapPin
+                size={14}
+                strokeWidth={2.25}
+                className="shrink-0 text-primary"
+                aria-hidden="true"
+              />
               {city}
             </motion.span>
           ))}

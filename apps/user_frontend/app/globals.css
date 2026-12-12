@@ -112,6 +112,18 @@ a {
   --color-hf-card-bg: #eef3ff;
   --color-hf-navy: #0a1f44;
 
+  /* Hero tagline pill ("#1 Platform to Buy & Sell Preowned Gadgets") */
+  --color-hero-pill-text: #5b3fd6;
+  --color-hero-pill-bg: #eef1fd;
+  --color-hero-pill-border: #d3dafa;
+
+  /* Section headers (e.g. "Trending on HelloFi", "What Are You Selling Today?", cities) */
+  --color-section-title: #1a1a1a;
+  --color-section-accent: #cf6228;
+  --color-section-accent-hover: #b4521f;
+  --color-section-bar-from: #e3894c;
+  --color-section-bar-to: #fbe4d4;
+
   --color-page-bg-top: #eef3ff;
   --color-page-bg-bottom: #f8faff;
 }
