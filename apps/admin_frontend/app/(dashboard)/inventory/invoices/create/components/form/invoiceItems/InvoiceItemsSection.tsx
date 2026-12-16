@@ -1,5 +1,5 @@
 "use client";
-import { findProductRow } from "../../../../../../../../lib/utils/invoiceItems";
+import { findProductRow, getInvoiceTotals } from "../../../../../../../../lib/utils/invoiceItems";
 import { useBarcodeScanner } from "../../../../../../../../lib/hooks/useBarcodeScanner";
 import { InvoiceData } from "../../../page";
 import { Accordion, Button } from "@repo/ui";
@@ -200,28 +200,21 @@ export function InvoiceItemsSection({
     updatedItem.total = qty * rate;
     updatedItem.gross = updatedItem.total - discount;
     newItems[index] = updatedItem;
-    const grossValue = newItems.reduce((s, i) => s + (Number(i.gross) || 0), 0);
-    const totalGst = newItems.reduce(
-      (s, i) => s + (Number(i.gstAmount) || 0),
-      0,
-    );
-    const inBLR = data.billingAddress.isInsideBangalore;
-    const gstCalculation = {
-      cgst: inBLR ? totalGst / 2 : 0,
-      sgst: inBLR ? totalGst / 2 : 0,
-      igst: !inBLR ? totalGst : 0,
-      total: totalGst,
-    };
-    const totalAmount = grossValue + totalGst;
-    onChange({
+    onChange(withItems(newItems));
+  };
+
+  // invoice data with these items and the totals worked out again
+  const withItems = (items: InvoiceData["items"]): InvoiceData => {
+    const totals = getInvoiceTotals(items, data.billingAddress.isInsideBangalore);
+    return {
       ...data,
-      items: newItems,
-      grossValue,
-      gstCalculation,
-      taxAmount: totalGst,
-      totalAmount,
-      amountPaid: Math.max(0, totalAmount - (Number(data.exchangeValue) || 0)),
-    });
+      ...totals,
+      items,
+      amountPaid: Math.max(
+        0,
+        totals.totalAmount - (Number(data.exchangeValue) || 0),
+      ),
+    };
   };
 
   const updateExchangeItem = (
@@ -561,7 +554,18 @@ export function InvoiceItemsSection({
       });
       return next;
     });
-    onChange({ ...data, items: newItems });
+    // typed numbers are kept per row number → move them up with their rows
+    setInputValues((prev) => {
+      const next: Record<string, string> = {};
+      Object.entries(prev).forEach(([key, value]) => {
+        const dash = key.indexOf("-");
+        const row = Number(key.slice(0, dash));
+        if (row < index) next[key] = value;
+        else if (row > index) next[`${row - 1}${key.slice(dash)}`] = value;
+      });
+      return next;
+    });
+    onChange(withItems(newItems));
   };
 
   const handleSaleTypeChange = (type: "direct" | "exchange") => {
@@ -741,7 +745,10 @@ export function InvoiceItemsSection({
 
         <InvoiceSummary
           grossValue={data.grossValue}
-          gstCalculation={data.gstCalculation}
+          gstCalculation={
+            getInvoiceTotals(data.items, data.billingAddress.isInsideBangalore)
+              .gstCalculation
+          }
           totalAmount={data.totalAmount}
           exchangeValue={data.exchangeValue}
           amountPaid={data.amountPaid}

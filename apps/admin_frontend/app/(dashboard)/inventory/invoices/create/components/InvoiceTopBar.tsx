@@ -1,5 +1,5 @@
 "use client";
-import { findProductRow } from "../../../../../../lib/utils/invoiceItems";
+import { findProductRow, getInvoiceTotals } from "../../../../../../lib/utils/invoiceItems";
 import { Download, FileText, Eye, Columns2 } from "lucide-react";
 import { Button } from "@repo/ui";
 import { InvoiceView, InvoiceData } from "../page";
@@ -101,6 +101,7 @@ export function InvoiceTopBar({
     URL.revokeObjectURL(url);
 
     const inBLR = invoiceData.billingAddress.isInsideBangalore;
+    const { gstCalculation } = getInvoiceTotals(invoiceData.items, inBLR);
 
     const input = {
       ...(isEdit && editId ? { id: editId } : {}),
@@ -126,9 +127,9 @@ export function InvoiceTopBar({
       totalAmount: invoiceData.totalAmount,
       exchangeValue: invoiceData.exchangeValue,
       amountPaid: invoiceData.amountPaid,
-      cgst: invoiceData.gstCalculation.cgst,
-      sgst: invoiceData.gstCalculation.sgst,
-      igst: invoiceData.gstCalculation.igst,
+      cgst: gstCalculation.cgst,
+      sgst: gstCalculation.sgst,
+      igst: gstCalculation.igst,
       invoiceTerms: invoiceData.additionalInfo?.invoiceTerms ?? "",
       bankDetails: invoiceData.additionalInfo?.bankDetails ?? "",
       items: invoiceData.items.map((item, index) => ({

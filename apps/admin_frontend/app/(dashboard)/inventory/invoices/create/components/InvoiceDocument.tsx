@@ -1,3 +1,4 @@
+import { getInvoiceTotals } from "../../../../../../lib/utils/invoiceItems";
 import {
   Document,
   Page,
@@ -248,6 +249,8 @@ export function InvoiceDocument({
   const additionalInfo = data.additionalInfo;
 
   const inBLR = billingAddress.isInsideBangalore ?? true;
+  // from the items, so invoices saved with a wrong CGST/SGST/IGST split print right
+  const { gstCalculation } = getInvoiceTotals(items, inBLR);
   const totalRate = items.reduce((s, i) => s + i.qty * i.rate, 0);
   const totalTotal = items.reduce((s, i) => s + i.total, 0);
   const totalDiscount = items.reduce((s, i) => s + i.discount, 0);
@@ -548,7 +551,7 @@ export function InvoiceDocument({
                       fontWeight: 700,
                     }}
                   >
-                    {formatCurrency(data.gstCalculation.cgst)}
+                    {formatCurrency(gstCalculation.cgst)}
                   </Text>
                   <Text style={gstTd}>-</Text>
                   <Text
@@ -558,14 +561,14 @@ export function InvoiceDocument({
                       fontWeight: 700,
                     }}
                   >
-                    {formatCurrency(data.gstCalculation.sgst)}
+                    {formatCurrency(gstCalculation.sgst)}
                   </Text>
                 </>
               ) : (
                 <>
                   <Text style={[S.td, S.cIgstRate]}>-</Text>
                   <Text style={[S.tdLast, S.cIgstAmt, S.tdB]}>
-                    {formatCurrency(data.gstCalculation.igst)}
+                    {formatCurrency(gstCalculation.igst)}
                   </Text>
                 </>
               )}

@@ -1,4 +1,5 @@
 "use client";
+import { getInvoiceTotals } from "../../../../../../../lib/utils/invoiceItems";
 import { InvoiceData } from "../../page";
 import { Accordion, Label } from "@repo/ui";
 import { FormField } from "./FormField";
@@ -23,9 +24,15 @@ export function ClientDetailsSection({
     key: keyof InvoiceData["billingAddress"],
     value: string | boolean,
   ) => {
+    const billingAddress = { ...data.billingAddress, [key]: value };
     onChange({
       ...data,
-      billingAddress: { ...data.billingAddress, [key]: value },
+      billingAddress,
+      // the location decides between CGST + SGST and IGST
+      gstCalculation: getInvoiceTotals(
+        data.items,
+        billingAddress.isInsideBangalore,
+      ).gstCalculation,
     });
   };
 
