@@ -7,7 +7,6 @@ import {
   LabelProduct,
   LabelSizeId,
   downloadLabel,
-  labelCode,
   printLabel,
   renderInventoryLabel,
 } from "../../../../lib/utils/inventoryLabel";
@@ -42,12 +41,11 @@ export function PrintLabelModal({ product, onClose }: PrintLabelModalProps) {
     box.innerHTML = "";
     label.canvas.style.width = "100%";
     label.canvas.style.height = "auto";
+    label.canvas.style.imageRendering = "pixelated";
     box.appendChild(label.canvas);
   }, [label]);
 
   if (!product || !label) return null;
-
-  const code = labelCode(product);
 
   const changeSize = (id: LabelSizeId) => {
     setSizeId(id);
@@ -58,11 +56,11 @@ export function PrintLabelModal({ product, onClose }: PrintLabelModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
         <div className="border-b border-gray-100 px-6 py-4 flex items-start justify-between">
           <div>
             <h2 className="text-base font-semibold text-gray-900">Print barcode label</h2>
-            <p className="text-xs text-gray-500 mt-0.5 font-mono">{code}</p>
+            <p className="text-xs text-gray-500 mt-0.5 font-mono">{product.orderId}</p>
           </div>
           <button
             type="button"
@@ -80,16 +78,19 @@ export function PrintLabelModal({ product, onClose }: PrintLabelModalProps) {
             <div
               ref={previewRef}
               className="bg-white shadow-sm rounded-sm overflow-hidden"
-              // 1 screen pixel per printer dot: shrinking the preview hides thin bars
-              style={{ width: `${label.canvas.width}px`, maxWidth: "100%" }}
+              style={{ width: `${label.widthMm * 5}px`, maxWidth: "100%" }}
             />
           </div>
 
-          {label.barcodeValue !== code && (
+          {label.tooWide && (
+            <p className="text-xs text-red-600">
+              The barcode is too long for this label width. Use a wider label.
+            </p>
+          )}
+          {!label.tooWide && label.moduleMm < 0.25 && (
             <p className="text-xs text-amber-600">
-              This serial is too long for the label, so the barcode holds its last{" "}
-              {label.barcodeValue.length} characters ({label.barcodeValue}). Scanning it still
-              finds this product.
+              Bars are very thin on this label size. If the scanner can&apos;t read it, use a
+              50 mm wide label, or type the ID shown under the barcode.
             </p>
           )}
 
@@ -126,6 +127,7 @@ export function PrintLabelModal({ product, onClose }: PrintLabelModalProps) {
           <div className="flex gap-2">
             <Button
               onClick={() => printLabel(label, copies)}
+              disabled={label.tooWide}
               className="flex-1 bg-[rgb(33,76,123)] hover:bg-[rgb(26,61,99)] text-white"
             >
               <Printer size={16} />
@@ -133,7 +135,7 @@ export function PrintLabelModal({ product, onClose }: PrintLabelModalProps) {
             </Button>
             <Button
               variant="outline"
-              onClick={() => downloadLabel(label, code)}
+              onClick={() => downloadLabel(label, product.orderId)}
               className="flex-1"
             >
               <Download size={16} />

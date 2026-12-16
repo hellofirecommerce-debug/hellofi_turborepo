@@ -1,13 +1,13 @@
 // Inventory barcode labels for the NIIMBOT (203 dpi thermal) label printer.
 //
-// The barcode is CODE128 of the product's IMEI / serial number. Scanning it on
-// the invoice page fills the product row.
+// The barcode is CODE128 of the inventory Order ID (HF-…), which is unique per
+// product. Scanning it on the invoice page fills the product row.
 //
 // The label is drawn at the printer's own resolution (8 dots per mm) with
-// whole-dot bar widths, so the bars print sharp. 1-dot bars get lost in
-// printing, so every bar is at least 2 dots wide. A serial too long for that
-// is encoded by its last characters (the backend finds the product by them);
-// the full serial is always printed as text.
+// whole-dot bar widths, so the bars print sharp. At 203 dpi a bar needs to be
+// at least 2 dots wide to scan reliably, so the barcode leaves out the dashes
+// (HF-482913-K7-30521 → HF482913K730521); the backend matches both forms and
+// the printed text keeps the dashes.
 import JsBarcode from "jsbarcode";
 
 export const DOTS_PER_MM = 8; // 203 dpi
@@ -66,14 +66,8 @@ function wrapText(
   return lines.slice(0, maxLines).map((l) => fitText(ctx, l, maxWidth));
 }
 
-const MIN_MODULE = 2; // dots; thinner bars go missing in print
-const MAX_MODULE = 3;
-const QUIET_MODULES = 10; // white space a scanner needs on each side
-const MIN_CODE_LENGTH = 8; // shortest serial ending the backend accepts
-
-/** the product's IMEI / serial (Order ID only if it has none) */
-export const labelCode = (product: LabelProduct) =>
-  product.imeiOrSerial?.trim() || product.orderId;
+/** what the barcode encodes: the Order ID without dashes */
+export const barcodeValue = (orderId: string) => orderId.replace(/-/g, "");
 
 /** barcode bars as a canvas, 1 dot per module, no margins */
 function barcodeModules(value: string, heightDots: number) {
@@ -90,28 +84,14 @@ function barcodeModules(value: string, heightDots: number) {
   return c;
 }
 
-/** widest whole-dot bar width that fits the label with its white margins */
-const moduleFor = (modules: number, labelWidth: number) =>
-  Math.min(MAX_MODULE, Math.floor(labelWidth / (modules + 2 * QUIET_MODULES)));
-
-/** the full code, or its longest ending that still prints with 2-dot bars */
-function fitBarcode(code: string, labelWidth: number, heightDots: number) {
-  for (let length = code.length; ; length--) {
-    const value = code.slice(-length);
-    const bars = barcodeModules(value, heightDots);
-    const module = moduleFor(bars.width, labelWidth);
-    if (module >= MIN_MODULE || length <= MIN_CODE_LENGTH) {
-      return { value, bars, module: Math.max(1, module) };
-    }
-  }
-}
-
 export interface RenderedLabel {
   canvas: HTMLCanvasElement;
   widthMm: number;
   heightMm: number;
-  /** what the barcode holds: the serial, or its ending if the serial is too long */
-  barcodeValue: string;
+  /** printed bar (module) width in mm — 1 dot (0.125 mm) may not scan reliably */
+  moduleMm: number;
+  /** barcode did not fit the label width */
+  tooWide: boolean;
 }
 
 export function renderInventoryLabel(
@@ -122,6 +102,7 @@ export function renderInventoryLabel(
   const W = size.widthMm * DOTS_PER_MM;
   const H = size.heightMm * DOTS_PER_MM;
   const margin = 2 * DOTS_PER_MM; // 2 mm
+  const quiet = 10; // dots of white on both sides of the bars (scanner quiet zone)
   const inner = W - 2 * margin;
 
   const canvas = document.createElement("canvas");
@@ -157,27 +138,28 @@ export function renderInventoryLabel(
   }
   y += 4;
 
-  // ── barcode ──
-  const code = labelCode(product);
+  // ── barcode: widest whole-dot module that fits ──
   const idTextHeight = idSize + 4;
   const barHeight = Math.max(32, H - y - idTextHeight - margin + 6);
-  const { value, bars, module } = fitBarcode(code, W, barHeight);
+  const bars = barcodeModules(barcodeValue(product.orderId), barHeight);
   const modules = bars.width;
+  const module = Math.max(1, Math.floor((W - 2 * quiet) / modules));
   const barWidth = modules * module;
   const barX = Math.max(0, Math.round((W - barWidth) / 2));
   ctx.drawImage(bars, 0, 0, modules, barHeight, barX, y, barWidth, barHeight);
   y += barHeight + 3;
 
-  // ── IMEI / serial in text (type it in if a scan fails) ──
+  // ── Order ID in text (type it in if a scan fails) ──
   ctx.font = `bold ${idSize}px ${FONT}`;
-  const idText = fitText(ctx, code, inner);
+  const idText = fitText(ctx, product.orderId, inner);
   ctx.fillText(idText, Math.round((W - ctx.measureText(idText).width) / 2), y);
 
   return {
     canvas,
     widthMm: size.widthMm,
     heightMm: size.heightMm,
-    barcodeValue: value,
+    moduleMm: module / DOTS_PER_MM,
+    tooWide: barWidth + 2 * quiet > W,
   };
 }
 

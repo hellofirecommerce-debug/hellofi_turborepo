@@ -82,7 +82,7 @@ class AdminInventoryService {
     return `HF-${timestamp}-${random}-${imeiSuffix}`;
   }
 
-  // Older barcode labels hold the Order ID without dashes (HF341165AT66177), so a
+  // Barcode labels hold the Order ID without dashes (HF341165AT66177), so a
   // scanned code never "contains"-matches the stored HF-341165-AT-66177.
   // Returns the product id(s) for a scanned label, or [] for a normal search.
   private async findIdsByScannedOrderId(search?: string): Promise<string[]> {
@@ -95,8 +95,8 @@ class AdminInventoryService {
     return rows.map((r) => r.id);
   }
 
-  // Product for a scanned / typed code: IMEI or serial, then the Order ID (older
-  // labels), then the end of a long serial that did not fit on the label.
+  // Product for a scanned / typed code: IMEI or serial, then the Order ID
+  // (barcode labels hold it without dashes).
   // The same device can be bought again after it was sold → unsold rows first.
   private async findIdByCode(code: string): Promise<string | null> {
     if (!code) return null;
@@ -115,17 +115,7 @@ class AdminInventoryService {
       WHERE "isActive" = true
         AND UPPER(REPLACE("orderId", '-', '')) = UPPER(${compact})
       LIMIT 1`;
-    if (byOrderId[0]) return byOrderId[0].id;
-
-    if (code.length < 8) return null;
-    const byEnding = await prisma.$queryRaw<{ id: string; sold: boolean }[]>`
-      SELECT "id", ("status" = 'SOLD') AS "sold" FROM "inventory_products"
-      WHERE "isActive" = true
-        AND RIGHT(UPPER(TRIM("imeiOrSerial")), LENGTH(${code}::text)) = UPPER(${code}::text)`;
-    const unsold = byEnding.filter((r) => !r.sold);
-    const matches = unsold.length ? unsold : byEnding;
-    // two products with the same ending → don't guess
-    return matches.length === 1 ? matches[0]!.id : null;
+    return byOrderId[0]?.id ?? null;
   }
 
   // ── Public helper for invoice service ──
@@ -514,7 +504,7 @@ class AdminInventoryService {
     }
   }
 
-  // `imeiOrSerial` also accepts the inventory Order ID (HF-…) printed on older labels
+  // `imeiOrSerial` also accepts the inventory Order ID (HF-…) printed on the barcode label
   async getInventoryProductForInvoice(rawCode: string) {
     try {
       const imeiOrSerial = (rawCode ?? "").trim();
@@ -550,7 +540,7 @@ class AdminInventoryService {
           category: null,
           status: "NOT_FOUND",
           isEligible: false,
-          ineligibleReason: `No product found with IMEI / Serial "${imeiOrSerial}"`,
+          ineligibleReason: `No product found with Inventory ID / IMEI / Serial "${imeiOrSerial}"`,
         };
       }
 

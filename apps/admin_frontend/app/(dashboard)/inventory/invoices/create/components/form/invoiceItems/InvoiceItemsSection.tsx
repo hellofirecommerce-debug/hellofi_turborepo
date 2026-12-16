@@ -1,4 +1,5 @@
 "use client";
+import { findProductRow } from "../../../../../../../../lib/utils/invoiceItems";
 import { InvoiceData } from "../../../page";
 import { Accordion, Button } from "@repo/ui";
 import { Plus, ScanBarcode, Loader2 } from "lucide-react";
@@ -62,6 +63,11 @@ export function InvoiceItemsSection({
   const debounceTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>(
     {},
   );
+  // newest invoice data, for code that continues after a server lookup
+  const dataRef = useRef(data);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
   const productMapRef = useRef<Record<string, AvailableProduct>>({});
   const [exchangeBrands, setExchangeBrands] = useState<Record<number, Brand[]>>(
     initialExchangeBrands ?? {},
@@ -256,6 +262,35 @@ export function InvoiceItemsSection({
     if (product) fillProductRow(index, product.imeiOrSerial, product);
   };
 
+  // product is already in another row → empty this row and say so
+  const rejectIfAlreadyAdded = (index: number, product: AvailableProduct) => {
+    const current = dataRef.current;
+    const addedAt = findProductRow(
+      current.items,
+      { inventoryProductId: product.id, serialNumber: product.imeiOrSerial },
+      index,
+    );
+    if (addedAt < 0) return false;
+
+    const newItems = [...current.items];
+    newItems[index] = {
+      ...newItems[index]!,
+      inventoryProductId: undefined,
+      product: "",
+      serialNumber: "",
+    };
+    onChange({ ...current, items: newItems });
+    setImeiStatus((prev) => ({
+      ...prev,
+      [index]: {
+        loading: false,
+        eligible: false,
+        reason: `"${product.productName}" is already added to this invoice (Item ${addedAt + 1})`,
+      },
+    }));
+    return true;
+  };
+
   // look the product up by its code and fill this row; `product` is used if the lookup fails
   const fillProductRow = async (
     index: number,
@@ -268,19 +303,20 @@ export function InvoiceItemsSection({
         variables: { imeiOrSerial: code },
       });
       const inv = result?.getInventoryProductForInvoice;
+      if (inv?.id && rejectIfAlreadyAdded(index, inv)) return;
       if (inv && inv.isEligible) {
         const productLabel =
           inv.storage || inv.ram
             ? `${inv.productName} (${[inv.ram, inv.storage].filter(Boolean).join("/")})`
             : inv.productName;
-        const newItems = [...data.items];
+        const newItems = [...dataRef.current.items];
         newItems[index] = {
           ...newItems[index]!,
           inventoryProductId: inv.id,
           product: productLabel,
           serialNumber: inv.imeiOrSerial,
         };
-        onChange({ ...data, items: newItems });
+        onChange({ ...dataRef.current, items: newItems });
         setImeiStatus((prev) => ({
           ...prev,
           [index]: {
@@ -315,18 +351,19 @@ export function InvoiceItemsSection({
         }));
         return;
       }
+      if (rejectIfAlreadyAdded(index, product)) return;
       const productLabel =
         product.storage || product.ram
           ? `${product.productName} (${[product.ram, product.storage].filter(Boolean).join("/")})`
           : product.productName;
-      const newItems = [...data.items];
+      const newItems = [...dataRef.current.items];
       newItems[index] = {
         ...newItems[index]!,
         inventoryProductId: product.id,
         product: productLabel,
         serialNumber: product.imeiOrSerial,
       };
-      onChange({ ...data, items: newItems });
+      onChange({ ...dataRef.current, items: newItems });
       setImeiStatus((prev) => ({
         ...prev,
         [index]: { loading: false, eligible: true, product },
@@ -334,7 +371,7 @@ export function InvoiceItemsSection({
     }
   };
 
-  // ── barcode scanned (IMEI/serial, or the Order ID on older labels) → fill the next product row ──
+  // ── barcode scanned (inventory Order ID or IMEI/serial) → fill the next product row ──
   const handleScan = async (raw: string) => {
     const code = raw.trim();
     if (!code || scanning) return;
@@ -345,12 +382,22 @@ export function InvoiceItemsSection({
         variables: { imeiOrSerial: code },
       });
       const inv = result?.getInventoryProductForInvoice;
-      if (!inv || !inv.isEligible) {
-        setScanMsg({ ok: false, text: inv?.ineligibleReason ?? `Nothing found for "${code}"` });
+      const current = dataRef.current;
+      const addedAt = inv?.id
+        ? findProductRow(current.items, {
+            inventoryProductId: inv.id,
+            serialNumber: inv.imeiOrSerial,
+          })
+        : -1;
+      if (inv && addedAt >= 0) {
+        setScanMsg({
+          ok: false,
+          text: `"${inv.productName}" is already added to this invoice (Item ${addedAt + 1})`,
+        });
         return;
       }
-      if (data.items.some((i) => i.inventoryProductId === inv.id)) {
-        setScanMsg({ ok: false, text: `${inv.productName} is already on this invoice` });
+      if (!inv || !inv.isEligible) {
+        setScanMsg({ ok: false, text: inv?.ineligibleReason ?? `Nothing found for "${code}"` });
         return;
       }
 
@@ -360,10 +407,10 @@ export function InvoiceItemsSection({
           : inv.productName;
 
       // use the first empty row, else add a new one
-      const emptyIndex = data.items.findIndex(
+      const emptyIndex = current.items.findIndex(
         (i) => !i.inventoryProductId && !i.serialNumber && !i.product,
       );
-      const newItems = [...data.items];
+      const newItems = [...current.items];
       const index = emptyIndex >= 0 ? emptyIndex : newItems.length;
       const base =
         emptyIndex >= 0
@@ -392,7 +439,7 @@ export function InvoiceItemsSection({
         product: productLabel,
         serialNumber: inv.imeiOrSerial,
       } as (typeof newItems)[number];
-      onChange({ ...data, items: newItems });
+      onChange({ ...current, items: newItems });
       setImeiStatus((prev) => ({
         ...prev,
         [index]: {
@@ -594,7 +641,7 @@ export function InvoiceItemsSection({
                     handleScan(scanCode);
                   }
                 }}
-                placeholder="Scan barcode label (or type IMEI / Serial) and press Enter"
+                placeholder="Scan barcode label (or type Inventory ID / IMEI) and press Enter"
                 className="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
                 autoComplete="off"
                 spellCheck={false}

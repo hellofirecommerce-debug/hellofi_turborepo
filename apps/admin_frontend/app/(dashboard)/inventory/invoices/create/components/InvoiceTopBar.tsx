@@ -1,4 +1,5 @@
 "use client";
+import { findProductRow } from "../../../../../../lib/utils/invoiceItems";
 import { Download, FileText, Eye, Columns2 } from "lucide-react";
 import { Button } from "@repo/ui";
 import { InvoiceView, InvoiceData } from "../page";
@@ -71,6 +72,18 @@ export function InvoiceTopBar({
   );
 
   const handleSaveAndDownload = async () => {
+    // the same product must not be on the invoice twice
+    const items = invoiceData.items;
+    const duplicate = items.findIndex((item, i) => findProductRow(items, item, i) >= 0);
+    if (duplicate >= 0) {
+      const item = items[duplicate]!;
+      const other = findProductRow(items, item, duplicate);
+      toast.error(
+        `"${item.product || item.serialNumber}" is added twice (Item ${duplicate + 1} and Item ${other + 1}). Remove one of them`,
+      );
+      return;
+    }
+
     setIsSaving(true);
 
     const blob = await pdf(

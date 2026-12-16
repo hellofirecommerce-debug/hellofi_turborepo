@@ -29,6 +29,26 @@ const invoiceInclude = {
 };
 
 class AdminInvoiceService {
+  // the same inventory product (or serial / IMEI) can be on an invoice only once
+  private assertNoDuplicateProducts(
+    items: { product: string; serialNumber?: string | null }[],
+    inventoryProductIds: string[],
+  ) {
+    const seen = new Set<string>();
+    for (const item of items) {
+      const serial = (item.serialNumber ?? "").trim().toUpperCase();
+      // "NA", "-" etc. typed for products without a serial are not compared
+      if (serial.length < 5 || !/\d/.test(serial)) continue;
+      if (seen.has(serial)) {
+        throwInputError(`"${item.product}" (${serial}) is added twice to this invoice`);
+      }
+      seen.add(serial);
+    }
+    if (new Set(inventoryProductIds).size !== inventoryProductIds.length) {
+      throwInputError("The same product is added twice to this invoice");
+    }
+  }
+
   async getInvoices(filter?: {
     search?: string;
     status?: string;
@@ -198,6 +218,7 @@ class AdminInvoiceService {
       const inventoryProductIds = resolvedItems
         .map((item) => item.resolvedInventoryId)
         .filter(Boolean) as string[];
+      this.assertNoDuplicateProducts(resolvedItems, inventoryProductIds);
 
       const inventoryProducts =
         inventoryProductIds.length > 0
@@ -553,6 +574,7 @@ class AdminInvoiceService {
       const inventoryProductIds = resolvedItems
         .map((i) => i.inventoryProductId)
         .filter(Boolean) as string[];
+      this.assertNoDuplicateProducts(resolvedItems, inventoryProductIds);
 
       const inventoryProducts =
         inventoryProductIds.length > 0
