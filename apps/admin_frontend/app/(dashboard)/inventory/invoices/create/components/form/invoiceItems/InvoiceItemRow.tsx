@@ -65,7 +65,7 @@ export function InvoiceItemRow({
         <div className="flex flex-col gap-1 sm:col-span-2">
           <Label>Serial Number / IMEI</Label>
           <div className="flex items-center gap-2">
-            <div className="flex-1">
+            <div className="flex-1" data-own-scan>
               <SearchableInput
                 value={item.serialNumber ?? ""}
                 placeholder="Type 2+ chars to search IMEI or serial..."

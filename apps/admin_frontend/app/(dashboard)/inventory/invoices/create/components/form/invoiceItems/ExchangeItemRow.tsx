@@ -111,7 +111,7 @@ export function ExchangeItemRow({
           />
         </div>
 
-        <div className="flex flex-col gap-1 sm:col-span-2">
+        <div className="flex flex-col gap-1 sm:col-span-2" data-own-scan>
           <Label>
             IMEI / Serial Number <span className="text-red-500">*</span>
           </Label>

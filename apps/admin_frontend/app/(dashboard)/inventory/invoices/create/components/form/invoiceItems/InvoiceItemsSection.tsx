@@ -1,9 +1,11 @@
 "use client";
 import { findProductRow } from "../../../../../../../../lib/utils/invoiceItems";
+import { useBarcodeScanner } from "../../../../../../../../lib/hooks/useBarcodeScanner";
 import { InvoiceData } from "../../../page";
 import { Accordion, Button } from "@repo/ui";
 import { Plus, ScanBarcode, Loader2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+import { toast } from "sonner";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 import {
   GET_INVENTORY_PRODUCT_FOR_INVOICE,
@@ -68,6 +70,10 @@ export function InvoiceItemsSection({
   useEffect(() => {
     dataRef.current = data;
   }, [data]);
+  const commit = (next: InvoiceData) => {
+    dataRef.current = next;
+    onChange(next);
+  };
   const productMapRef = useRef<Record<string, AvailableProduct>>({});
   const [exchangeBrands, setExchangeBrands] = useState<Record<number, Brand[]>>(
     initialExchangeBrands ?? {},
@@ -76,7 +82,9 @@ export function InvoiceItemsSection({
   const [scanCode, setScanCode] = useState("");
   const [scanning, setScanning] = useState(false);
   const [scanMsg, setScanMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const scanInputRef = useRef<HTMLInputElement>(null);
+  // lookups run one after another, so quick scans don't overwrite each other
+  const lookupQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const itemsBeforeScanRef = useRef<InvoiceData["items"]>([]);
 
   const { data: categoriesData } = useQuery<{ getCategories: Category[] }>(
     GET_CATEGORIES,
@@ -259,7 +267,7 @@ export function InvoiceItemsSection({
 
   const handleImeiSelect = (index: number, selectedLabel: string) => {
     const product = productMapRef.current[selectedLabel];
-    if (product) fillProductRow(index, product.imeiOrSerial, product);
+    if (product) queueFillRow(index, product.imeiOrSerial, product);
   };
 
   // product is already in another row → empty this row and say so
@@ -279,7 +287,7 @@ export function InvoiceItemsSection({
       product: "",
       serialNumber: "",
     };
-    onChange({ ...current, items: newItems });
+    commit({ ...current, items: newItems });
     setImeiStatus((prev) => ({
       ...prev,
       [index]: {
@@ -316,7 +324,7 @@ export function InvoiceItemsSection({
           product: productLabel,
           serialNumber: inv.imeiOrSerial,
         };
-        onChange({ ...dataRef.current, items: newItems });
+        commit({ ...dataRef.current, items: newItems });
         setImeiStatus((prev) => ({
           ...prev,
           [index]: {
@@ -363,7 +371,7 @@ export function InvoiceItemsSection({
         product: productLabel,
         serialNumber: product.imeiOrSerial,
       };
-      onChange({ ...dataRef.current, items: newItems });
+      commit({ ...dataRef.current, items: newItems });
       setImeiStatus((prev) => ({
         ...prev,
         [index]: { loading: false, eligible: true, product },
@@ -371,10 +379,45 @@ export function InvoiceItemsSection({
     }
   };
 
+  const queueFillRow = (index: number, code: string, product?: AvailableProduct) => {
+    lookupQueueRef.current = lookupQueueRef.current.then(() =>
+      fillProductRow(index, code, product),
+    );
+  };
+
+  const queueScan = (code: string) => {
+    lookupQueueRef.current = lookupQueueRef.current.then(() => handleScan(code));
+  };
+
+  // scans work anywhere on the page, no need to click a field first
+  useBarcodeScanner({
+    onStart: () => {
+      itemsBeforeScanRef.current = dataRef.current.items;
+    },
+    onScan: (code) => {
+      // a scan over a filled serial field unlinks that product → link it again
+      const before = itemsBeforeScanRef.current;
+      const current = dataRef.current;
+      const items = current.items.map((item) => {
+        const old = before.find((b) => b.id === item.id);
+        return old?.inventoryProductId && !item.inventoryProductId ? old : item;
+      });
+      commit({ ...current, items });
+      queueScan(code);
+    },
+  });
+
+  const showScanResult = (ok: boolean, text: string) => {
+    setScanMsg({ ok, text });
+    // the scan box may be scrolled out of view
+    if (ok) toast.success(text);
+    else toast.error(text);
+  };
+
   // ── barcode scanned (inventory Order ID or IMEI/serial) → fill the next product row ──
   const handleScan = async (raw: string) => {
     const code = raw.trim();
-    if (!code || scanning) return;
+    if (!code) return;
     setScanning(true);
     setScanMsg(null);
     try {
@@ -390,14 +433,14 @@ export function InvoiceItemsSection({
           })
         : -1;
       if (inv && addedAt >= 0) {
-        setScanMsg({
-          ok: false,
-          text: `"${inv.productName}" is already added to this invoice (Item ${addedAt + 1})`,
-        });
+        showScanResult(
+          false,
+          `"${inv.productName}" is already added to this invoice (Item ${addedAt + 1})`,
+        );
         return;
       }
       if (!inv || !inv.isEligible) {
-        setScanMsg({ ok: false, text: inv?.ineligibleReason ?? `Nothing found for "${code}"` });
+        showScanResult(false, inv?.ineligibleReason ?? `Nothing found for "${code}"`);
         return;
       }
 
@@ -439,7 +482,7 @@ export function InvoiceItemsSection({
         product: productLabel,
         serialNumber: inv.imeiOrSerial,
       } as (typeof newItems)[number];
-      onChange({ ...current, items: newItems });
+      commit({ ...current, items: newItems });
       setImeiStatus((prev) => ({
         ...prev,
         [index]: {
@@ -448,13 +491,12 @@ export function InvoiceItemsSection({
           product: { productName: inv.productName, storage: inv.storage, ram: inv.ram },
         },
       }));
-      setScanMsg({ ok: true, text: `Added ${productLabel} · ${inv.imeiOrSerial}. Enter the rate.` });
+      showScanResult(true, `Added ${productLabel} · ${inv.imeiOrSerial}. Enter the rate.`);
     } catch {
-      setScanMsg({ ok: false, text: "Could not look up this code. Please try again" });
+      showScanResult(false, "Could not look up this code. Please try again");
     } finally {
       setScanning(false);
       setScanCode("");
-      scanInputRef.current?.focus();
     }
   };
 
@@ -632,16 +674,15 @@ export function InvoiceItemsSection({
                 <ScanBarcode size={18} className="shrink-0 text-[rgb(33,76,123)]" />
               )}
               <input
-                ref={scanInputRef}
                 value={scanCode}
                 onChange={(e) => setScanCode(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault(); // don't submit the invoice form
-                    handleScan(scanCode);
+                    queueScan(scanCode);
                   }
                 }}
-                placeholder="Scan barcode label (or type Inventory ID / IMEI) and press Enter"
+                placeholder="Just scan the barcode, no click needed (or type Inventory ID / IMEI and press Enter)"
                 className="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
                 autoComplete="off"
                 spellCheck={false}
@@ -672,7 +713,7 @@ export function InvoiceItemsSection({
               onImeiChange={(value) => handleImeiChange(index, value)}
               onImeiSearch={(query) => handleImeiSearch(index, query)}
               onImeiSelect={(label) => handleImeiSelect(index, label)}
-              onImeiEnter={(code) => fillProductRow(index, code)}
+              onImeiEnter={(code) => queueFillRow(index, code)}
             />
           ))}
           <Button
