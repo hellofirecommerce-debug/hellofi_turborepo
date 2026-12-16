@@ -9,6 +9,8 @@ interface SearchableInputProps {
   placeholder?: string;
   title?: string;
   debounceMs?: number;
+  /** Enter pressed (barcode scanners send it too); Enter then won't submit the form */
+  onEnter?: (value: string) => void;
 }
 
 export function SearchableInput({
@@ -18,6 +20,7 @@ export function SearchableInput({
   placeholder = "Search...",
   title,
   debounceMs = 400,
+  onEnter,
 }: SearchableInputProps) {
   const [inputValue, setInputValue] = useState(value);
   const [options, setOptions] = useState<string[]>([]);
@@ -25,10 +28,13 @@ export function SearchableInput({
   const [loading, setLoading] = useState(false);
   const [debouncedInput] = useDebounce(inputValue, debounceMs);
   const containerRef = useRef<HTMLDivElement>(null);
+  const typedRef = useRef(false); // search only what the user typed, not a picked value
+  const searchIdRef = useRef(0); // ignore results of an older search
 
   // ── Fetch options when debounced input changes ──
   useEffect(() => {
-    if (!debouncedInput || debouncedInput.length < 1) {
+    const searchId = ++searchIdRef.current;
+    if (!debouncedInput || !typedRef.current) {
       setOptions([]);
       setIsOpen(false);
       return;
@@ -38,10 +44,11 @@ export function SearchableInput({
       setLoading(true);
       try {
         const results = await onSearch(debouncedInput);
+        if (searchId !== searchIdRef.current) return;
         setOptions(results);
         setIsOpen(results.length > 0);
       } catch {
-        setOptions([]);
+        if (searchId === searchIdRef.current) setOptions([]);
       } finally {
         setLoading(false);
       }
@@ -67,14 +74,30 @@ export function SearchableInput({
     setInputValue(value);
   }, [value]);
 
+  const closeSearch = () => {
+    typedRef.current = false;
+    searchIdRef.current++;
+    setIsOpen(false);
+  };
+
   const handleSelect = (option: string) => {
     setInputValue(option);
     onChange(option);
-    setIsOpen(false);
+    closeSearch();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || !onEnter) return;
+    e.preventDefault();
+    const code = inputValue.trim();
+    if (!code) return;
+    closeSearch();
+    onEnter(code);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
+    typedRef.current = true;
     setInputValue(val);
     onChange(val); // ← allow free text too
   };
@@ -85,6 +108,7 @@ export function SearchableInput({
         title={title}
         value={inputValue}
         onChange={handleInputChange}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder}
         className="w-full h-9 px-3 text-sm border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-[3px] focus:border-[rgb(33,76,123)] focus:ring-[rgb(33,76,123)]/25"
       />

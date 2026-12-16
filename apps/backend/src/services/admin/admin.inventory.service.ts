@@ -82,6 +82,52 @@ class AdminInventoryService {
     return `HF-${timestamp}-${random}-${imeiSuffix}`;
   }
 
+  // Older barcode labels hold the Order ID without dashes (HF341165AT66177), so a
+  // scanned code never "contains"-matches the stored HF-341165-AT-66177.
+  // Returns the product id(s) for a scanned label, or [] for a normal search.
+  private async findIdsByScannedOrderId(search?: string): Promise<string[]> {
+    const code = (search ?? "").trim();
+    if (!/^HF[a-z0-9]{9,}$/i.test(code)) return [];
+    const rows = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "inventory_products"
+      WHERE "isActive" = true
+        AND UPPER(REPLACE("orderId", '-', '')) = UPPER(${code})`;
+    return rows.map((r) => r.id);
+  }
+
+  // Product for a scanned / typed code: IMEI or serial, then the Order ID (older
+  // labels), then the end of a long serial that did not fit on the label.
+  // The same device can be bought again after it was sold → unsold rows first.
+  private async findIdByCode(code: string): Promise<string | null> {
+    if (!code) return null;
+    const bySerial = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "inventory_products"
+      WHERE "isActive" = true
+        AND UPPER(TRIM("imeiOrSerial")) = UPPER(${code})
+      ORDER BY ("status" = 'SOLD'), "createdAt" DESC
+      LIMIT 1`;
+    if (bySerial[0]) return bySerial[0].id;
+
+    const compact = code.replace(/[^a-z0-9]/gi, "");
+    if (!compact) return null;
+    const byOrderId = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "inventory_products"
+      WHERE "isActive" = true
+        AND UPPER(REPLACE("orderId", '-', '')) = UPPER(${compact})
+      LIMIT 1`;
+    if (byOrderId[0]) return byOrderId[0].id;
+
+    if (code.length < 8) return null;
+    const byEnding = await prisma.$queryRaw<{ id: string; sold: boolean }[]>`
+      SELECT "id", ("status" = 'SOLD') AS "sold" FROM "inventory_products"
+      WHERE "isActive" = true
+        AND RIGHT(UPPER(TRIM("imeiOrSerial")), LENGTH(${code}::text)) = UPPER(${code}::text)`;
+    const unsold = byEnding.filter((r) => !r.sold);
+    const matches = unsold.length ? unsold : byEnding;
+    // two products with the same ending → don't guess
+    return matches.length === 1 ? matches[0]!.id : null;
+  }
+
   // ── Public helper for invoice service ──
   generateExchangeOrderId(imeiOrSerial: string): string {
     const timestamp = Date.now().toString().slice(-6);
@@ -197,9 +243,11 @@ class AdminInventoryService {
         return { purchaseDate: dateRange };
       };
 
+      const scannedIds = await this.findIdsByScannedOrderId(filter?.search);
       const searchCondition = filter?.search
         ? {
             OR: [
+              { id: { in: scannedIds } },
               {
                 imeiOrSerial: {
                   contains: filter.search,
@@ -466,27 +514,15 @@ class AdminInventoryService {
     }
   }
 
-  // `imeiOrSerial` also accepts the inventory Order ID (HF-…) printed on the barcode label
+  // `imeiOrSerial` also accepts the inventory Order ID (HF-…) printed on older labels
   async getInventoryProductForInvoice(rawCode: string) {
     try {
       const imeiOrSerial = (rawCode ?? "").trim();
 
-      // Labels encode the Order ID without dashes (shorter barcode → thicker,
-      // easier-to-scan bars). Match it with or without dashes, any case
-      // (the Order ID ends with the serial's last 5 chars, which may be lowercase).
-      const compact = imeiOrSerial.replace(/[^a-z0-9]/gi, "");
-      const byOrderId = compact
-        ? await prisma.$queryRaw<{ id: string }[]>`
-            SELECT "id" FROM "inventory_products"
-            WHERE "isActive" = true
-              AND UPPER(REPLACE("orderId", '-', '')) = UPPER(${compact})
-            LIMIT 1`
-        : [];
+      const id = await this.findIdByCode(imeiOrSerial);
 
-      const product = await prisma.inventoryProduct.findFirst({
-        where: byOrderId[0]
-          ? { id: byOrderId[0].id }
-          : { imeiOrSerial, isActive: true },
+      const product = id && await prisma.inventoryProduct.findUnique({
+        where: { id },
         include: {
           brand: true,
           category: true,
@@ -514,7 +550,7 @@ class AdminInventoryService {
           category: null,
           status: "NOT_FOUND",
           isEligible: false,
-          ineligibleReason: `No product found with Inventory ID / IMEI / Serial "${imeiOrSerial}"`,
+          ineligibleReason: `No product found with IMEI / Serial "${imeiOrSerial}"`,
         };
       }
 
@@ -595,9 +631,11 @@ class AdminInventoryService {
       const pageSize = filter?.pageSize ?? 20;
       const skip = (page - 1) * pageSize;
 
+      const scannedIds = await this.findIdsByScannedOrderId(filter?.search);
       const searchCondition = filter?.search
         ? {
             OR: [
+              { id: { in: scannedIds } },
               {
                 productName: {
                   contains: filter.search,
@@ -629,16 +667,35 @@ class AdminInventoryService {
         ...(filter?.categoryId && { categoryId: filter.categoryId }),
       };
 
-      const [items, total] = await Promise.all([
-        prisma.inventoryProduct.findMany({
-          where,
-          include: { brand: true, category: true },
-          orderBy: { createdAt: "desc" },
-          skip,
-          take: pageSize,
-        }),
-        prisma.inventoryProduct.count({ where }),
-      ]);
+      const matches = await prisma.inventoryProduct.findMany({
+        where,
+        select: { id: true, imeiOrSerial: true },
+        orderBy: { createdAt: "desc" },
+      });
+
+      // IMEI / serial matches come before product name matches:
+      // exact, starts with, ends with, contains, then the rest (newest first)
+      const query = (filter?.search ?? "").trim().toUpperCase();
+      const rank = (imeiOrSerial: string) => {
+        const serial = imeiOrSerial.trim().toUpperCase();
+        if (serial === query) return 0;
+        if (serial.startsWith(query)) return 1;
+        if (serial.endsWith(query)) return 2;
+        return serial.includes(query) ? 3 : 4;
+      };
+      if (query) {
+        matches.sort((a, b) => rank(a.imeiOrSerial) - rank(b.imeiOrSerial));
+      }
+
+      const pageIds = matches.slice(skip, skip + pageSize).map((m) => m.id);
+      const rows = await prisma.inventoryProduct.findMany({
+        where: { id: { in: pageIds } },
+        include: { brand: true, category: true },
+      });
+      const items = rows.sort(
+        (a, b) => pageIds.indexOf(a.id) - pageIds.indexOf(b.id),
+      );
+      const total = matches.length;
 
       return {
         items,

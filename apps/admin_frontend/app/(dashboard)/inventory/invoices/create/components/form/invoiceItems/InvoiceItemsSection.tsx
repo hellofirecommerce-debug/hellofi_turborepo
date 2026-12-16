@@ -239,26 +239,33 @@ export function InvoiceItemsSection({
         variables: { search: query.trim(), pageSize: 10 },
       });
       const items = result?.getAvailableForInvoice?.items ?? [];
-      items.forEach((item) => {
-        const label = `${item.productName} · ${item.imeiOrSerial}${item.storage ? ` · ${item.storage}` : ""}${item.ram ? ` · ${item.ram}` : ""}`;
+      return items.map((item) => {
+        const label = [item.imeiOrSerial, item.productName, item.storage, item.ram]
+          .filter(Boolean)
+          .join(" · ");
         productMapRef.current[label] = item;
+        return label;
       });
-      return items.map(
-        (item) =>
-          `${item.productName} · ${item.imeiOrSerial}${item.storage ? ` · ${item.storage}` : ""}${item.ram ? ` · ${item.ram}` : ""}`,
-      );
     } catch {
       return [];
     }
   };
 
-  const handleImeiSelect = async (index: number, selectedLabel: string) => {
+  const handleImeiSelect = (index: number, selectedLabel: string) => {
     const product = productMapRef.current[selectedLabel];
-    if (!product) return;
+    if (product) fillProductRow(index, product.imeiOrSerial, product);
+  };
+
+  // look the product up by its code and fill this row; `product` is used if the lookup fails
+  const fillProductRow = async (
+    index: number,
+    code: string,
+    product?: AvailableProduct,
+  ) => {
     setImeiStatus((prev) => ({ ...prev, [index]: { loading: true } }));
     try {
       const { data: result } = await fetchExact({
-        variables: { imeiOrSerial: product.imeiOrSerial },
+        variables: { imeiOrSerial: code },
       });
       const inv = result?.getInventoryProductForInvoice;
       if (inv && inv.isEligible) {
@@ -297,6 +304,17 @@ export function InvoiceItemsSection({
         }));
       }
     } catch {
+      if (!product) {
+        setImeiStatus((prev) => ({
+          ...prev,
+          [index]: {
+            loading: false,
+            eligible: false,
+            reason: "Could not look up this code. Please try again",
+          },
+        }));
+        return;
+      }
       const productLabel =
         product.storage || product.ram
           ? `${product.productName} (${[product.ram, product.storage].filter(Boolean).join("/")})`
@@ -316,7 +334,7 @@ export function InvoiceItemsSection({
     }
   };
 
-  // ── barcode scanned (inventory Order ID or IMEI/serial) → fill the next product row ──
+  // ── barcode scanned (IMEI/serial, or the Order ID on older labels) → fill the next product row ──
   const handleScan = async (raw: string) => {
     const code = raw.trim();
     if (!code || scanning) return;
@@ -576,7 +594,7 @@ export function InvoiceItemsSection({
                     handleScan(scanCode);
                   }
                 }}
-                placeholder="Scan barcode label (or type Inventory ID / IMEI) and press Enter"
+                placeholder="Scan barcode label (or type IMEI / Serial) and press Enter"
                 className="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
                 autoComplete="off"
                 spellCheck={false}
@@ -607,6 +625,7 @@ export function InvoiceItemsSection({
               onImeiChange={(value) => handleImeiChange(index, value)}
               onImeiSearch={(query) => handleImeiSearch(index, query)}
               onImeiSelect={(label) => handleImeiSelect(index, label)}
+              onImeiEnter={(code) => fillProductRow(index, code)}
             />
           ))}
           <Button

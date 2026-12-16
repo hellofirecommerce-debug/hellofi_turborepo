@@ -24,6 +24,7 @@ interface Props {
   onImeiChange: (value: string) => void;
   onImeiSearch: (query: string) => Promise<string[]>;
   onImeiSelect: (label: string) => void;
+  onImeiEnter: (code: string) => void;
 }
 
 export function InvoiceItemRow({
@@ -38,6 +39,7 @@ export function InvoiceItemRow({
   onNumberChange,
   onImeiChange,
   onImeiSelect,
+  onImeiEnter,
   onImeiSearch,
 }: Props) {
   return (
@@ -73,6 +75,7 @@ export function InvoiceItemRow({
                   onImeiSelect(val);
                 }}
                 onSearch={onImeiSearch}
+                onEnter={onImeiEnter}
               />
             </div>
             {status?.loading && (
