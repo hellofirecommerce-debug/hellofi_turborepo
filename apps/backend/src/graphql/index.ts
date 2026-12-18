@@ -10,6 +10,7 @@ import { AdminSeries } from "./admin/series";
 import { AdminSellingProduct } from "./admin/sellingProduct";
 import { AdminBuyingProduct } from "./admin/buyingProduct";
 import { AdminVideoReviews } from "./admin/video-review";
+import { AdminBlog } from "./admin/blog";
 
 import { CommonCategory } from "./common/category";
 import { CommonBrand } from "./common/brand";
@@ -61,6 +62,7 @@ async function createApolloGraphqlServer() {
     ${AdminSellingProduct.queries}
     ${AdminBuyingProduct.queries}
     ${AdminVideoReviews.queries}
+    ${AdminBlog.queries}
     ${AdminAssessment.queries}
     ${AdminCondition.queries}
     ${AdminOption.queries}
@@ -94,6 +96,7 @@ async function createApolloGraphqlServer() {
     ${AdminSellingProduct.mutations}
     ${AdminBuyingProduct.mutations}
     ${AdminVideoReviews.mutations}
+    ${AdminBlog.mutations}
     ${AdminAssessment.mutations}
     ${AdminCondition.mutations}
     ${AdminOption.mutations}
@@ -121,6 +124,7 @@ async function createApolloGraphqlServer() {
     ${AdminSellingProduct.typeDefs}
     ${AdminBuyingProduct.typeDefs}
     ${AdminVideoReviews.typeDefs}
+    ${AdminBlog.typeDefs}
     ${AdminAssessment.typeDefs}
     ${AdminCondition.typeDefs}
     ${AdminOption.typeDefs}
@@ -146,6 +150,7 @@ async function createApolloGraphqlServer() {
 
   const allResolvers = {
     Upload: GraphQLUpload,
+    BlogCategory: AdminBlog.resolvers.BlogCategory,
     Query: {
       ...AdminBanner.resolvers.Query,
       ...AdminAuth.resolvers.Query,
@@ -156,6 +161,7 @@ async function createApolloGraphqlServer() {
       ...AdminSellingProduct.resolvers.Query,
       ...AdminBuyingProduct.resolvers.Query,
       ...AdminVideoReviews.resolvers.Query,
+      ...AdminBlog.resolvers.Query,
       ...AdminAssessment.resolvers.Query,
       ...AdminCondition.resolvers.Query,
       ...AdminOption.resolvers.Query,
@@ -190,6 +196,7 @@ async function createApolloGraphqlServer() {
       ...AdminSellingProduct.resolvers.Mutation,
       ...AdminBuyingProduct.resolvers.Mutation,
       ...AdminVideoReviews.resolvers.Mutation,
+      ...AdminBlog.resolvers.Mutation,
       ...AdminAssessment.resolvers.Mutation,
       ...AdminCondition.resolvers.Mutation,
       ...AdminOption.resolvers.Mutation,

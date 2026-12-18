@@ -10,10 +10,29 @@ interface Props {
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
+  /**
+   * Optional. When given, images can be uploaded from the computer (Upload tab,
+   * paste or drag & drop). Must upload the file and return its public URL.
+   * Without it, images can only be added by URL (as before).
+   */
+  uploadFile?: (file: File) => Promise<string>;
+  minHeight?: number;
 }
 
-export function RichTextEditor({ content, onChange }: Props) {
-  const editor = useCreateBlockNote();
+export function RichTextEditor({
+  content,
+  onChange,
+  uploadFile,
+  minHeight = 100,
+}: Props) {
+  // the editor is created once → always call the latest uploadFile
+  const uploadFileRef = useRef(uploadFile);
+  uploadFileRef.current = uploadFile;
+  const editor = useCreateBlockNote(
+    uploadFile
+      ? { uploadFile: (file: File) => uploadFileRef.current!(file) }
+      : {},
+  );
   const lastSyncedContent = useRef<string | null>(null);
 
   useEffect(() => {
@@ -33,7 +52,8 @@ export function RichTextEditor({ content, onChange }: Props) {
       <BlockNoteView
         editor={editor}
         theme="light"
-        className="min-h-[100px] p-4 bg-white [&_.bn-editor]:bg-white [&_.bn-editor]:min-h-[100px]"
+        className="p-4 bg-white [&_.bn-editor]:bg-white"
+        style={{ minHeight }}
         onChange={async () => {
           const html = await editor.blocksToHTMLLossy(editor.document);
           lastSyncedContent.current = html;

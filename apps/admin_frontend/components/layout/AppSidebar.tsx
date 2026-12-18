@@ -15,6 +15,7 @@ import {
   GalleryHorizontalEnd,
   Play,
   ClipboardList, // 👈 Added this icon
+  Newspaper,
 } from "lucide-react";
 import { SidebarLogo } from "./SidebarLogo";
 import { SidebarSection } from "./SidebarSection";
@@ -81,6 +82,15 @@ const navItems: NavItem[] = [
     icon: <GalleryHorizontalEnd size={20} />,
     name: "Banners",
     subItems: [{ name: "Buying Category Banner", path: "/banners" }],
+  },
+  {
+    icon: <Newspaper size={20} />,
+    name: "Blogs",
+    subItems: [
+      { name: "All Blogs", path: "/blogs" },
+      { name: "Add Blog", path: "/blogs/create" },
+      { name: "Categories", path: "/blogs/categories" },
+    ],
   },
   {
     icon: <ShoppingCart size={20} />,
