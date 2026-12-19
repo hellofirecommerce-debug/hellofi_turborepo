@@ -5,8 +5,9 @@ declare global {
     interface Request {
       admin?: {
         userId: string;
-        userType: UserType;
+        userType: UserType; // read from the database on every request
         tokenType: TokenType;
+        permissions: string[];
       };
       user?: {
         userId: string;

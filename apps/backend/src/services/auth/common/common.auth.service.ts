@@ -65,7 +65,7 @@ class CommonAuthService {
 
       const newAccessToken = TokenService.generateAccessToken(
         decodedRefresh.userId,
-        userType,
+        decodedRefresh.userType ?? userType,
       );
 
       await prisma.session.update({

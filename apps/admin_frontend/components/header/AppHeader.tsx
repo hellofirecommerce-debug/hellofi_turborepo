@@ -14,7 +14,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 interface AppHeaderProps {
-  admin?: { fName: string; lName: string; email: string } | null;
+  admin?: {
+    fName: string;
+    lName?: string | null;
+    email?: string | null;
+    username?: string | null;
+  } | null;
 }
 
 const AppHeader: React.FC<AppHeaderProps> = ({ admin }) => {
@@ -55,10 +60,14 @@ const AppHeader: React.FC<AppHeaderProps> = ({ admin }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const fullName = admin ? `${admin.fName} ${admin.lName}` : "Admin";
+  const fullName = admin
+    ? [admin.fName, admin.lName].filter(Boolean).join(" ")
+    : "Admin";
+  // staff users may have no last name
   const initials = admin
-    ? `${admin.fName[0]}${admin.lName[0]}`.toUpperCase()
+    ? `${admin.fName?.[0] ?? ""}${admin.lName?.[0] ?? ""}`.toUpperCase() || "A"
     : "A";
+  const loginName = admin?.email || admin?.username || "";
 
   return (
     <motion.header
@@ -103,7 +112,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ admin }) => {
                         {fullName}
                       </p>
                       <p className="text-xs text-gray-400 truncate">
-                        {admin?.email}
+                        {loginName}
                       </p>
                     </div>
                   </div>
@@ -148,7 +157,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ admin }) => {
                   {fullName}
                 </span>
                 <span className="text-xs text-gray-400 leading-tight">
-                  {admin?.email}
+                  {loginName}
                 </span>
               </div>
               {/* Chevron */}
@@ -179,7 +188,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ admin }) => {
                         {fullName}
                       </p>
                       <p className="text-sm text-gray-400 truncate">
-                        {admin?.email}
+                        {loginName}
                       </p>
                     </div>
                   </div>

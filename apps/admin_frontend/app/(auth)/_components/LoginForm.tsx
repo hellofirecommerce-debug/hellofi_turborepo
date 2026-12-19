@@ -74,7 +74,7 @@ export default function LoginForm() {
               Sign In
             </h1>
             <p className="text-sm text-gray-500">
-              Enter your email and password to sign in!
+              Enter your email or username and password to sign in!
             </p>
           </div>
 
@@ -82,13 +82,14 @@ export default function LoginForm() {
             <div className="space-y-5">
               <div>
                 <Label htmlFor="email">
-                  Email <span className="text-red-500">*</span>
+                  Email or Username <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   inputSize="md"
                   id="email"
-                  placeholder="info@gmail.com"
-                  type="email"
+                  placeholder="Email or username"
+                  type="text"
+                  autoComplete="username"
                   value={formData.email}
                   onChange={handleChange}
                   className="w-full mt-1"

@@ -7,13 +7,42 @@ import Backdrop from "../../components/ui/Backdrop";
 import { useSidebar } from "../../context/SidebarContext";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ShieldAlert } from "lucide-react";
+import { canAccessPath } from "../../lib/access";
+
+function NoAccess() {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-20 text-center">
+      <ShieldAlert size={40} className="text-gray-300" />
+      <h1 className="mt-4 text-lg font-semibold text-gray-900">
+        You don&apos;t have access to this page
+      </h1>
+      <p className="mt-1 max-w-md text-sm text-gray-500">
+        Ask a super admin to give you access if you need it.
+      </p>
+      <Link
+        href="/home"
+        className="mt-6 inline-flex h-9 items-center rounded-md bg-[rgb(33,76,123)] px-4 text-sm text-white hover:bg-[rgb(28,64,104)]"
+      >
+        Go to Dashboard
+      </Link>
+    </div>
+  );
+}
 
 function DashboardContent({
   children,
   admin,
 }: {
   children: React.ReactNode;
-  admin?: { fName: string; lName: string; email: string } | null;
+  admin?: {
+    fName: string;
+    lName?: string | null;
+    email?: string | null;
+    username?: string | null;
+  } | null;
 }) {
   const { isExpanded, isHovered } = useSidebar();
   const [isMobile, setIsMobile] = useState(false);
@@ -48,12 +77,17 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { admin } = useRequireAuth(); // ← get admin here
+  const pathname = usePathname();
+  // until the admin is loaded nothing is shown (layout redirects if logged out)
+  const allowed = !!admin && canAccessPath(admin, pathname);
 
   return (
     <div className="flex h-screen ">
       <AppSidebar />
       <Backdrop />
-      <DashboardContent admin={admin}>{children}</DashboardContent>
+      <DashboardContent admin={admin}>
+        {!admin ? null : allowed ? children : <NoAccess />}
+      </DashboardContent>
     </div>
   );
 }

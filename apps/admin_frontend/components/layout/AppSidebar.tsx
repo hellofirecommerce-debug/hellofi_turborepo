@@ -16,11 +16,31 @@ import {
   Play,
   ClipboardList, // 👈 Added this icon
   Newspaper,
+  Users,
 } from "lucide-react";
 import { SidebarLogo } from "./SidebarLogo";
 import { SidebarSection } from "./SidebarSection";
 
 import { NavItem } from "./types";
+import { useCurrentAdmin } from "../../lib/hooks/useAdminAuth";
+import { AdminAccessUser, canAccessPath } from "../../lib/access";
+
+// only the menu items this admin may open; empty groups are hidden
+const filterNav = (items: NavItem[], admin: AdminAccessUser | null) =>
+  items
+    .map((item) =>
+      item.subItems
+        ? {
+            ...item,
+            subItems: item.subItems.filter((s) => canAccessPath(admin, s.path)),
+          }
+        : item,
+    )
+    .filter((item) =>
+      item.subItems
+        ? item.subItems.length > 0
+        : !!item.path && canAccessPath(admin, item.path),
+    );
 
 const navItems: NavItem[] = [
   {
@@ -97,6 +117,11 @@ const navItems: NavItem[] = [
     name: "Orders",
     path: "/dashboard/orders",
   },
+  {
+    icon: <Users size={20} />,
+    name: "Users",
+    path: "/users",
+  },
 ];
 
 const othersItems: NavItem[] = [
@@ -138,6 +163,12 @@ const othersItems: NavItem[] = [
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
+  const admin = useCurrentAdmin();
+  const mainItems = React.useMemo(() => filterNav(navItems, admin), [admin]);
+  const otherItems = React.useMemo(
+    () => filterNav(othersItems, admin),
+    [admin],
+  );
   const isVisible = isExpanded || isHovered || isMobileOpen;
 
   const [openSubmenu, setOpenSubmenu] = useState<{
@@ -171,7 +202,7 @@ const AppSidebar: React.FC = () => {
   useEffect(() => {
     let matched = false;
     (["main", "others"] as const).forEach((menuType) => {
-      const items = menuType === "main" ? navItems : othersItems;
+      const items = menuType === "main" ? mainItems : otherItems;
       items.forEach((nav, index) => {
         nav.subItems?.forEach((subItem) => {
           const normalized = subItem.path.startsWith("/")
@@ -188,7 +219,7 @@ const AppSidebar: React.FC = () => {
       });
     });
     if (!matched) setOpenSubmenu(null);
-  }, [pathname]); // ← remove isActive from deps, use inline normalization
+  }, [pathname, mainItems, otherItems]);
 
   useEffect(() => {
     if (openSubmenu !== null) {
@@ -228,7 +259,7 @@ const AppSidebar: React.FC = () => {
           <div className="flex flex-col gap-4">
             <SidebarSection
               label="Menu"
-              items={navItems}
+              items={mainItems}
               menuType="main"
               isVisible={isVisible}
               openSubmenu={openSubmenu}
@@ -238,18 +269,20 @@ const AppSidebar: React.FC = () => {
               isParentActive={isParentActive}
               onToggle={handleSubmenuToggle}
             />
-            <SidebarSection
-              label="Others"
-              items={othersItems}
-              menuType="others"
-              isVisible={isVisible}
-              openSubmenu={openSubmenu}
-              subMenuRefs={subMenuRefs}
-              subMenuHeight={subMenuHeight}
-              isActive={isActive}
-              isParentActive={isParentActive}
-              onToggle={handleSubmenuToggle}
-            />
+            {otherItems.length > 0 && (
+              <SidebarSection
+                label="Others"
+                items={otherItems}
+                menuType="others"
+                isVisible={isVisible}
+                openSubmenu={openSubmenu}
+                subMenuRefs={subMenuRefs}
+                subMenuHeight={subMenuHeight}
+                isActive={isActive}
+                isParentActive={isParentActive}
+                onToggle={handleSubmenuToggle}
+              />
+            )}
           </div>
         </nav>
       </div>

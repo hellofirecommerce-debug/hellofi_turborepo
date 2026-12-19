@@ -8,6 +8,10 @@ export const userTypeDefs = `#graphql
     email: String
     userType: UserType
     status: UserStatus
+    username: String
+    designation: String
+    bio: String
+    permissions: [String!]
     emailVerified: Boolean
     contactVerified: Boolean
     dailyOtpAttempts: Int

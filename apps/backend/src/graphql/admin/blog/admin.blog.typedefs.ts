@@ -8,6 +8,8 @@ export const typeDefs = `#graphql
   type BlogAuthor {
     fName: String!
     lName: String!
+    designation: String
+    bio: String
   }
 
   type BlogCategory {

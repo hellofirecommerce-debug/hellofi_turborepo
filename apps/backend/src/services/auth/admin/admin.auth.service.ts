@@ -23,20 +23,22 @@ class AdminAuthService {
     );
 
     try {
+      // "email" holds the email or the username
       const admin = await prisma.user.findFirst({
         where: {
-          email,
+          OR: [{ email }, { username: email }],
           userType: { in: ["ADMIN", "SUPERADMIN"] },
           status: "ACTIVE",
         },
       });
-      if (!admin) return throwNotFoundError("User not found for this email");
+      // same message for both cases → doesn't reveal which usernames exist
+      if (!admin?.password) return throwAuthError("Invalid login details");
 
       const isValidPassword = await bcrypt.compare(
         password,
         admin.password as string,
       );
-      if (!isValidPassword) return throwAuthError("Invalid Password");
+      if (!isValidPassword) return throwAuthError("Invalid login details");
 
       const { accessToken, refreshToken } = TokenService.generateTokens(
         admin.id,
@@ -106,6 +108,10 @@ class AdminAuthService {
           email: true,
           userType: true,
           status: true,
+          username: true,
+          designation: true,
+          bio: true,
+          permissions: true,
         },
       });
 

@@ -21,7 +21,9 @@ const MAX_IMAGE_WIDTH = 1600;
 
 const blogInclude = {
   categories: { orderBy: { order: "asc" as const } },
-  author: { select: { fName: true, lName: true } },
+  author: {
+    select: { fName: true, lName: true, designation: true, bio: true },
+  },
 };
 
 const cdnBase = () => (process.env.CDN_URL ?? "").replace(/\/+$/, "");

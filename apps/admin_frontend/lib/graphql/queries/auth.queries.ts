@@ -9,6 +9,10 @@ export const ADMIN_ME = gql`
       email
       userType
       status
+      username
+      designation
+      bio
+      permissions
       sessionExpires # ← add
     }
   }

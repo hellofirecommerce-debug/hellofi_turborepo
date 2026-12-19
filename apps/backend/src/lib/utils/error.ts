@@ -17,6 +17,12 @@ export const throwAuthError = (message: string) => {
   });
 };
 
+export const throwForbiddenError = (
+  message = "You don't have access to this section",
+): never => {
+  throw new GraphQLError(message, { extensions: { code: "FORBIDDEN" } });
+};
+
 export const throwNotFoundError = (message: string) => {
   throw new GraphQLError(message, {
     extensions: {

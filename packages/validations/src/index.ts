@@ -14,3 +14,4 @@ export * from "./checkout/checkout.schema";
 export * from "./cart/cart.schema";
 export * from "./buyingOrder/buyingOrder.schema";
 export * from "./blog/blog.schema";
+export * from "./staff/staff.schema";

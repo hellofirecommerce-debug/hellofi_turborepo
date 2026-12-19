@@ -9,11 +9,17 @@ const deviceInfoSchema = z
   .optional();
 
 export const adminLoginSchema = z.object({
-  email: z.string().email("Invalid email address").toLowerCase(),
+  // email or username
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, "Email or username is required")
+    .max(120),
   password: z
     .string()
     .min(1, "Password is required")
-    .max(25, "Password must be 8 characters"),
+    .max(64, "Password is too long"),
   deviceInfo: deviceInfoSchema,
 });
 

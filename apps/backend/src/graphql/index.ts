@@ -11,6 +11,8 @@ import { AdminSellingProduct } from "./admin/sellingProduct";
 import { AdminBuyingProduct } from "./admin/buyingProduct";
 import { AdminVideoReviews } from "./admin/video-review";
 import { AdminBlog } from "./admin/blog";
+import { AdminStaff } from "./admin/staff";
+import { protect, superAdminOnly } from "./admin/access";
 
 import { CommonCategory } from "./common/category";
 import { CommonBrand } from "./common/brand";
@@ -63,6 +65,7 @@ async function createApolloGraphqlServer() {
     ${AdminBuyingProduct.queries}
     ${AdminVideoReviews.queries}
     ${AdminBlog.queries}
+    ${AdminStaff.queries}
     ${AdminAssessment.queries}
     ${AdminCondition.queries}
     ${AdminOption.queries}
@@ -97,6 +100,7 @@ async function createApolloGraphqlServer() {
     ${AdminBuyingProduct.mutations}
     ${AdminVideoReviews.mutations}
     ${AdminBlog.mutations}
+    ${AdminStaff.mutations}
     ${AdminAssessment.mutations}
     ${AdminCondition.mutations}
     ${AdminOption.mutations}
@@ -125,6 +129,7 @@ async function createApolloGraphqlServer() {
     ${AdminBuyingProduct.typeDefs}
     ${AdminVideoReviews.typeDefs}
     ${AdminBlog.typeDefs}
+    ${AdminStaff.typeDefs}
     ${AdminAssessment.typeDefs}
     ${AdminCondition.typeDefs}
     ${AdminOption.typeDefs}
@@ -148,25 +153,56 @@ async function createApolloGraphqlServer() {
  
   `;
 
+  // ── Admin access: every admin query/mutation checks the staff user's
+  //    permission for its section (queries → VIEW, mutations → MANAGE) ──
+  const lookup = { openReads: true }; // dropdown data any staff user may read
+  const A = {
+    Banner: protect(AdminBanner.resolvers, "BANNERS", {
+      publicFields: ["activeBanner"], // used by the customer website
+    }),
+    VideoReviews: protect(AdminVideoReviews.resolvers, "BANNERS", {
+      publicFields: ["getVideoReviews"], // used by the customer website
+    }),
+    Inventory: protect(AdminInventory.resolvers, "INVENTORY"),
+    Invoice: protect(AdminInvoice.resolvers, "INVENTORY"),
+    InvoiceSettings: protect(AdminInvoiceSettings.resolvers, "INVENTORY"),
+    Brand: protect(AdminBrand.resolvers, "CATALOGUE", lookup),
+    Category: protect(AdminCategory.resolvers, "CATALOGUE", lookup),
+    Series: protect(AdminSeries.resolvers, "CATALOGUE", lookup),
+    SellingProduct: protect(AdminSellingProduct.resolvers, "SELLING_PRODUCTS", {
+      readAlso: ["QUESTIONNAIRES"], // option scores pick products
+    }),
+    SellingOrder: protect(AdminSellingOrder.resolvers, "SELLING_ORDERS"),
+    BuyingProduct: protect(AdminBuyingProduct.resolvers, "BUYING_PRODUCTS"),
+    Blog: protect(AdminBlog.resolvers, "BLOGS"),
+    Assessment: protect(AdminAssessment.resolvers, "QUESTIONNAIRES"),
+    Condition: protect(AdminCondition.resolvers, "QUESTIONNAIRES"),
+    Option: protect(AdminOption.resolvers, "QUESTIONNAIRES"),
+    PricingRule: protect(AdminPricingRule.resolvers, "QUESTIONNAIRES"),
+    Staff: superAdminOnly(AdminStaff.resolvers),
+  };
+
   const allResolvers = {
     Upload: GraphQLUpload,
     BlogCategory: AdminBlog.resolvers.BlogCategory,
+    StaffUser: AdminStaff.resolvers.StaffUser,
     Query: {
-      ...AdminBanner.resolvers.Query,
+      ...A.Banner.Query,
       ...AdminAuth.resolvers.Query,
-      ...AdminInventory.resolvers.Query,
-      ...AdminInvoiceSettings.resolvers.Query,
-      ...AdminInvoice.resolvers.Query,
-      ...AdminSeries.resolvers.Query,
-      ...AdminSellingProduct.resolvers.Query,
-      ...AdminBuyingProduct.resolvers.Query,
-      ...AdminVideoReviews.resolvers.Query,
-      ...AdminBlog.resolvers.Query,
-      ...AdminAssessment.resolvers.Query,
-      ...AdminCondition.resolvers.Query,
-      ...AdminOption.resolvers.Query,
-      ...AdminPricingRule.resolvers.Query,
-      ...AdminSellingOrder.resolvers.Query,
+      ...A.Inventory.Query,
+      ...A.InvoiceSettings.Query,
+      ...A.Invoice.Query,
+      ...A.Series.Query,
+      ...A.SellingProduct.Query,
+      ...A.BuyingProduct.Query,
+      ...A.VideoReviews.Query,
+      ...A.Blog.Query,
+      ...A.Staff.Query,
+      ...A.Assessment.Query,
+      ...A.Condition.Query,
+      ...A.Option.Query,
+      ...A.PricingRule.Query,
+      ...A.SellingOrder.Query,
 
       ...CommonCategory.resolvers.Query,
       ...CommonBrand.resolvers.Query,
@@ -185,23 +221,24 @@ async function createApolloGraphqlServer() {
     },
 
     Mutation: {
-      ...AdminBanner.resolvers.Mutation,
-      ...AdminInventory.resolvers.Mutation,
-      ...AdminBrand.resolvers.Mutation,
+      ...A.Banner.Mutation,
+      ...A.Inventory.Mutation,
+      ...A.Brand.Mutation,
       ...AdminAuth.resolvers.Mutation,
-      ...AdminCategory.resolvers.Mutation,
-      ...AdminInvoiceSettings.resolvers.Mutation,
-      ...AdminInvoice.resolvers.Mutation,
-      ...AdminSeries.resolvers.Mutation,
-      ...AdminSellingProduct.resolvers.Mutation,
-      ...AdminBuyingProduct.resolvers.Mutation,
-      ...AdminVideoReviews.resolvers.Mutation,
-      ...AdminBlog.resolvers.Mutation,
-      ...AdminAssessment.resolvers.Mutation,
-      ...AdminCondition.resolvers.Mutation,
-      ...AdminOption.resolvers.Mutation,
-      ...AdminPricingRule.resolvers.Mutation,
-      ...AdminSellingOrder.resolvers.Mutation,
+      ...A.Category.Mutation,
+      ...A.InvoiceSettings.Mutation,
+      ...A.Invoice.Mutation,
+      ...A.Series.Mutation,
+      ...A.SellingProduct.Mutation,
+      ...A.BuyingProduct.Mutation,
+      ...A.VideoReviews.Mutation,
+      ...A.Blog.Mutation,
+      ...A.Staff.Mutation,
+      ...A.Assessment.Mutation,
+      ...A.Condition.Mutation,
+      ...A.Option.Mutation,
+      ...A.PricingRule.Mutation,
+      ...A.SellingOrder.Mutation,
 
       ...UserAuth.resolvers.Mutation,
       ...UserSellingOrder.resolvers.Mutation,

@@ -13,8 +13,22 @@ interface AdminMeResponse {
     email: string;
     userType: string;
     status: string;
+    username: string | null;
+    designation: string | null;
+    bio: string | null;
+    permissions: string[] | null;
     sessionExpires: string | null; // ← add
   } | null;
+}
+
+export type AdminUser = NonNullable<AdminMeResponse["adminMe"]>;
+
+/** logged-in admin from the Apollo cache (filled by the dashboard layout) */
+export function useCurrentAdmin() {
+  const { data } = useQuery<AdminMeResponse>(ADMIN_ME, {
+    fetchPolicy: "cache-only",
+  });
+  return data?.adminMe ?? null;
 }
 
 export function useRedirectIfLoggedIn() {

@@ -120,6 +120,12 @@ model User {
   lastVerificationDate         DateTime?
   isVerificationBlocked        Boolean   @default(false)
 
+  // ── Admin panel staff (userType ADMIN) ──
+  username    String?  @unique // login name for staff without email
+  designation String? // e.g. "Blog Writer", "Inventory Manager"
+  bio         String?  @db.Text // shown as the author description on blogs
+  permissions String[] @default([]) // e.g. ["BLOGS:MANAGE", "SELLING_PRODUCTS:VIEW"]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

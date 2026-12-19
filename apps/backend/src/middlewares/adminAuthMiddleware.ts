@@ -51,7 +51,27 @@ export const adminAuthMiddleware = async (
       return next();
     }
 
-    req.admin = decoded;
+    // role, permissions and status always come from the database, so a change
+    // made by the superadmin (or deactivating a user) applies immediately
+    const staff = await prisma.user.findFirst({
+      where: {
+        id: decoded.userId,
+        userType: { in: ["ADMIN", "SUPERADMIN"] },
+        status: "ACTIVE",
+      },
+      select: { userType: true, permissions: true },
+    });
+    if (!staff) {
+      await CommonAuthService.logout(req, res, UserType.SUPERADMIN);
+      return next();
+    }
+
+    req.admin = {
+      userId: decoded.userId,
+      tokenType: decoded.tokenType,
+      userType: staff.userType as UserType,
+      permissions: staff.permissions,
+    };
     return next();
   } catch (error) {
     return next();
