@@ -1,5 +1,8 @@
 "use client";
-import { findProductRow, getInvoiceTotals } from "../../../../../../lib/utils/invoiceItems";
+import {
+  findProductRow,
+  getInvoiceTotals,
+} from "../../../../../../lib/utils/invoiceItems";
 import { Download, FileText, Eye, Columns2 } from "lucide-react";
 import { Button } from "@repo/ui";
 import { InvoiceView, InvoiceData } from "../page";
@@ -48,33 +51,40 @@ export function InvoiceTopBar({
 
   const [createInvoice] = useMutation<{ createInvoice: InvoiceType }>(
     CREATE_INVOICE,
-    {
-      refetchQueries: ["GetNextInvoiceNumber"], // ← refetch counter
-      onCompleted: (data) => {
-        toast.success(
-          `Invoice ${data.createInvoice.invoiceNumber} saved successfully`,
-        );
-        onReset(); // ← reset form
-      },
-    },
+    { refetchQueries: ["GetNextInvoiceNumber"] }, // ← refetch counter
   );
 
   const [updateInvoice] = useMutation<{ updateInvoice: InvoiceType }>(
     UPDATE_INVOICE,
-    {
-      onCompleted: (data) => {
-        toast.success(
-          `Invoice ${data.updateInvoice.invoiceNumber} updated successfully`,
-        );
-        onReset();
-      },
-    },
   );
+
+  // PDF of exactly what was saved (number from the server)
+  const downloadPdf = async (data: InvoiceData, invoiceNumber: string) => {
+    const blob = await pdf(
+      <InvoiceDocument
+        data={{
+          ...data,
+          invoiceDetails: { ...data.invoiceDetails, invoiceNumber },
+        }}
+        selectedSettings={selectedSettings}
+      />,
+    ).toBlob();
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${invoiceNumber || "Invoice"}.pdf`;
+    a.click();
+    // give the browser time to start the download before freeing the file
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   const handleSaveAndDownload = async () => {
     // the same product must not be on the invoice twice
     const items = invoiceData.items;
-    const duplicate = items.findIndex((item, i) => findProductRow(items, item, i) >= 0);
+    const duplicate = items.findIndex(
+      (item, i) => findProductRow(items, item, i) >= 0,
+    );
     if (duplicate >= 0) {
       const item = items[duplicate]!;
       const other = findProductRow(items, item, duplicate);
@@ -84,21 +94,9 @@ export function InvoiceTopBar({
       return;
     }
 
+    if (isSaving) return; // no double clicks → no duplicate invoices
     setIsSaving(true);
-
-    const blob = await pdf(
-      <InvoiceDocument
-        data={invoiceData}
-        selectedSettings={selectedSettings}
-      />,
-    ).toBlob();
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${invoiceData.invoiceDetails.invoiceNumber || "Invoice-draft"}.pdf`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const dataToSave = invoiceData; // the form is cleared after saving
 
     const inBLR = invoiceData.billingAddress.isInsideBangalore;
     const { gstCalculation } = getInvoiceTotals(invoiceData.items, inBLR);
@@ -163,13 +161,42 @@ export function InvoiceTopBar({
       })),
     };
 
-    if (isEdit && editId) {
-      await updateInvoice({ variables: { input } });
-    } else {
-      await createInvoice({ variables: { input } });
+    // 1) save — if this fails, nothing is downloaded
+    let savedNumber: string;
+    try {
+      if (isEdit && editId) {
+        const { data } = await updateInvoice({ variables: { input } });
+        if (!data?.updateInvoice) throw new Error("Invoice was not saved");
+        savedNumber = data.updateInvoice.invoiceNumber;
+      } else {
+        const { data } = await createInvoice({ variables: { input } });
+        if (!data?.createInvoice) throw new Error("Invoice was not saved");
+        savedNumber = data.createInvoice.invoiceNumber;
+      }
+    } catch {
+      // the reason is shown by the Apollo error link
+      toast.error(
+        "Invoice not saved, so it was not downloaded. Fix the error and try again.",
+      );
+      setIsSaving(false);
+      return;
     }
 
-    setIsSaving(false);
+    toast.success(
+      `Invoice ${savedNumber} ${isEdit ? "updated" : "saved"} successfully`,
+    );
+
+    // 2) download only after a successful save
+    try {
+      await downloadPdf(dataToSave, savedNumber);
+    } catch {
+      toast.error(
+        `Invoice ${savedNumber} is saved, but the PDF could not be created. Download it from All Invoices.`,
+      );
+    } finally {
+      setIsSaving(false);
+      onReset(); // ← reset form
+    }
   };
 
   return (
