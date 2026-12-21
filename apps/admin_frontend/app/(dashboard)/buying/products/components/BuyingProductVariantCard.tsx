@@ -226,17 +226,17 @@ export const BuyingProductVariantCard: React.FC<Props> = ({
             {/* Availability */}
             <div className="flex flex-col gap-1.5">
               <Label>Availability</Label>
-              <select
-                title="availability"
-                value={variant.availability}
-                onChange={(e) =>
-                  onUpdate("availability", e.target.value as any)
-                }
-                className={selectClass}
+              <p
+                className={`text-sm font-medium ${
+                  variant.quantity > 0 ? "text-green-700" : "text-red-600"
+                }`}
               >
-                <option value="IN_STOCK">In Stock</option>
-                <option value="OUT_OF_STOCK">Out of Stock</option>
-              </select>
+                {variant.quantity > 0 ? "In Stock" : "Out of Stock"}
+              </p>
+              <p className="text-xs text-gray-500">
+                Changes with the quantity. Set quantity to 0 to hide it from the
+                website.
+              </p>
             </div>
 
             {/* Warranty Type */}

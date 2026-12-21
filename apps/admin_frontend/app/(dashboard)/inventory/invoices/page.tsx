@@ -6,6 +6,7 @@ import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { InvoiceTable } from "./components/InvoiceTable";
 import { InvoiceSkeleton } from "./components/InvoiceSkeleton";
 import { GET_INVOICES } from "../../../../lib/graphql/queries/invoice.queries";
@@ -18,7 +19,7 @@ import { GetInvoicesResponse, InvoiceType } from "./types";
 export default function AllInvoicesPage() {
   const router = useRouter();
   const [cancelId, setCancelId] = useState<string | null>(null);
-  const [filter, setFilter] = useState({
+  const [filter, setFilter] = useListState("filter", {
     page: 1,
     pageSize: 10,
     sortBy: "createdAt",

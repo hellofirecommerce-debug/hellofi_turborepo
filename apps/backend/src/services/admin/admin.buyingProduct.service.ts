@@ -1,4 +1,5 @@
 import { resetStock } from "../../lib/redis/stockGate";
+import { availabilityFor } from "../../lib/utils/websiteStock";
 import prisma from "@repo/db";
 import {
   handleServiceError,
@@ -138,7 +139,7 @@ function buildVariantData(
     quantity: v.quantity,
     productSpec: v.productSpec ?? null,
     condition: v.condition as any,
-    availability: (v.availability ?? "IN_STOCK") as any,
+    availability: availabilityFor(v.quantity), // always follows the quantity
     screenSize: v.screenSize ?? null,
     os: (v.os as any) ?? null,
     processor: v.processor ?? null,
@@ -166,7 +167,8 @@ function buildVariantUpdateData(v: any) {
     quantity: v.quantity ?? undefined,
     productSpec: v.productSpec ?? null,
     condition: v.condition as any,
-    availability: v.availability as any,
+    // always follows the quantity (unchanged when the quantity isn't sent)
+    availability: v.quantity == null ? undefined : availabilityFor(v.quantity),
     screenSize: v.screenSize ?? null,
     os: (v.os || null) as any,
     processor: v.processor ?? null,

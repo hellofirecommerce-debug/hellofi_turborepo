@@ -1,6 +1,7 @@
 "use client";
 
 import { useRequireAuth } from "../../lib/hooks/useAdminAuth";
+import { useTrackPath } from "../../lib/hooks/useListState";
 import AppHeader from "../../components/header/AppHeader";
 import AppSidebar from "../../components/layout/AppSidebar";
 import Backdrop from "../../components/ui/Backdrop";
@@ -78,6 +79,7 @@ export default function DashboardLayout({
 }) {
   const { admin } = useRequireAuth(); // ← get admin here
   const pathname = usePathname();
+  useTrackPath();
   // until the admin is loaded nothing is shown (layout redirects if logged out)
   const allowed = !!admin && canAccessPath(admin, pathname);
 

@@ -29,7 +29,13 @@ const DATE_TYPE_OPTIONS = [
   { value: "selling", label: "Selling" },
 ] as const;
 
-const iso = (d: Date) => d.toISOString().split("T")[0] ?? "";
+// local calendar date → "yyyy-mm-dd" (toISOString uses UTC, one day behind in India)
+const iso = (d: Date) =>
+  [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0"),
+  ].join("-");
 const daysAgo = (n: number) => {
   const d = new Date();
   d.setDate(d.getDate() - n);

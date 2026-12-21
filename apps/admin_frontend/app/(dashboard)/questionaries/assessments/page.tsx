@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner"; // 👈 Import toast
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { AssessmentTable } from "./components/AssessmentTable";
 import { AssessmentSkeleton } from "./components/AssessmentSkeleton";
 import { CascadeFilter } from "../../../../components/ui/CascadeFilter";
@@ -14,7 +15,10 @@ import { DELETE_ASSESSMENT } from "../../../../lib/graphql/mutations/assessment.
 
 export default function AssessmentsPage() {
   const router = useRouter();
-  const [filter, setFilter] = useState<{ categoryId?: string }>({});
+  const [filter, setFilter] = useListState<{ categoryId?: string }>(
+    "filter",
+    {},
+  );
   const [deleteId, setDeleteId] = useState<string | null>(null); // 👈 State for dialog
 
   const { data, loading, refetch } = useQuery<any>(GET_ASSESSMENTS, {

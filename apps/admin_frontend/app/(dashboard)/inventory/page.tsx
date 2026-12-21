@@ -1,10 +1,11 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
 import { Plus, Trash2, X } from "lucide-react";
 import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { PageHeader } from "../../../components/ui/PageHeader";
+import { useListState } from "../../../lib/hooks/useListState";
 import { InventoryTable } from "./components/InventoryTable";
 import { InventorySkeleton } from "./components/InventorySkeleton";
 import { InventoryFilterBar } from "./components/InventoryFilterBar";
@@ -22,13 +23,12 @@ import {
 } from "../../../lib/graphql/mutations/inventory.mutations";
 import { useNavigate } from "../../../lib/hooks/useNavigate";
 
-const FILTER_STORAGE_KEY = "inventory-list-filter";
-
 const DEFAULT_FILTER: InventoryFilter = {
   page: 1,
   pageSize: 10,
   sortBy: "createdAt",
   sortOrder: "desc",
+  dateType: "all", // "Both" is the selected option in the date picker
 };
 
 export default function InventoryPage() {
@@ -37,42 +37,17 @@ export default function InventoryPage() {
   const [soldProduct, setSoldProduct] = useState<InventoryProduct | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
-  const [filter, setFilter] = useState<InventoryFilter>(DEFAULT_FILTER);
-  // becomes true once the saved filter (if any) has been loaded
-  const [restored, setRestored] = useState(false);
-
-  // ── restore the saved filter on first load ──
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(FILTER_STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        if (saved && typeof saved === "object") {
-          setFilter({ ...DEFAULT_FILTER, ...saved });
-        }
-      }
-    } catch {
-      // storage blocked or invalid JSON: just use the defaults
-    }
-    setRestored(true);
-  }, []);
-
-  // ── save the filter every time it changes ──
-  useEffect(() => {
-    if (!restored) return;
-    try {
-      sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filter));
-    } catch {
-      // ignore
-    }
-  }, [filter, restored]);
+  // kept when coming back from the edit page, reset from any other page
+  const [filter, setFilter] = useListState<InventoryFilter>(
+    "filter",
+    DEFAULT_FILTER,
+  );
 
   const { data, loading, refetch } = useQuery<{
     getInventoryProducts: InventoryProductsResponse;
   }>(GET_INVENTORY_PRODUCTS, {
     variables: { filter },
     fetchPolicy: "cache-and-network",
-    skip: !restored, // do not fetch with default filter before restoring
   });
 
   const [deleteProduct, { loading: deleting }] = useMutation(
@@ -190,16 +165,6 @@ export default function InventoryPage() {
       },
     });
   };
-
-  // wait until the saved filter is loaded so the filter bar opens correctly
-  if (!restored) {
-    return (
-      <div>
-        <PageHeader title="Inventory" breadcrumbs={[{ label: "Inventory" }]} />
-        <InventorySkeleton />
-      </div>
-    );
-  }
 
   return (
     <div>

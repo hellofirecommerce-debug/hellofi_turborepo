@@ -1,10 +1,11 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import { useQuery } from "@apollo/client/react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { Button } from "@repo/ui";
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { PricingRuleTable } from "./components/PricingRuleTable";
 import { GET_CONDITION_RULES } from "../../../../lib/graphql/queries/pricingRule.queries";
 import { GET_CONDITIONS } from "../../../../lib/graphql/queries/condition.queries";
@@ -20,12 +21,12 @@ export default function PricingRulesPage() {
   const router = useRouter();
 
   // table filter (only conditionId is sent to the backend)
-  const [filter, setFilter] = useState<any>({ page: 1, pageSize: 20 });
+  const [filter, setFilter] = useListState<any>("filter", { page: 1, pageSize: 20 });
 
   // UI-only cascade state
-  const [assessmentId, setAssessmentId] = useState("");
-  const [stepId, setStepId] = useState("");
-  const [conditionId, setConditionId] = useState("");
+  const [assessmentId, setAssessmentId] = useListState("assessmentId", "");
+  const [stepId, setStepId] = useListState("stepId", "");
+  const [conditionId, setConditionId] = useListState("conditionId", "");
 
   const { data, loading } = useQuery<any>(GET_CONDITION_RULES, {
     variables: { filter },

@@ -41,10 +41,16 @@ import {
 } from "../../lib/constants/buyingOrder";
 import { createSnapmintCart } from "../../lib/payment/snapmint.client";
 import UserCartService from "./user.cart.service";
-import { giveBackStock, resetStock, takeStock } from "../../lib/redis/stockGate";
+import {
+  giveBackStock,
+  resetStock,
+  takeStock,
+} from "../../lib/redis/stockGate";
 import { GraphQLError } from "graphql";
 
-type CheckoutCart = NonNullable<Awaited<ReturnType<typeof UserCartService.getCart>>>;
+type CheckoutCart = NonNullable<
+  Awaited<ReturnType<typeof UserCartService.getCart>>
+>;
 type CheckoutLine = CheckoutCart["items"][number];
 type CheckoutSummary = CheckoutCart["summary"];
 
@@ -57,7 +63,10 @@ const throwStockReserved = (productName: string): never => {
 };
 
 // the client handed to an interactive $transaction callback
-type Tx = Omit<typeof prisma, "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends">;
+type Tx = Omit<
+  typeof prisma,
+  "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends"
+>;
 
 const num = (d: unknown) => (d == null ? 0 : Number(d)); // Prisma Decimal → number
 const upperId = (len: number) => generateRandomString(len).toUpperCase();
@@ -87,7 +96,12 @@ async function releaseStock(tx: Tx, variantId: string, qty: number) {
  * Turn units into "sold". `fromReserved` = they were held for this order.
  * If the hold had already expired, sell only if the units are still free.
  */
-async function sellStock(tx: Tx, variantId: string, qty: number, fromReserved: boolean) {
+async function sellStock(
+  tx: Tx,
+  variantId: string,
+  qty: number,
+  fromReserved: boolean,
+) {
   const n = fromReserved
     ? await tx.$executeRaw`
         UPDATE "BuyingVariant"
@@ -113,7 +127,8 @@ class UserBuyingOrderService {
     const cart = await UserCartService.getCart(userId);
     const selected = (cart?.items ?? []).filter((i) => i.isSelected);
     const lines = selected.filter((i) => i.billableQuantity > 0);
-    if (!cart || selected.length === 0) return throwInputError("No items selected for checkout");
+    if (!cart || selected.length === 0)
+      return throwInputError("No items selected for checkout");
     if (lines.length === 0) {
       return throwInputError(
         "The items in your cart are currently reserved or out of stock. Please try again after 5 mins",
@@ -138,12 +153,18 @@ class UserBuyingOrderService {
       select: { id: true },
     });
     for (const p of pending) {
-      await this.markPaymentFailed(p.id, { message: "Replaced by a new checkout attempt" });
+      await this.markPaymentFailed(p.id, {
+        message: "Replaced by a new checkout attempt",
+      });
     }
   }
 
   private codQuoteFor(
-    lines: { categorySeoName: string | null; price: number; billableQuantity: number }[],
+    lines: {
+      categorySeoName: string | null;
+      price: number;
+      billableQuantity: number;
+    }[],
     total: number,
   ) {
     if (total <= COD_MIN_TOTAL || total >= COD_MAX_TOTAL) {
@@ -156,7 +177,12 @@ class UserBuyingOrderService {
     }
     const advance = Math.min(
       total,
-      lines.reduce((s, l) => s + codAdvanceForUnit(l.categorySeoName, l.price) * l.billableQuantity, 0),
+      lines.reduce(
+        (s, l) =>
+          s +
+          codAdvanceForUnit(l.categorySeoName, l.price) * l.billableQuantity,
+        0,
+      ),
     );
     return {
       available: true,
@@ -172,7 +198,8 @@ class UserBuyingOrderService {
       const { lines, summary } = await this.checkoutCart(userId);
       const total = summary.totalAmount;
       const cod = this.codQuoteFor(lines, total);
-      const snapmintOk = total >= SNAPMINT_MIN_TOTAL && total <= SNAPMINT_MAX_TOTAL;
+      const snapmintOk =
+        total >= SNAPMINT_MIN_TOTAL && total <= SNAPMINT_MAX_TOTAL;
       return {
         totalAmount: total,
         codAvailable: cod.available,
@@ -190,7 +217,11 @@ class UserBuyingOrderService {
   }
 
   // ── place the order, hold the stock, open Razorpay / Snapmint ──
-  async createOrder(userId: string, raw: CreateBuyingOrderInput, clientIp = "0.0.0.0") {
+  async createOrder(
+    userId: string,
+    raw: CreateBuyingOrderInput,
+    clientIp = "0.0.0.0",
+  ) {
     try {
       const input = validateOrThrow(createBuyingOrderSchema, raw);
 
@@ -201,7 +232,10 @@ class UserBuyingOrderService {
           select: { email: true, fName: true, lName: true, contact: true },
         }),
       ]);
-      if (!address) return throwInputError("Selected address not found. Please choose another address");
+      if (!address)
+        return throwInputError(
+          "Selected address not found. Please choose another address",
+        );
 
       await this.releaseOwnPendingAttempts(userId);
       const { lines, summary } = await this.checkoutCart(userId);
@@ -228,7 +262,10 @@ class UserBuyingOrderService {
       }
 
       // ── 1. Redis gate: everyone after the last free unit stops HERE ──
-      const gateLines = lines.map((l) => ({ variantId: l.variantId, qty: l.billableQuantity }));
+      const gateLines = lines.map((l) => ({
+        variantId: l.variantId,
+        qty: l.billableQuantity,
+      }));
       const gate = await takeStock(gateLines);
       if (!gate.ok) throwStockReserved(lines[gate.lineIndex]!.productName);
 
@@ -237,7 +274,12 @@ class UserBuyingOrderService {
           userId,
           input,
           address,
-          { email: user?.email ?? null, fName: user?.fName ?? "", lName: user?.lName ?? "", ip: clientIp },
+          {
+            email: user?.email ?? null,
+            fName: user?.fName ?? "",
+            lName: user?.lName ?? "",
+            ip: clientIp,
+          },
           lines,
           summary,
           { payNow, codAdvance, codRemaining },
@@ -257,7 +299,12 @@ class UserBuyingOrderService {
     userId: string,
     input: CreateBuyingOrderInput,
     address: NonNullable<Awaited<ReturnType<typeof prisma.address.findFirst>>>,
-    customer: { email: string | null; fName: string; lName: string; ip: string },
+    customer: {
+      email: string | null;
+      fName: string;
+      lName: string;
+      ip: string;
+    },
     lines: CheckoutLine[],
     summary: CheckoutSummary,
     amounts: { payNow: number; codAdvance: number; codRemaining: number },
@@ -272,7 +319,11 @@ class UserBuyingOrderService {
       const variants = await prisma.buyingVariant.findMany({
         where: { id: { in: lines.map((l) => l.variantId) } },
         include: {
-          images: { where: { isDefault: false }, orderBy: { priority: "asc" }, take: 1 },
+          images: {
+            where: { isDefault: false },
+            orderBy: { priority: "asc" },
+            take: 1,
+          },
           product: {
             select: {
               id: true,
@@ -295,8 +346,13 @@ class UserBuyingOrderService {
       const rzp = isSnapmint
         ? null
         : await createRazorpayOrder(payNow, receiptId).catch((err) => {
-            console.error("Razorpay order create failed:", err?.response?.data ?? err);
-            return throwInputError("Payment service is unavailable right now. Please try again");
+            console.error(
+              "Razorpay order create failed:",
+              err?.response?.data ?? err,
+            );
+            return throwInputError(
+              "Payment service is unavailable right now. Please try again",
+            );
           });
 
       const { order, payment } = await prisma.$transaction(
@@ -379,8 +435,14 @@ class UserBuyingOrderService {
               amount: payNow,
               razorpayOrderId: rzp?.id ?? null,
               paymentType: isCod ? "COD_ADVANCE" : "FULL",
-              paymentMethod: isSnapmint ? "SNAPMINT" : isCod ? "COD_ADVANCE" : "RAZORPAY",
-              paymentChannel: isSnapmint ? "Snapmint EMI" : input.method!.toLowerCase(),
+              paymentMethod: isSnapmint
+                ? "SNAPMINT"
+                : isCod
+                  ? "COD_ADVANCE"
+                  : "RAZORPAY",
+              paymentChannel: isSnapmint
+                ? "Snapmint EMI"
+                : input.method!.toLowerCase(),
               message: isSnapmint
                 ? "Snapmint EMI payment initiated. Waiting for confirmation"
                 : "Waiting for the payment confirmation",
@@ -393,7 +455,11 @@ class UserBuyingOrderService {
           // Postgres is the final check. Done LAST so the variant row is
           // locked for the shortest possible time.
           for (const line of lines) {
-            const ok = await reserveStock(tx, line.variantId, line.billableQuantity);
+            const ok = await reserveStock(
+              tx,
+              line.variantId,
+              line.billableQuantity,
+            );
             if (!ok) throwStockReserved(line.productName);
           }
 
@@ -444,14 +510,19 @@ class UserBuyingOrderService {
             shippingAddress: addr,
           });
         } catch (err: any) {
-          console.error("Snapmint cart create failed:", err?.response?.data ?? err);
+          console.error(
+            "Snapmint cart create failed:",
+            err?.response?.data ?? err,
+          );
           // release the stock held by this order (also gives it back to the Redis gate)
           // (createOrder's catch gives the units back to the Redis gate)
           await this.markPaymentFailed(payment.id, {
             message: "Could not start Snapmint EMI",
             skipGate: true,
           });
-          throwInputError("Snapmint EMI is unavailable right now. Please try another payment method");
+          throwInputError(
+            "Snapmint EMI is unavailable right now. Please try another payment method",
+          );
         }
       }
 
@@ -466,7 +537,11 @@ class UserBuyingOrderService {
         paymentType: input.paymentType,
         codAdvanceFee: codAdvance,
         codRemainingAmount: codRemaining,
-        prefill: { name: address.name, email: address.email, contact: address.contact },
+        prefill: {
+          name: address.name,
+          email: address.email,
+          contact: address.contact,
+        },
       };
     }
   }
@@ -483,7 +558,11 @@ class UserBuyingOrderService {
 
       const genuine =
         payment.razorpayOrderId === input.razorpayOrderId &&
-        isValidCheckoutSignature(input.razorpayOrderId, input.razorpayPaymentId, input.razorpaySignature);
+        isValidCheckoutSignature(
+          input.razorpayOrderId,
+          input.razorpayPaymentId,
+          input.razorpaySignature,
+        );
 
       if (!genuine) {
         // don't fail the order — the webhook will settle it from Razorpay's side
@@ -491,7 +570,8 @@ class UserBuyingOrderService {
           success: false,
           orderId: payment.order.id,
           orderNo: payment.order.orderNo,
-          message: "We could not verify this payment. If money was deducted, it will be confirmed shortly.",
+          message:
+            "We could not verify this payment. If money was deducted, it will be confirmed shortly.",
         };
       }
 
@@ -518,7 +598,9 @@ class UserBuyingOrderService {
         select: { id: true },
       });
       if (!payment) return throwNotFoundError("Payment not found");
-      await this.markPaymentFailed(payment.id, { message: "Payment was cancelled" });
+      await this.markPaymentFailed(payment.id, {
+        message: "Payment was cancelled",
+      });
       return true;
     } catch (error) {
       handleServiceError(error);
@@ -562,9 +644,13 @@ class UserBuyingOrderService {
           data: {
             paymentStatus: "SUCCESS",
             processed: true,
-            ...(info.razorpayPaymentId && { razorpayPaymentId: info.razorpayPaymentId }),
+            ...(info.razorpayPaymentId && {
+              razorpayPaymentId: info.razorpayPaymentId,
+            }),
             ...(info.snapmintId && { snapmintId: info.snapmintId }),
-            ...(info.razorpaySignature && { razorpaySignature: info.razorpaySignature }),
+            ...(info.razorpaySignature && {
+              razorpaySignature: info.razorpaySignature,
+            }),
             ...(channel && { paymentChannel: channel }),
             message: "Payment successful",
             pendingReason: null,
@@ -583,8 +669,15 @@ class UserBuyingOrderService {
         for (const item of order.items) {
           let note: string | null = null;
           if (item.variantId) {
-            const sold = await sellStock(tx, item.variantId, item.quantity, !holdWasReleased);
-            if (!sold) note = "Paid after the reservation expired and the unit was sold — refund needed";
+            const sold = await sellStock(
+              tx,
+              item.variantId,
+              item.quantity,
+              !holdWasReleased,
+            );
+            if (!sold)
+              note =
+                "Paid after the reservation expired and the unit was sold — refund needed";
           }
           await tx.buyingOrderItem.update({
             where: { id: item.id },
@@ -596,7 +689,11 @@ class UserBuyingOrderService {
                 create: {
                   status: "CREATED",
                   message: "Your order has been placed",
-                  description: note ?? (isCod ? "COD advance payment confirmed" : "Payment confirmed"),
+                  description:
+                    note ??
+                    (isCod
+                      ? "COD advance payment confirmed"
+                      : "Payment confirmed"),
                 },
               },
             },
@@ -615,9 +712,14 @@ class UserBuyingOrderService {
         });
 
         // the bought items leave the cart
-        const variantIds = order.items.map((i) => i.variantId).filter((x): x is string => !!x);
+        const variantIds = order.items
+          .map((i) => i.variantId)
+          .filter((x): x is string => !!x);
         await tx.cartItem.deleteMany({
-          where: { cart: { userId: order.userId }, variantId: { in: variantIds } },
+          where: {
+            cart: { userId: order.userId },
+            variantId: { in: variantIds },
+          },
         });
 
         // TODO: send the order confirmation emails (customer + contact@hellofi.in)
@@ -634,7 +736,12 @@ class UserBuyingOrderService {
   /** payment failed / cancelled / expired — release the stock. Runs once. */
   async markPaymentFailed(
     paymentId: string,
-    info: { message: string; razorpayPaymentId?: string; snapmintId?: string; skipGate?: boolean },
+    info: {
+      message: string;
+      razorpayPaymentId?: string;
+      snapmintId?: string;
+      skipGate?: boolean;
+    },
   ) {
     const released = await prisma.$transaction(async (tx) => {
       const claimed = await tx.buyingPayment.updateMany({
@@ -644,7 +751,9 @@ class UserBuyingOrderService {
           processed: true,
           message: info.message,
           pendingReason: null,
-          ...(info.razorpayPaymentId && { razorpayPaymentId: info.razorpayPaymentId }),
+          ...(info.razorpayPaymentId && {
+            razorpayPaymentId: info.razorpayPaymentId,
+          }),
           ...(info.snapmintId && { snapmintId: info.snapmintId }),
         },
       });
@@ -656,13 +765,18 @@ class UserBuyingOrderService {
       });
 
       for (const item of payment.order.items) {
-        if (item.variantId) await releaseStock(tx, item.variantId, item.quantity);
+        if (item.variantId)
+          await releaseStock(tx, item.variantId, item.quantity);
         await tx.buyingOrderItem.update({
           where: { id: item.id },
           data: {
             status: "FAILED",
             statusHistory: {
-              create: { status: "FAILED", message: "Order not placed", description: info.message },
+              create: {
+                status: "FAILED",
+                message: "Order not placed",
+                description: info.message,
+              },
             },
           },
         });
@@ -695,7 +809,12 @@ class UserBuyingOrderService {
         paymentStatus: "PENDING",
         createdAt: { lt: ago(2) }, // let fresh checkouts finish on their own
       },
-      select: { id: true, paymentMethod: true, razorpayOrderId: true, createdAt: true },
+      select: {
+        id: true,
+        paymentMethod: true,
+        razorpayOrderId: true,
+        createdAt: true,
+      },
       orderBy: { createdAt: "asc" },
       take: 100,
     });
@@ -707,7 +826,12 @@ class UserBuyingOrderService {
           const attempts = await fetchRazorpayOrderPayments(p.razorpayOrderId);
           const captured = attempts.find((a) => a.status === "captured");
           if (captured) {
-            if (await this.markPaymentSuccess(p.id, { razorpayPaymentId: captured.id, channel: captured.method })) {
+            if (
+              await this.markPaymentSuccess(p.id, {
+                razorpayPaymentId: captured.id,
+                channel: captured.method,
+              })
+            ) {
               result.paid++;
             }
             continue;
@@ -716,9 +840,17 @@ class UserBuyingOrderService {
           if (attempts.some((a) => a.status === "authorized")) continue;
         }
 
-        const holdMinutes = p.paymentMethod === "SNAPMINT" ? SNAPMINT_RESERVATION_MINUTES : RESERVATION_MINUTES;
+        const holdMinutes =
+          p.paymentMethod === "SNAPMINT"
+            ? SNAPMINT_RESERVATION_MINUTES
+            : RESERVATION_MINUTES;
         if (p.createdAt < ago(holdMinutes)) {
-          if (await this.markPaymentFailed(p.id, { message: "Payment window expired" })) result.expired++;
+          if (
+            await this.markPaymentFailed(p.id, {
+              message: "Payment window expired",
+            })
+          )
+            result.expired++;
         }
       } catch (err) {
         console.error("reconcile payment failed:", p.id, err);

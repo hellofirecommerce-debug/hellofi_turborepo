@@ -6,6 +6,7 @@ import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { SellingProductTable } from "./components/SellingProductTable";
 import { SellingProductSkeleton } from "./components/SellingProductSkeleton";
 import { SellingProductFilterBar } from "./components/SellingProductFilterBar";
@@ -19,7 +20,7 @@ import { DELETE_SELLING_PRODUCT } from "../../../../lib/graphql/mutations/sellin
 
 export default function SellingProductsPage() {
   const router = useRouter();
-  const [filter, setFilter] = useState<SellingProductFilter>({
+  const [filter, setFilter] = useListState<SellingProductFilter>("filter", {
     page: 1,
     pageSize: 10,
   });

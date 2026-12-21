@@ -44,6 +44,7 @@ export const SellingProductFilterBar: React.FC<Props> = ({ filter, onChange, onR
       hasActiveFilters={!!(filter.brandId || filter.categoryId || filter.seriesId || filter.status)}
       onReset={onReset}
       columns="grid-cols-2 sm:grid-cols-4"
+      defaultOpen={!!(filter.brandId || filter.categoryId || filter.seriesId || filter.status)}
     >
       <FilterSelect
         label="Category"

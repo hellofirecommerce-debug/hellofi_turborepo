@@ -7,6 +7,10 @@ import {
 } from "../../lib/utils/error";
 import { validateOrThrow } from "../../lib/utils/validateOrThrow";
 import {
+  takeSoldUnitOffWebsite,
+  reloadWebsiteStock,
+} from "../../lib/utils/websiteStock";
+import {
   UploadedFile,
   MAX_ORIGINAL_BILLS,
   uploadOriginalBill,
@@ -219,15 +223,25 @@ class AdminInventoryService {
 
       const buildDateCondition = () => {
         if (!filter?.dateFrom && !filter?.dateTo) return {};
+        // whole days in India time, both ends included (same dates the table shows)
+        const startOfDay = (d: Date) =>
+          new Date(`${new Date(d).toISOString().slice(0, 10)}T00:00:00+05:30`);
         const dateRange = {
-          ...(filter.dateFrom && { gte: new Date(filter.dateFrom) }),
-          ...(filter.dateTo && { lte: new Date(filter.dateTo) }),
+          ...(filter.dateFrom && { gte: startOfDay(filter.dateFrom) }),
+          ...(filter.dateTo && {
+            lt: new Date(startOfDay(filter.dateTo).getTime() + 86_400_000),
+          }),
         };
-        const dateType = filter.dateType ?? "purchase";
+        const dateType = filter.dateType ?? "all";
         if (dateType === "selling") return { sellingDate: dateRange };
         if (dateType === "all") {
+          // inside AND: the search above also uses OR and would be overwritten
           return {
-            OR: [{ purchaseDate: dateRange }, { sellingDate: dateRange }],
+            AND: [
+              {
+                OR: [{ purchaseDate: dateRange }, { sellingDate: dateRange }],
+              },
+            ],
           };
         }
         return { purchaseDate: dateRange };
@@ -357,6 +371,9 @@ class AdminInventoryService {
     });
     if (!product) return;
 
+    if (product.status !== "SOLD")
+      await takeSoldUnitOffWebsite(tx, inventoryProductId);
+
     const tat = this.calculateTat(product.purchaseDate, saleData.sellingDate);
     const grossProfit =
       saleData.sellingPrice - saleData.costPrice - saleData.otherCharges;
@@ -403,6 +420,9 @@ class AdminInventoryService {
       where: { id: inventoryProductId },
     });
     if (!product) return;
+
+    if (product.status !== "SOLD")
+      await takeSoldUnitOffWebsite(tx, inventoryProductId);
 
     const tat = this.calculateTat(data.purchaseDate, data.sellingDate);
     const grossProfit = data.sellingPrice - data.costPrice - data.otherCharges;
@@ -903,18 +923,23 @@ class AdminInventoryService {
         Number(product.otherCharges) -
         (saleData.sellingOtherCharges ?? 0);
 
-      return await prisma.inventoryProduct.update({
-        where: { id },
-        data: {
-          ...saleData,
-          sellingDate,
-          status: "SOLD",
-          tat,
-          grossProfit,
-          sellingOtherCharges: saleData.sellingOtherCharges ?? 0,
-        },
-        include: inventoryInclude,
+      const sold = await prisma.$transaction(async (tx) => {
+        if (product.status !== "SOLD") await takeSoldUnitOffWebsite(tx, id);
+        return tx.inventoryProduct.update({
+          where: { id },
+          data: {
+            ...saleData,
+            sellingDate,
+            status: "SOLD",
+            tat,
+            grossProfit,
+            sellingOtherCharges: saleData.sellingOtherCharges ?? 0,
+          },
+          include: inventoryInclude,
+        });
       });
+      await reloadWebsiteStock([id]);
+      return sold;
     } catch (error) {
       handleServiceError(error);
     }

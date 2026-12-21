@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { CascadeFilter } from "../../../../components/ui/CascadeFilter";
 import { OptionTable } from "./components/OptionTable";
 import { OptionSkeleton } from "./components/OptionSkeleton";
@@ -14,7 +15,7 @@ import { DELETE_OPTION } from "../../../../lib/graphql/mutations/option.mutation
 
 export default function OptionsPage() {
   const router = useRouter();
-  const [filter, setFilter] = useState<any>({ page: 1, pageSize: 20 });
+  const [filter, setFilter] = useListState<any>("filter", { page: 1, pageSize: 20 });
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data, loading, refetch } = useQuery<any>(GET_OPTIONS, {

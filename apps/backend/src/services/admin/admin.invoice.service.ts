@@ -11,6 +11,7 @@ import {
   CreateInvoiceInput,
   UpdateInvoiceInput,
 } from "@repo/validations";
+import { reloadWebsiteStock } from "../../lib/utils/websiteStock";
 import AdminInventoryService from "./admin.inventory.service";
 
 const invoiceInclude = {
@@ -546,6 +547,7 @@ class AdminInvoiceService {
         { timeout: 30000, maxWait: 10000 },
       );
 
+      await reloadWebsiteStock(inventoryProductIds);
       return invoice;
     } catch (error) {
       console.log("❌ createInvoice error:", error);
@@ -658,7 +660,7 @@ class AdminInvoiceService {
         ? new Date(restUpdateData.invoiceDate)
         : invoice.invoiceDate;
 
-      return await prisma.$transaction(
+      const saved = await prisma.$transaction(
         async (tx) => {
           const updated = await tx.invoice.update({
             where: { id },
@@ -820,6 +822,8 @@ class AdminInvoiceService {
         },
         { timeout: 30000, maxWait: 10000 },
       );
+      await reloadWebsiteStock(inventoryProductIds);
+      return saved;
     } catch (error) {
       handleServiceError(error);
     }

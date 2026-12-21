@@ -6,6 +6,7 @@ import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { BuyingProductTable } from "./components/BuyingProductTable";
 import { BuyingProductSkeleton } from "./components/BuyingProductSkeleton";
 import { BuyingProductFilterBar } from "./components/BuyingProductFilterBar";
@@ -19,7 +20,7 @@ import { DELETE_BUYING_PRODUCT } from "../../../../lib/graphql/mutations/buyingP
 
 export default function BuyingProductsPage() {
   const router = useRouter();
-  const [filter, setFilter] = useState<BuyingProductFilter>({
+  const [filter, setFilter] = useListState<BuyingProductFilter>("filter", {
     page: 1,
     pageSize: 10,
   });

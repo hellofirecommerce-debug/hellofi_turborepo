@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { CascadeFilter } from "../../../../components/ui/CascadeFilter";
 import { Pagination } from "../../../../components/table/Pagination";
 import { ConditionTable } from "./components/ConditionTable";
@@ -15,7 +16,7 @@ import { DELETE_CONDITION } from "../../../../lib/graphql/mutations/condition.mu
 
 export default function ConditionsPage() {
   const router = useRouter();
-  const [filter, setFilter] = useState<any>({ page: 1, pageSize: 10 });
+  const [filter, setFilter] = useListState<any>("filter", { page: 1, pageSize: 10 });
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data, loading, refetch } = useQuery<any>(GET_CONDITIONS, {

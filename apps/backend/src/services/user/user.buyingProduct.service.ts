@@ -20,11 +20,19 @@ export type BuyingProductSection =
   | "MEGA_DHAMAKA"
   | "LUXE";
 
+// ── A variant is in stock only when it is marked IN_STOCK and has free units
+//    (quantity − reservedQuantity > 0). Same rule as the product page, cart and
+//    checkout, so listings never show something that can't be bought ──
+const IN_STOCK_VARIANT = {
+  availability: "IN_STOCK" as const,
+  quantity: { gt: prisma.buyingVariant.fields.reservedQuantity },
+};
+
 const buyingProductInclude = {
   brand: true,
   category: true,
   variants: {
-    where: { quantity: { gt: 0 } },
+    where: IN_STOCK_VARIANT,
     orderBy: { price: "asc" as const },
     take: 1,
     include: {
@@ -117,7 +125,7 @@ class UserBuyingProductService {
           where: {
             categoryId: category.id,
             ...sectionWhere,
-            variants: { some: { quantity: { gt: 0 } } },
+            variants: { some: IN_STOCK_VARIANT },
           },
           include: buyingProductInclude,
           orderBy: { createdAt: "desc" },
@@ -143,7 +151,7 @@ class UserBuyingProductService {
             where: {
               categoryId: cat.id,
               ...sectionWhere,
-              variants: { some: { quantity: { gt: 0 } } },
+              variants: { some: IN_STOCK_VARIANT },
             },
             include: buyingProductInclude,
             orderBy: { createdAt: "desc" },
@@ -178,9 +186,7 @@ class UserBuyingProductService {
         where: {
           ...(categoryId && { categoryId }),
           variants: {
-            some: {
-              quantity: { gt: 0 },
-            },
+            some: IN_STOCK_VARIANT,
           },
         },
         select: {
@@ -216,13 +222,13 @@ class UserBuyingProductService {
       }
 
       const variantWhere: any = {
-        quantity: { gt: 0 },
+        ...IN_STOCK_VARIANT,
         ...(categoryIds && { product: { categoryId: { in: categoryIds } } }),
       };
 
       const productWhere: any = {
         ...(categoryIds && { categoryId: { in: categoryIds } }),
-        variants: { some: { quantity: { gt: 0 } } },
+        variants: { some: IN_STOCK_VARIANT },
       };
 
       const [
@@ -298,7 +304,7 @@ class UserBuyingProductService {
         // every category with in-stock products, regardless of the current
         // filter selection, so the UI can still show/switch between categories.
         prisma.buyingProduct.findMany({
-          where: { variants: { some: { quantity: { gt: 0 } } } },
+          where: { variants: { some: IN_STOCK_VARIANT } },
           distinct: ["categoryId"],
           select: {
             category: { select: { id: true, name: true, seoName: true } },
@@ -384,7 +390,7 @@ class UserBuyingProductService {
       }
 
       const variantFilter: any = {
-        quantity: { gt: 0 },
+        ...IN_STOCK_VARIANT,
         ...(filter.storages?.length && { storage: { in: filter.storages } }),
         ...(filter.rams?.length && { ram: { in: filter.rams } }),
         ...(filter.battery?.length && {

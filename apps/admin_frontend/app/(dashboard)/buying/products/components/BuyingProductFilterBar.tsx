@@ -55,6 +55,9 @@ export const BuyingProductFilterBar: React.FC<Props> = ({ filter, onChange, onRe
       }
       onReset={onReset}
       columns="sm:grid-cols-2 lg:grid-cols-4"
+      defaultOpen={
+        !!(filter.brandId || filter.categoryId || placement || filter.availability !== undefined)
+      }
     >
       <FilterSelect
         label="Category"

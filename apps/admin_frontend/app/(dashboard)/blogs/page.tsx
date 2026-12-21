@@ -6,6 +6,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge, Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { PageHeader } from "../../../components/ui/PageHeader";
+import { useListState } from "../../../lib/hooks/useListState";
 import { Table } from "../../../components/table/Table";
 import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
@@ -25,8 +26,8 @@ const iconButton =
   "h-8 w-8 border border-gray-200 text-gray-500 hover:border-[rgb(33,76,123)] hover:text-[rgb(33,76,123)] hover:bg-blue-50";
 
 export default function BlogsPage() {
-  const [status, setStatus] = useState<BlogStatus | "">("");
-  const [search, setSearch] = useState("");
+  const [status, setStatus] = useListState<BlogStatus | "">("status", "");
+  const [search, setSearch] = useListState("search", "");
   const [deleteBlog, setDeleteBlog] = useState<Blog | null>(null);
 
   const { data, loading, refetch } = useQuery<{ adminBlogs: Blog[] }>(

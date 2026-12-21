@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { Button, ConfirmDialog } from "@repo/ui"; // 👈 Import ConfirmDialog
 import { toast } from "sonner"; // 👈 Import toast
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { useListState } from "../../../../lib/hooks/useListState";
 import { CascadeFilter } from "../../../../components/ui/CascadeFilter";
 import { StepTable } from "./components/StepTable";
 import { StepSkeleton } from "./components/StepSkeleton";
@@ -14,10 +15,10 @@ import { DELETE_ASSESSMENT_STEP } from "../../../../lib/graphql/mutations/assess
 
 export default function StepsPage() {
   const router = useRouter();
-  const [filter, setFilter] = useState<{
+  const [filter, setFilter] = useListState<{
     categoryId?: string;
     assessmentId?: string;
-  }>({});
+  }>("filter", {});
   const [deleteId, setDeleteId] = useState<string | null>(null); // 👈 State for dialog
 
   const { data, loading, refetch } = useQuery<any>(GET_STEPS, {
