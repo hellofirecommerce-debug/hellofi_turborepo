@@ -27,14 +27,19 @@ export const resolvers = {
     },
   },
   Query: {
+    getMySellingOrders: async (_: any, args: { input?: any }, ctx: any) => {
+      const user = UserAuthService.requireUser(ctx.req);
+      return UserSellingOrderService.listMyOrders(
+        user.userId,
+        args.input ?? {},
+      );
+    },
     getSellingOrder: async (
       _: any,
       args: { orderNo: string },
       ctx: { req: any },
     ) => {
       const user = UserAuthService.requireUser(ctx.req);
-      console.log("This is the user:", user.userId);
-      console.log("This is the order:", args.orderNo);
       return UserSellingOrderService.getOrderByNo(args.orderNo, user.userId);
     },
   },

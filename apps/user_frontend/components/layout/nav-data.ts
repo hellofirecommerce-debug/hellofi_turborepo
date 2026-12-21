@@ -38,7 +38,7 @@ export const NAV_LINKS: NavItem[] = [
     children: [
       { label: "About Us", href: "/about" },
       { label: "Support", href: "/support" },
-      { label: "Track Order", href: "/track-order" },
+      { label: "Track Order", href: "/profile/orders" },
       { label: "FAQs", href: "/faqs" },
     ],
   },

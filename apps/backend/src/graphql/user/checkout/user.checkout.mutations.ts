@@ -4,4 +4,6 @@ export const mutations = `#graphql
     deleteAddress(id: ID!): Boolean!
 
     placeSellingOrder(orderNo: String!, input: PlaceOrderInput!): SellingOrder!
+    # new date and slot, until our staff has left for the pickup
+    rescheduleSellingOrder(orderNo: String!, date: String!, slot: String!): Boolean!
 `;

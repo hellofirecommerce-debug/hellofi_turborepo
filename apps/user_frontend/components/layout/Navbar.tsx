@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { Button } from "@repo/ui";
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { CircleUser, Menu, X } from "lucide-react";
 import { DesktopNav } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
 import { CartLink } from "./CartLink";
+import { AuthModal } from "../auth/AuthModal";
+import { useAuthCheck } from "../auth/hooks/useAuthCheck";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const { isLoggedIn, user, refetch } = useAuthCheck();
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -38,14 +42,24 @@ export function Navbar() {
             <CartLink />
 
             <div className="hidden lg:block">
-              <Button
-                asChild
-                variant="default"
-                size="md"
-                className="rounded-full bg-black text-white hover:bg-primary-light-hover w-full cursor-pointer"
-              >
-                <Link href="/auth/login">LOGIN / SIGNUP</Link>
-              </Button>
+              {isLoggedIn ? (
+                <Link
+                  href="/profile/orders"
+                  className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-semibold text-[#1a1a2e] transition hover:bg-gray-100"
+                >
+                  <CircleUser size={20} />
+                  <span className="max-w-28 truncate">{user.fName}</span>
+                </Link>
+              ) : (
+                <Button
+                  variant="default"
+                  size="md"
+                  className="rounded-full bg-black text-white hover:bg-primary-light-hover w-full cursor-pointer"
+                  onClick={() => setAuthOpen(true)}
+                >
+                  LOGIN / SIGNUP
+                </Button>
+              )}
             </div>
 
             <Button
@@ -60,7 +74,21 @@ export function Navbar() {
         </div>
       </div>
 
-      {mobileOpen && <MobileNav onClose={() => setMobileOpen(false)} />}
+      {mobileOpen && (
+        <MobileNav
+          isLoggedIn={isLoggedIn}
+          onLogin={() => {
+            setMobileOpen(false);
+            setAuthOpen(true);
+          }}
+          onClose={() => setMobileOpen(false)}
+        />
+      )}
+      <AuthModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={() => refetch()}
+      />
     </header>
   );
 }

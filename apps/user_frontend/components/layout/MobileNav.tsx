@@ -8,9 +8,11 @@ import { NAV_LINKS } from "./nav-data";
 
 interface MobileNavProps {
   onClose: () => void;
+  onLogin: () => void;
+  isLoggedIn: boolean;
 }
 
-export function MobileNav({ onClose }: MobileNavProps) {
+export function MobileNav({ onClose, onLogin, isLoggedIn }: MobileNavProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
 
   return (
@@ -60,16 +62,27 @@ export function MobileNav({ onClose }: MobileNavProps) {
         ),
       )}
 
-      <Button
-        asChild
-        variant="default"
-        size="md"
-        className="rounded-full bg-black text-white hover:bg-primary-light-hover w-full mt-3 cursor-pointer"
-      >
-        <Link href="/auth/login" onClick={onClose}>
+      {isLoggedIn ? (
+        <Button
+          asChild
+          variant="default"
+          size="md"
+          className="rounded-full bg-black text-white hover:bg-primary-light-hover w-full mt-3 cursor-pointer"
+        >
+          <Link href="/profile/orders" onClick={onClose}>
+            MY ACCOUNT
+          </Link>
+        </Button>
+      ) : (
+        <Button
+          variant="default"
+          size="md"
+          className="rounded-full bg-black text-white hover:bg-primary-light-hover w-full mt-3 cursor-pointer"
+          onClick={onLogin}
+        >
           LOGIN / SIGNUP
-        </Link>
-      </Button>
+        </Button>
+      )}
     </div>
   );
 }

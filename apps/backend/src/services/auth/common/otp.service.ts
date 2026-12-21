@@ -178,7 +178,9 @@ const OTPService = {
   },
 
   // Create OTP with daily limit check and MSG91 integration
-  createOTP: async (contact: string, purpose = "login") => {
+  // sendTo: number that gets the SMS, when it is not the account's own number
+  // (changing the mobile number). The daily limits always count on the account.
+  createOTP: async (contact: string, purpose = "login", sendTo?: string) => {
     try {
       const normalizedContact = contact.toString().replace(/\D/g, "");
       const limits = await OTPService.checkDailyLimits(normalizedContact);
@@ -201,7 +203,7 @@ const OTPService = {
 
       const templateParams = { name: limits.user.fName || "User" };
       const msg91Response = await OTPService.sendOTPViaMSG91(
-        normalizedContact,
+        sendTo ?? normalizedContact,
         templateParams,
       );
 
@@ -315,7 +317,12 @@ const OTPService = {
   },
 
   // Verify OTP with MSG91 and daily limit check
-  verifyOTP: async (contact: string, enteredOTP: string, purpose = "login") => {
+  verifyOTP: async (
+    contact: string,
+    enteredOTP: string,
+    purpose = "login",
+    sentTo?: string,
+  ) => {
     try {
       const normalizedContact = contact.toString().replace(/\D/g, "");
       const limits = await OTPService.checkDailyLimits(normalizedContact);
@@ -339,7 +346,7 @@ const OTPService = {
       });
 
       const msg91Response = await OTPService.verifyOTPViaMSG91(
-        normalizedContact,
+        sentTo ?? normalizedContact,
         enteredOTP,
       );
 

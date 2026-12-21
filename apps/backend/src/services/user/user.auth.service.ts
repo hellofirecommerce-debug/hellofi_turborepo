@@ -1,7 +1,12 @@
 import prisma from "@repo/db";
+import { Prisma } from "@prisma/client";
 import { Response, Request } from "express";
 import { UserType } from "../../types";
-import { handleServiceError, throwAuthError } from "../../lib/utils/error";
+import {
+  handleServiceError,
+  throwAuthError,
+  throwInputError,
+} from "../../lib/utils/error";
 import TokenService from "../auth/common/token.service";
 import CookieService from "../auth/common/cookie.service";
 import OTPService from "../auth/common/otp.service";
@@ -13,6 +18,8 @@ import {
   resendOTPSchema,
   verifyOTPSchema,
   userRegistrationSchema,
+  contactChangeSchema,
+  confirmContactChangeSchema,
   CheckUserStatusInput,
   VerifyOTPInput,
 } from "@repo/validations";
@@ -435,6 +442,8 @@ class UserAuthService {
           fName: true,
           lName: true,
           contact: true,
+          email: true,
+          contactVerified: true,
           pincode: true,
         },
       });
@@ -446,9 +455,98 @@ class UserAuthService {
         fName: user.fName,
         lName: user.lName,
         contact: user.contact,
+        email: user.email,
+        contactVerified: user.contactVerified,
         pinCode: user.pincode ?? "", // GraphQL field is pinCode, Prisma column is pincode
       };
     } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
+  // ── Change mobile number (logged-in customer) ──
+  // The OTP goes to the NEW number, so only its owner can move an account to it.
+  private async contactChangeUser(userId: string, newContact: string) {
+    const user = await prisma.user.findFirst({
+      where: { id: userId, userType: UserType.USER },
+    });
+    if (!user?.contact) return throwAuthError("Please log in again.");
+    if (user.contact === newContact)
+      return throwInputError("This is already your mobile number");
+
+    const taken = await prisma.user.findUnique({
+      where: { contact: newContact },
+      select: { id: true },
+    });
+    if (taken)
+      return throwInputError(
+        "This mobile number cannot be used. Please use a different number.",
+      );
+    return { id: user.id, contact: user.contact };
+  }
+
+  // 10. Send the OTP to the new number
+  async sendContactChangeOTP(userId: string, newContact: string) {
+    try {
+      const { contact } = validateOrThrow(contactChangeSchema, {
+        contact: newContact,
+      });
+      const user = await this.contactChangeUser(userId, contact);
+      if (!user) return;
+
+      if (isStaging || isDevelopment) {
+        console.log(`💡 [BYPASS] Use OTP: ${STAGING_BYPASS_OTP}`);
+      } else {
+        const result = await OTPService.createOTP(
+          user.contact,
+          "contact-change",
+          contact,
+        );
+        if (!result.success) return throwInputError(result.message);
+      }
+      return { success: true, message: `OTP sent to +91 ${contact}` };
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
+  // 11. Verify it and save the new number
+  async confirmContactChange(userId: string, newContact: string, code: string) {
+    try {
+      const { contact, otp } = validateOrThrow(confirmContactChangeSchema, {
+        contact: newContact,
+        otp: code,
+      });
+      const user = await this.contactChangeUser(userId, contact);
+      if (!user) return;
+
+      const bypass =
+        (isStaging || isDevelopment) && otp === STAGING_BYPASS_OTP;
+      if (!bypass) {
+        const result = await OTPService.verifyOTP(
+          user.contact,
+          otp,
+          "contact-change",
+          contact,
+        );
+        if (!result.success) return throwInputError(result.message);
+      }
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { contact, contactVerified: true },
+      });
+      return { success: true, message: "Mobile number updated" };
+    } catch (error) {
+      // someone registered this number between the check and the save
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        return throwInputError(
+          "This mobile number cannot be used. Please use a different number.",
+        );
+      }
       handleServiceError(error);
     }
   }

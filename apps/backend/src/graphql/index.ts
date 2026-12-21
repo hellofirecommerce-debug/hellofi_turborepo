@@ -34,6 +34,7 @@ import { UserSellingOrder } from "./user/sellingOrder";
 import { UserCheckout } from "./user/checkout";
 import { UserCart } from "./user/cart";
 import { UserBuyingOrder } from "./user/buyingOrder";
+import { UserProfile } from "./user/profile";
 
 import { AdminAssessment } from "./admin/assessment";
 import { AdminCondition } from "./admin/condition";
@@ -84,6 +85,7 @@ async function createApolloGraphqlServer() {
     ${UserCheckout.queries}
     ${UserCart.queries}
     ${UserBuyingOrder.queries}
+    ${UserProfile.queries}
    } 
 
    type Mutation {
@@ -113,6 +115,7 @@ async function createApolloGraphqlServer() {
     ${UserCheckout.mutations}
     ${UserCart.mutations}
     ${UserBuyingOrder.mutations}
+    ${UserProfile.mutations}
 
    }
 
@@ -145,6 +148,7 @@ async function createApolloGraphqlServer() {
     ${UserCheckout.typeDefs}
     ${UserCart.typeDefs}
     ${UserBuyingOrder.typeDefs}
+    ${UserProfile.typeDefs}
 
     # Common Category Typedefs
     ${CommonCategory.typedefs}
@@ -218,6 +222,7 @@ async function createApolloGraphqlServer() {
       ...UserCheckout.resolvers.Query,
       ...UserCart.resolvers.Query,
       ...UserBuyingOrder.resolvers.Query,
+      ...UserProfile.resolvers.Query,
     },
 
     Mutation: {
@@ -245,6 +250,7 @@ async function createApolloGraphqlServer() {
       ...UserCheckout.resolvers.Mutation,
       ...UserCart.resolvers.Mutation,
       ...UserBuyingOrder.resolvers.Mutation,
+      ...UserProfile.resolvers.Mutation,
     },
   };
 

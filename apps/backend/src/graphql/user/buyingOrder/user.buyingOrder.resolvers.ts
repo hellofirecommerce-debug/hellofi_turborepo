@@ -15,6 +15,8 @@ export const resolvers = {
   Query: {
     getCheckoutPaymentOptions: async (_: unknown, __: unknown, ctx: any) =>
       UserBuyingOrderService.getPaymentOptions(authUser(ctx).userId),
+    getMyBuyingOrders: async (_: unknown, { input }: any, ctx: any) =>
+      UserBuyingOrderService.listMyOrders(authUser(ctx).userId, input ?? {}),
     getBuyingOrderSummary: async (_: unknown, { orderId }: { orderId: string }, ctx: any) =>
       UserBuyingOrderService.getOrderSummary(authUser(ctx).userId, orderId),
   },

@@ -1,4 +1,7 @@
 import prisma from "@repo/db";
+import { Prisma } from "@prisma/client";
+import { myOrdersInputSchema, MyOrdersInput } from "@repo/validations";
+import { validateOrThrow } from "../../lib/utils/validateOrThrow";
 import UserPricingService, { SelectedAnswer } from "./user.pricing.service";
 
 // Columns we try, in order, to find the display text of a condition / option.
@@ -13,6 +16,46 @@ function labelOf(row: unknown): string | null {
   }
   return null;
 }
+
+// "My Sell Requests" tabs. Staff mark an order finished with isFullFilled, and
+// cancelled orders follow a timeline named "… cancelled".
+const IS_CANCELLED: Prisma.SellingOrderWhereInput = {
+  OR: [
+    { orderStatus: "CANCELLED" },
+    { orderTimelineName: { endsWith: "cancelled", mode: "insensitive" } },
+  ],
+};
+const ON_NORMAL_TIMELINE: Prisma.SellingOrderWhereInput = {
+  OR: [
+    { orderTimelineName: null },
+    {
+      NOT: {
+        orderTimelineName: { endsWith: "cancelled", mode: "insensitive" },
+      },
+    },
+  ],
+};
+const IS_FINISHED: Prisma.SellingOrderWhereInput = {
+  OR: [{ orderStatus: "COMPLETED" }, { isFullFilled: true }],
+};
+const TAB_WHERE: Record<string, Prisma.SellingOrderWhereInput> = {
+  ALL: {},
+  ACTIVE: {
+    AND: [
+      { orderStatus: { notIn: ["CANCELLED", "COMPLETED"] } },
+      { isFullFilled: false },
+      ON_NORMAL_TIMELINE,
+    ],
+  },
+  COMPLETED: {
+    AND: [
+      IS_FINISHED,
+      { orderStatus: { not: "CANCELLED" } },
+      ON_NORMAL_TIMELINE,
+    ],
+  },
+  CANCELLED: IS_CANCELLED,
+};
 
 type StoredAnswer = {
   stepId?: string;
@@ -88,6 +131,110 @@ class UserSellingOrderService {
       orderLink: `/sell/quote/details?orderId=${order.orderNo}`,
       quote,
       status: order.orderStatus,
+    };
+  }
+
+  // ── "My Sell Requests" page: tab + search + paging ──
+  async listMyOrders(userId: string, raw: MyOrdersInput) {
+    const { filter, search, page, limit } = validateOrThrow(
+      myOrdersInputSchema,
+      raw,
+    );
+    const text = search.replace(/^#/, "");
+    const where: Prisma.SellingOrderWhereInput = {
+      AND: [
+        { userId },
+        // devices we could not give a price for are not sell requests
+        { totalAmount: { gt: 0 } },
+        TAB_WHERE[filter]!,
+        text
+          ? {
+              OR: [
+                { orderNo: { contains: text, mode: "insensitive" } },
+                { productName: { contains: text, mode: "insensitive" } },
+              ],
+            }
+          : {},
+      ],
+    };
+
+    const [total, orders] = await Promise.all([
+      prisma.sellingOrder.count({ where }),
+      prisma.sellingOrder.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          timeline: { include: { steps: { orderBy: { position: "asc" } } } },
+          timelineEvents: { orderBy: { createdAt: "asc" } },
+        },
+      }),
+    ]);
+
+    return {
+      total,
+      page,
+      totalPages: Math.max(Math.ceil(total / limit), 1),
+      orders: orders.map((o) => {
+        const events = o.timelineEvents;
+        const last = events[events.length - 1];
+        const template = o.timeline?.steps ?? [];
+        const current = last
+          ? template.findIndex((s) => s.status === last.status)
+          : -1;
+
+        const cancelled =
+          o.orderStatus === "CANCELLED" ||
+          !!o.orderTimelineName?.toLowerCase().endsWith("cancelled");
+        const finished = o.orderStatus === "COMPLETED" || o.isFullFilled;
+        const status = cancelled
+          ? "CANCELLED"
+          : finished
+            ? "COMPLETED"
+            : o.orderStatus === "AWAITING_ADDRESS"
+              ? "NOT_CONFIRMED"
+              : "ACTIVE";
+
+        return {
+          id: o.id,
+          orderNo: o.orderNo,
+          createdAt: o.createdAt.toISOString(),
+          productName: o.productName,
+          productImage: o.productImage,
+          variantName: o.variantName,
+          totalAmount: o.totalAmount,
+          status,
+          statusLabel: cancelled
+            ? "Cancelled"
+            : status === "NOT_CONFIRMED"
+              ? "Pickup not booked"
+              : (last?.label ?? (finished ? "Completed" : "Confirmed")),
+          steps: template.map((s, i) => ({
+            key: s.status,
+            label: s.label,
+            done: finished || i <= current,
+            current: finished ? i === template.length - 1 : i === current,
+            date:
+              events
+                .find((e) => e.status === s.status)
+                ?.createdAt.toISOString() ?? null,
+          })),
+          isDropToOffice: o.isDropToOffice,
+          scheduleDate: o.isDropToOffice
+            ? o.dropToOfficeISODate
+            : o.pickupISODate,
+          scheduleSlot: o.isDropToOffice
+            ? o.dropToOfficeSlotTimings
+            : o.pickupSlot,
+          // same rule as reschedulePickup: nothing has happened yet
+          canReschedule:
+            status === "ACTIVE" &&
+            o.orderStatus === "AWAITING_PICKUP" &&
+            current === 0,
+          invoiceLink: o.invoiceLink,
+        };
+      }),
     };
   }
 

@@ -13,7 +13,7 @@ class CommonAuthService {
         await prisma.session.deleteMany({ where: { sessionToken: token } });
       }
       CookieService.clearAuthCookie(res, userType);
-      return { message: "Logged out successfully" };
+      return { success: true, message: "Logged out successfully" };
     } catch (error) {
       handleServiceError(error);
     }

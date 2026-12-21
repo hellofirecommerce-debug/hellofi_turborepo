@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [
+      { source: "/profile", destination: "/profile/orders", permanent: false },
+    ];
+  },
   images: {
     unoptimized: true,
     remotePatterns: [

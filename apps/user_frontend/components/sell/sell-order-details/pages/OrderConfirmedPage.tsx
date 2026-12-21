@@ -127,9 +127,8 @@ export default function OrderConfirmedPage({ orderNo }: Props) {
           <WhatHappensNext order={order} />
 
           <div className="flex flex-col gap-3">
-            {/* TODO: point to your order-tracking page once it is built */}
             <Link
-              href={`/sell/track/${order.orderNo}`}
+              href="/profile/sell-requests"
               className="flex items-center justify-center gap-2 rounded-lg bg-[#0066FF] px-6 py-3.5 text-xs font-bold tracking-wide text-white shadow-lg shadow-blue-500/30 transition hover:bg-[#0057D9]"
             >
               <Truck size={14} />

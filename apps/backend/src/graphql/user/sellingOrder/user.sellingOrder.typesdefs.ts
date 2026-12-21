@@ -67,6 +67,34 @@ export const typeDefs = `#graphql
   answer: String!
 }
 
+# one card on the "My Sell Requests" page
+type MySellingOrder {
+  id: ID!
+  orderNo: String!
+  createdAt: String!
+  productName: String!
+  productImage: String
+  variantName: String
+  totalAmount: Float!
+  # NOT_CONFIRMED (no pickup booked yet), ACTIVE, COMPLETED or CANCELLED
+  status: String!
+  statusLabel: String!
+  steps: [TrackingStep!]!
+  isDropToOffice: Boolean!
+  # pickup or store visit, whichever was chosen
+  scheduleDate: String
+  scheduleSlot: String
+  canReschedule: Boolean!
+  invoiceLink: String
+}
+
+type MySellingOrders {
+  orders: [MySellingOrder!]!
+  total: Int!
+  page: Int!
+  totalPages: Int!
+}
+
 type SellingOrder {
   id: ID!
   orderNo: String!

@@ -42,5 +42,13 @@ export const resolvers = {
       const user = authUser(ctx);
       return UserCheckoutService.placeOrder(user.userId, orderNo, input);
     },
+    rescheduleSellingOrder: async (
+      _: unknown,
+      { orderNo, date, slot }: any,
+      ctx: any,
+    ) => {
+      const user = authUser(ctx);
+      return UserCheckoutService.reschedule(user.userId, orderNo, date, slot);
+    },
   },
 };

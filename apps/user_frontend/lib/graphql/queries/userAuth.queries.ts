@@ -7,6 +7,8 @@ export const GET_ME = gql`
       fName
       lName
       contact
+      email
+      contactVerified
       pinCode
     }
   }

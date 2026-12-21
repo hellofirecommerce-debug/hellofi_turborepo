@@ -214,6 +214,73 @@ class UserCheckoutService {
 
     return prisma.sellingOrder.findUniqueOrThrow({ where: { id: order.id } });
   }
+
+  // New date / slot for a confirmed order (same method: doorstep or store).
+  // Only while the order is still at the first step of its timeline.
+  async reschedule(userId: string, orderNo: string, date: string, slot: string) {
+    const input = parseOrThrow(schedulePickupSchema.omit({ method: true }), {
+      date,
+      slot,
+    });
+    validateSlot(input.date, input.slot);
+
+    const order = await prisma.sellingOrder.findFirst({
+      where: { orderNo, userId },
+      select: { id: true },
+    });
+    if (!order) throw err("Order not found", "NOT_FOUND");
+
+    await prisma.$transaction(async (tx) => {
+      // same lock as the admin status update, so the two can't cross
+      await tx.$queryRaw`SELECT id FROM selling_orders WHERE id = ${order.id} FOR UPDATE`;
+      const current = await tx.sellingOrder.findUniqueOrThrow({
+        where: { id: order.id },
+        select: {
+          orderStatus: true,
+          isFullFilled: true,
+          isDropToOffice: true,
+          timeline: {
+            select: { steps: { orderBy: { position: "asc" }, take: 1 } },
+          },
+          timelineEvents: { orderBy: { createdAt: "desc" }, take: 1 },
+        },
+      });
+      const firstStep = current.timeline?.steps[0];
+      if (
+        current.orderStatus !== OrderStatus.AWAITING_PICKUP ||
+        current.isFullFilled ||
+        !firstStep ||
+        current.timelineEvents[0]?.status !== firstStep.status
+      ) {
+        throw err("This order can no longer be rescheduled");
+      }
+
+      await tx.sellingOrder.update({
+        where: { id: order.id },
+        data: current.isDropToOffice
+          ? {
+              dropToOfficeISODate: input.date,
+              dropToOfficeDate: labelDate(input.date),
+              dropToOfficeSlotTimings: input.slot,
+            }
+          : {
+              pickupISODate: input.date,
+              pickupDate: labelDate(input.date),
+              pickupSlot: input.slot,
+            },
+      });
+      // kept in the history, so staff can see the customer moved it
+      await tx.orderTimeline.create({
+        data: {
+          orderId: order.id,
+          status: firstStep.status,
+          label: firstStep.label,
+          message: `Customer rescheduled to ${labelDate(input.date)}, ${input.slot}`,
+        },
+      });
+    });
+    return true;
+  }
 }
 
 export default new UserCheckoutService();

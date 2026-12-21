@@ -12,7 +12,9 @@ import prisma from "@repo/db";
 import {
   createBuyingOrderSchema,
   verifyBuyingPaymentSchema,
+  myOrdersInputSchema,
   CreateBuyingOrderInput,
+  MyOrdersInput,
   VerifyBuyingPaymentInput,
 } from "@repo/validations";
 import {
@@ -41,6 +43,11 @@ import {
 } from "../../lib/constants/buyingOrder";
 import { createSnapmintCart } from "../../lib/payment/snapmint.client";
 import UserCartService from "./user.cart.service";
+import {
+  ORDER_TAB_WHERE,
+  PLACED_ORDER,
+  trackOrder,
+} from "../../lib/utils/buyingOrderTracking";
 import {
   giveBackStock,
   resetStock,
@@ -859,6 +866,92 @@ class UserBuyingOrderService {
     return result;
   }
 
+  // ── "My Orders" page: tab + search + paging ──
+  async listMyOrders(userId: string, raw: MyOrdersInput) {
+    try {
+      const { filter, search, page, limit } = validateOrThrow(
+        myOrdersInputSchema,
+        raw,
+      );
+      // customers may type the number as shown on the page: "#HF…"
+      const text = search.replace(/^#/, "");
+      const where = {
+        AND: [
+          { userId },
+          PLACED_ORDER,
+          ORDER_TAB_WHERE[filter]!,
+          text
+            ? {
+                OR: [
+                  {
+                    orderNo: { contains: text, mode: "insensitive" as const },
+                  },
+                  {
+                    items: {
+                      some: {
+                        productName: {
+                          contains: text,
+                          mode: "insensitive" as const,
+                        },
+                      },
+                    },
+                  },
+                ],
+              }
+            : {},
+        ],
+      };
+
+      const [total, orders] = await Promise.all([
+        prisma.buyingOrder.count({ where }),
+        prisma.buyingOrder.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip: (page - 1) * limit,
+          take: limit,
+          include: {
+            items: {
+              orderBy: { createdAt: "asc" },
+              include: { statusHistory: { orderBy: { createdAt: "asc" } } },
+            },
+          },
+        }),
+      ]);
+
+      return {
+        total,
+        page,
+        totalPages: Math.max(Math.ceil(total / limit), 1),
+        orders: orders.map((o) => {
+          const first = o.items[0];
+          return {
+            id: o.id,
+            orderNo: o.orderNo,
+            createdAt: o.createdAt.toISOString(),
+            status: trackOrder(o).status,
+            totalAmount: num(o.totalAmount),
+            productName: first?.productName ?? "Order",
+            productDetails:
+              [first?.storage, first?.ram, first?.color]
+                .filter(Boolean)
+                .join(", ") || null,
+            image: first
+              ? (first.imageMd ??
+                first.imageLg ??
+                first.imageSm ??
+                first.imageXs)
+              : null,
+            itemCount: o.items.length,
+            invoice: o.invoice,
+            invoiceAvailable: o.invoiceAvailable,
+          };
+        }),
+      };
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
   // ── order summary page ──
   async getOrderSummary(userId: string, orderId: string) {
     try {
@@ -873,10 +966,13 @@ class UserBuyingOrderService {
         },
       });
       if (!order) return throwNotFoundError("Order not found");
+      const tracking = trackOrder(order);
 
       return {
         id: order.id,
         orderNo: order.orderNo,
+        status: tracking.status,
+        tracking: tracking.steps,
         orderType: order.orderType,
         paymentStatus: order.paymentStatus,
         createdAt: order.createdAt.toISOString(),
@@ -923,6 +1019,7 @@ class UserBuyingOrderService {
           price: num(i.price),
           mrp: num(i.mrp),
           status: i.status,
+          trackingId: i.trackingId,
           statusHistory: i.statusHistory.map((h) => ({
             status: h.status,
             message: h.message,

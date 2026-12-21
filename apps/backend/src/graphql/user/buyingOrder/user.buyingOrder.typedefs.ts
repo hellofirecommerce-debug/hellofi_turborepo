@@ -114,6 +114,7 @@ export const typeDefs = `#graphql
     price: Float!
     mrp: Float!
     status: String!
+    trackingId: String
     statusHistory: [BuyingOrderStatusEntry!]!
   }
 
@@ -128,9 +129,37 @@ export const typeDefs = `#graphql
     createdAt: String!
   }
 
+  # one card on the "My Orders" page
+  type MyBuyingOrder {
+    id: ID!
+    orderNo: String!
+    createdAt: String!
+    # PROCESSING, SHIPPED, OUT_FOR_DELIVERY, DELIVERED or CANCELLED
+    status: String!
+    totalAmount: Float!
+    # first product; itemCount says how many more there are
+    productName: String!
+    productDetails: String
+    image: String
+    itemCount: Int!
+    invoice: String
+    invoiceAvailable: Boolean!
+  }
+
+  type MyBuyingOrders {
+    orders: [MyBuyingOrder!]!
+    total: Int!
+    page: Int!
+    totalPages: Int!
+  }
+
   type BuyingOrderSummary {
     id: ID!
     orderNo: String!
+    # PAYMENT_PENDING, PAYMENT_FAILED, or a MyBuyingOrder status
+    status: String!
+    # empty when cancelled or not paid
+    tracking: [TrackingStep!]!
     orderType: String
     # UNPAID, FULLY_PAID, COD_ADVANCE_PAID, FAILED, ...
     paymentStatus: String!
