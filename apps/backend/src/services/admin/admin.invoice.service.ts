@@ -30,6 +30,88 @@ const invoiceInclude = {
 
 class AdminInvoiceService {
   // the same inventory product (or serial / IMEI) can be on an invoice only once
+  /** inventory product for a typed IMEI / serial / Order ID — any status */
+  private async findInventoryIdByCode(rawCode: string): Promise<string | null> {
+    const code = (rawCode ?? "").trim();
+    if (!code) return null;
+    const bySerial = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "inventory_products"
+      WHERE UPPER(TRIM("imeiOrSerial")) = UPPER(${code})
+      ORDER BY "isActive" DESC, ("status" = 'SOLD'), "createdAt" DESC
+      LIMIT 1`;
+    if (bySerial[0]) return bySerial[0].id;
+
+    const compact = code.replace(/[^a-z0-9]/gi, "");
+    if (!compact) return null;
+    const byOrderId = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "inventory_products"
+      WHERE UPPER(REPLACE("orderId", '-', '')) = UPPER(${compact})
+      LIMIT 1`;
+    return byOrderId[0]?.id ?? null;
+  }
+
+  /**
+   * Every row with an IMEI / serial must be a product that can be sold:
+   * in inventory, active, not sold and not on another invoice.
+   * Same rules as the red ✗ in the invoice form. Fills in inventoryProductId.
+   * `currentInvoiceId` → products already on this invoice are allowed (editing).
+   */
+  private async checkInvoiceItems<
+    T extends {
+      product: string;
+      serialNumber?: string | null;
+      inventoryProductId?: string | null;
+    },
+  >(items: T[], currentInvoiceId?: string): Promise<T[]> {
+    const checked: T[] = [];
+    for (const [index, item] of items.entries()) {
+      const label = `Item ${index + 1} ("${item.product || item.serialNumber}")`;
+      let inventoryId = item.inventoryProductId || null;
+
+      if (!inventoryId && item.serialNumber?.trim()) {
+        inventoryId = await this.findInventoryIdByCode(item.serialNumber);
+        if (!inventoryId) {
+          return throwInputError(
+            `${label}: IMEI / Serial "${item.serialNumber.trim()}" is not in inventory. Add the product to inventory first, or clear the IMEI field.`,
+          );
+        }
+      }
+      if (!inventoryId) {
+        checked.push(item); // row without IMEI (e.g. accessory / service)
+        continue;
+      }
+
+      const inv = await prisma.inventoryProduct.findUnique({
+        where: { id: inventoryId },
+        include: {
+          invoiceItem: {
+            select: {
+              invoiceId: true,
+              invoice: { select: { invoiceNumber: true } },
+            },
+          },
+        },
+      });
+      if (!inv) return throwInputError(`${label}: product not found in inventory`);
+
+      const onThisInvoice =
+        !!currentInvoiceId && inv.invoiceItem?.invoiceId === currentInvoiceId;
+      if (inv.invoiceItem && !onThisInvoice) {
+        return throwInputError(
+          `${label}: "${inv.productName}" is already on invoice ${inv.invoiceItem.invoice.invoiceNumber}`,
+        );
+      }
+      if (!onThisInvoice && !inv.isActive) {
+        return throwInputError(`${label}: "${inv.productName}" is inactive`);
+      }
+      if (!onThisInvoice && inv.status === "SOLD") {
+        return throwInputError(`${label}: "${inv.productName}" is already sold`);
+      }
+      checked.push({ ...item, inventoryProductId: inv.id });
+    }
+    return checked;
+  }
+
   private assertNoDuplicateProducts(
     items: { product: string; serialNumber?: string | null }[],
     inventoryProductIds: string[],
@@ -181,37 +263,10 @@ class AdminInvoiceService {
         resolvedInventoryId?: string;
       })[] = [];
 
-      for (const item of items) {
-        let inventoryId = item.inventoryProductId ?? null;
-
-        if (!inventoryId && item.serialNumber) {
-          const foundByImei = await prisma.inventoryProduct.findFirst({
-            where: {
-              imeiOrSerial: item.serialNumber,
-              isActive: true,
-              status: { not: "SOLD" },
-            },
-            include: {
-              invoiceItem: {
-                select: { invoice: { select: { invoiceNumber: true } } },
-              },
-            },
-          });
-
-          if (foundByImei) {
-            if (foundByImei.invoiceItem) {
-              throwInputError(
-                `"${foundByImei.productName}" is already linked to invoice ${foundByImei.invoiceItem.invoice.invoiceNumber}`,
-              );
-              return;
-            }
-            inventoryId = foundByImei.id;
-          }
-        }
-
+      for (const item of await this.checkInvoiceItems(items)) {
         resolvedItems.push({
           ...item,
-          resolvedInventoryId: inventoryId ?? undefined,
+          resolvedInventoryId: item.inventoryProductId ?? undefined,
         });
       }
 
@@ -570,7 +625,9 @@ class AdminInvoiceService {
       const isExchange =
         (restUpdateData.saleType ?? invoice.saleType) === "EXCHANGE";
 
-      const resolvedItems = items ?? [];
+      const resolvedItems = items ? await this.checkInvoiceItems(items, id) : [];
+      // the saved rows must carry the checked inventory links
+      if (items) items.splice(0, items.length, ...resolvedItems);
       const inventoryProductIds = resolvedItems
         .map((i) => i.inventoryProductId)
         .filter(Boolean) as string[];
