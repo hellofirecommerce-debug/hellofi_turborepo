@@ -9,6 +9,7 @@ import { GET_BRANDS_BY_CATEGORY_ID } from "../../../../lib/graphql/queries/brand
 
 import { GET_CATEGORIES } from "../../../../lib/graphql/queries/category.queries";
 import { InventoryProduct } from "../types";
+import { STATUS_OPTIONS } from "../status";
 import { FilesUpload } from "@repo/ui";
 import { fileUrl } from "../../../../lib/utils/fileUrl";
 
@@ -433,13 +434,11 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
               onChange={(e) => handleChange("status", e.target.value)}
               className={selectClass}
             >
-              <option value="NOT_LISTED">Not Listed</option>
-              <option value="OUT_FOR_LISTING">Out for Listing</option>
-              <option value="LISTED">Listed</option>
-              <option value="SOLD">Sold</option>
-              <option value="ADVANCE_PAID">Advance Paid</option>
-              <option value="UNDER_CLAIM">Under Claim</option>
-              <option value="NEED_TO_REPAIR">Need To Repair</option>
+              {STATUS_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </select>
           </div>
 

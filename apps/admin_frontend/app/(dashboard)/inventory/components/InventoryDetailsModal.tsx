@@ -1,18 +1,7 @@
 "use client";
 import { Badge } from "@repo/ui";
 import { InventoryProduct } from "../types";
-
-const statusVariant: Record<string, "success" | "warning" | "error"> = {
-  LISTED: "success",
-  NOT_LISTED: "warning",
-  SOLD: "error",
-};
-
-const statusLabel: Record<string, string> = {
-  LISTED: "Listed",
-  NOT_LISTED: "Not Listed",
-  SOLD: "Sold",
-};
+import { statusInfo } from "../status";
 
 const conditionLabel: Record<string, string> = {
   NO: "No",
@@ -96,10 +85,10 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
           </div>
           <div className="flex items-center gap-3">
             <Badge
-              variant={statusVariant[product.status] ?? "default"}
+              variant={statusInfo(product.status).variant}
               size="sm"
             >
-              {statusLabel[product.status] ?? product.status}
+              {statusInfo(product.status).label}
             </Badge>
             <button
               onClick={onClose}

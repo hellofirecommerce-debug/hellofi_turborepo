@@ -12,30 +12,8 @@ import { Button, Badge } from "@repo/ui";
 import { TableRow } from "../../../../components/table/TableRow";
 import { TableCell } from "../../../../components/table/TableCell";
 import { InventoryProduct } from "../types";
+import { statusInfo } from "../status";
 import { fileUrl } from "../../../../lib/utils/fileUrl";
-
-const statusVariant: Record<
-  string,
-  "success" | "warning" | "error" | "default"
-> = {
-  LISTED: "success",
-  OUT_FOR_LISTING: "default",
-  NOT_LISTED: "warning",
-  ADVANCE_PAID: "default",
-  UNDER_CLAIM: "warning",
-  NEED_TO_REPAIR: "error",
-  SOLD: "error",
-};
-
-const statusLabel: Record<string, string> = {
-  LISTED: "Listed",
-  OUT_FOR_LISTING: "Out for Listing",
-  NOT_LISTED: "Not Listed",
-  ADVANCE_PAID: "Advance Paid",
-  UNDER_CLAIM: "Under Claim",
-  NEED_TO_REPAIR: "Need to Repair",
-  SOLD: "Sold",
-};
 
 const paymentModeLabel: Record<string, string> = {
   CASH: "Cash",
@@ -177,8 +155,8 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
         )}
       </TableCell>
       <TableCell>
-        <Badge variant={statusVariant[product.status] ?? "default"} size="sm">
-          {statusLabel[product.status] ?? product.status}
+        <Badge variant={statusInfo(product.status).variant} size="sm">
+          {statusInfo(product.status).label}
         </Badge>
       </TableCell>
 

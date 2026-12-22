@@ -6,6 +6,7 @@ import { FilterBar } from "../../../../components/filters/FilterBar";
 import { FilterSelect } from "../../../../components/filters/FilterSelect";
 import { useCategoryBrandOptions } from "../../../../components/filters/useCategoryBrandOptions";
 import { InventoryFilter } from "../types";
+import { STATUS_OPTIONS } from "../status";
 
 interface InventoryFilterBarProps {
   filter: InventoryFilter;
@@ -13,14 +14,11 @@ interface InventoryFilterBarProps {
   onReset: () => void;
 }
 
-const STATUS_OPTIONS = [
-  { value: "NOT_LISTED", label: "Not Listed" },
-  { value: "LISTED", label: "Listed" },
-  { value: "SOLD", label: "Sold" },
-  { value: "OUT_FOR_LISTING", label: "Out For Listing" },
-  { value: "ADVANCE_PAID", label: "Advance Paid" },
-  { value: "UNDER_CLAIM", label: "Under Claim" },
-  { value: "NEED_TO_REPAIR", label: "Need To Repair" },
+// not a real status: shows every product except the sold ones
+const IN_STOCK = "IN_STOCK";
+const STATUS_FILTER_OPTIONS = [
+  { value: IN_STOCK, label: "In Stock (all except Sold)" },
+  ...STATUS_OPTIONS,
 ];
 
 const DATE_TYPE_OPTIONS = [
@@ -80,7 +78,7 @@ export const InventoryFilterBar: React.FC<InventoryFilterBarProps> = ({
     filterByCategory: false,
   });
 
-  const panelActive = !!(filter.status || filter.brandId || filter.categoryId);
+  const panelActive = !!(filter.status || filter.inStock || filter.brandId || filter.categoryId);
   const hasDateFilter = !!(filter.dateFrom || filter.dateTo);
 
   useEffect(() => {
@@ -213,9 +211,12 @@ export const InventoryFilterBar: React.FC<InventoryFilterBarProps> = ({
     >
       <FilterSelect
         label="Status"
-        value={filter.status}
-        onChange={(v) => onChange("status", v)}
-        options={STATUS_OPTIONS}
+        value={filter.inStock ? IN_STOCK : filter.status}
+        onChange={(v) => {
+          onChange("inStock", v === IN_STOCK || undefined);
+          onChange("status", v === IN_STOCK ? undefined : v);
+        }}
+        options={STATUS_FILTER_OPTIONS}
         allLabel="All Status"
       />
       <FilterSelect

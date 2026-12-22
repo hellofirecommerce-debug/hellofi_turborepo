@@ -204,6 +204,7 @@ class AdminInventoryService {
   async getInventoryProducts(filter?: {
     search?: string;
     status?: string;
+    inStock?: boolean;
     brandId?: string;
     categoryId?: string;
     dateFrom?: Date;
@@ -320,6 +321,7 @@ class AdminInventoryService {
       const where = {
         isActive: true,
         ...searchCondition,
+        ...(filter?.inStock && { status: { not: "SOLD" as const } }),
         ...(filter?.status && { status: filter.status as any }),
         ...(filter?.brandId && { brandId: filter.brandId }),
         ...(filter?.categoryId && { categoryId: filter.categoryId }),
@@ -742,7 +744,7 @@ class AdminInventoryService {
       if (existing) {
         if (existing.status !== "SOLD") {
           return throwInputError(
-            `Product with IMEI/Serial "${validated.imeiOrSerial}" already exists and is ${existing.status === "NOT_LISTED" ? "not sold yet" : "currently listed"}. Cannot add a duplicate.`,
+            `Product with IMEI/Serial "${validated.imeiOrSerial}" already exists and is ${existing.status === "LISTED" ? "currently listed" : "not sold yet"}. Cannot add a duplicate.`,
           );
         }
       }

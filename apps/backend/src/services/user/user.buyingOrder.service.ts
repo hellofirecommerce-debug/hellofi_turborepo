@@ -326,9 +326,9 @@ class UserBuyingOrderService {
       const variants = await prisma.buyingVariant.findMany({
         where: { id: { in: lines.map((l) => l.variantId) } },
         include: {
+          // the default image; the first one only when no default is set
           images: {
-            where: { isDefault: false },
-            orderBy: { priority: "asc" },
+            orderBy: [{ isDefault: "desc" }, { priority: "asc" }],
             take: 1,
           },
           product: {

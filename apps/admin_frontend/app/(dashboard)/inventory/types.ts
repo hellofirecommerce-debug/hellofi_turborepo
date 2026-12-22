@@ -23,7 +23,8 @@ export interface InventoryProduct {
     | "ADVANCE_PAID"
     | "UNDER_CLAIM"
     | "NEED_TO_REPAIR"
-    | "OUT_FOR_LISTING";
+    | "OUT_FOR_LISTING"
+    | "OFFICE_USE";
   cupboard?: "CUPBOARD_1" | "CUPBOARD_2" | "CUPBOARD_3" | "CUPBOARD_4" | null;
   purchasePaymentMode?: string | null;
   productLocation?: string | null;
@@ -76,6 +77,8 @@ export interface InventoryProduct {
 export interface InventoryFilter {
   search?: string;
   status?: string;
+  /** every status except Sold */
+  inStock?: boolean;
   brandId?: string;
   categoryId?: string;
   dateFrom?: string;

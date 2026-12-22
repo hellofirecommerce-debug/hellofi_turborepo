@@ -6,6 +6,7 @@ enum InventoryStatus {
   ADVANCE_PAID
   UNDER_CLAIM
   NEED_TO_REPAIR
+  OFFICE_USE
   SOLD
 }
 
@@ -90,6 +91,7 @@ enum InventoryStatus {
   input InventoryFilterInput {
     search: String
     status: InventoryStatus
+    inStock: Boolean        # ← true = every status except SOLD
     brandId: ID
     categoryId: ID
     dateFrom: DateTime      # ← single date range covers both purchase and selling

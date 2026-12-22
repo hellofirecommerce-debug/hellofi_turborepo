@@ -8,6 +8,7 @@ export const inventoryStatusEnum = z.enum([
   "ADVANCE_PAID",
   "UNDER_CLAIM",
   "NEED_TO_REPAIR",
+  "OFFICE_USE",
 ]);
 
 export const paymentModeEnum = z.enum([
