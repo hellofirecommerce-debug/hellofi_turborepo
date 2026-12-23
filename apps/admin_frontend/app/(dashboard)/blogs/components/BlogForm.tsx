@@ -41,6 +41,8 @@ export const emptyBlogForm: BlogFormValues = {
   metaTitle: "",
   metaDescription: "",
   keywords: "",
+  readMinutes: "",
+  summaryPoints: "",
 };
 
 interface Props {
@@ -128,6 +130,12 @@ export const BlogForm: React.FC<Props> = ({
       next.slug = "Use only lowercase letters, numbers and single hyphens";
     if (isEmptyHtml(form.rawHtmlContent))
       next.rawHtmlContent = "Blog content is required";
+    const minutes = Number(form.readMinutes);
+    if (
+      form.readMinutes &&
+      !(Number.isInteger(minutes) && minutes >= 1 && minutes <= 120)
+    )
+      next.readMinutes = "Enter a whole number from 1 to 120";
     setErrors(next);
     if (Object.keys(next).length > 0) {
       toast.error("Please fix the highlighted fields");
@@ -172,7 +180,7 @@ export const BlogForm: React.FC<Props> = ({
             placeholder="best-used-iphones-to-buy-in-2026"
           />
           <span className="text-xs text-gray-500">
-            hellofi.in/blogs/{form.slug || "your-blog-slug"}
+            hellofi.in/stories/{form.slug || "your-blog-slug"}
           </span>
           {errors.slug && (
             <span className="text-xs text-red-500">{errors.slug}</span>
@@ -222,8 +230,27 @@ export const BlogForm: React.FC<Props> = ({
               ))}
             </select>
             <span className="text-xs text-gray-500">
-              Only published blogs should be shown on the website.
+              Only published blogs are shown on the Stories page.
             </span>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="blog-read-minutes">Read Time (minutes)</Label>
+            <Input
+              id="blog-read-minutes"
+              type="number"
+              min={1}
+              max={120}
+              value={form.readMinutes}
+              onChange={(e) => set("readMinutes", e.target.value)}
+              placeholder="e.g. 10"
+            />
+            <span className="text-xs text-gray-500">
+              Leave empty to calculate it from the text.
+            </span>
+            {errors.readMinutes && (
+              <span className="text-xs text-red-500">{errors.readMinutes}</span>
+            )}
           </div>
 
           <div className="flex gap-2">
@@ -288,6 +315,22 @@ export const BlogForm: React.FC<Props> = ({
             </div>
           )}
         </fieldset>
+
+        <div className="flex flex-col gap-1.5 rounded-xl border border-gray-200 bg-white p-5">
+          <Label htmlFor="blog-summary">Article Summary</Label>
+          <textarea
+            id="blog-summary"
+            value={form.summaryPoints}
+            onChange={(e) => set("summaryPoints", e.target.value)}
+            rows={4}
+            placeholder={"Every device gets a 40-point check\nBattery health is tested"}
+            className="w-full resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-gray-400"
+          />
+          <span className="text-xs text-gray-500">
+            One point per line, up to 8. Shown beside the article; leave empty to
+            hide the box.
+          </span>
+        </div>
 
         <div className="flex flex-col gap-1.5 rounded-xl border border-gray-200 bg-white p-5">
           <Label htmlFor="blog-tags">Tags</Label>

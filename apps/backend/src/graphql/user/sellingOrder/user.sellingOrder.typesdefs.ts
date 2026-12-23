@@ -76,7 +76,7 @@ type MySellingOrder {
   productImage: String
   variantName: String
   totalAmount: Float!
-  # NOT_CONFIRMED (no pickup booked yet), ACTIVE, COMPLETED or CANCELLED
+  # ACTIVE, COMPLETED or CANCELLED
   status: String!
   statusLabel: String!
   steps: [TrackingStep!]!

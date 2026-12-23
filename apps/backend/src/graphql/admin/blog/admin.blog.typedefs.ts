@@ -37,6 +37,9 @@ export const typeDefs = `#graphql
     keywords: [String!]!
     author: BlogAuthor
     imageUrls: [String!]!
+    readMinutes: Int
+    summaryPoints: [String!]!
+    publishedAt: DateTime
     createdAt: DateTime!
     updatedAt: DateTime!
   }
@@ -61,6 +64,8 @@ export const typeDefs = `#graphql
     metaTitle: String
     metaDescription: String
     keywords: [String!]
+    readMinutes: Int
+    summaryPoints: [String!]
   }
 
   input BlogCategoryInput {

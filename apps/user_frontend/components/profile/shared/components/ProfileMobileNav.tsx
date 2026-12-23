@@ -11,7 +11,7 @@ export function ProfileMobileNav() {
       aria-label="My account"
       className="sticky top-20 z-30 flex border-b border-[#E1E8F5] bg-white lg:hidden"
     >
-      {PROFILE_NAV.map(({ label, href, icon: Icon }) => {
+      {PROFILE_NAV.map(({ short, href, icon: Icon }) => {
         const active = pathname.startsWith(href);
         return (
           <Link
@@ -25,7 +25,7 @@ export function ProfileMobileNav() {
             }`}
           >
             <Icon size={18} />
-            {label}
+            {short}
           </Link>
         );
       })}

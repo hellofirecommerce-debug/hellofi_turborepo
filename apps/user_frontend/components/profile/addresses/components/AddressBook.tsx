@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@apollo/client/react";
 import { MapPinPlus, Plus } from "lucide-react";
 import { GET_MY_ADDRESSES } from "../../../../lib/graphql/queries/checkout.queries";
@@ -8,7 +8,7 @@ import { AddressModal } from "../../../address/AddressModal";
 import { ListMessage } from "../../shared/components/ListMessage";
 import { AddressBookCard } from "./AddressBookCard";
 
-export function AddressBook() {
+export function AddressBook({ heading }: { heading: ReactNode }) {
   // null = closed, "new" = add, an address = edit
   const [editing, setEditing] = useState<Address | "new" | null>(null);
   const { data, error, refetch } = useQuery<{ getMyAddresses: Address[] }>(
@@ -20,11 +20,11 @@ export function AddressBook() {
   return (
     <section>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold text-hf-title">Address Book</h2>
+        {heading}
         <button
           type="button"
           onClick={() => setEditing("new")}
-          className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-sell-blue hover:underline"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold text-sell-blue hover:underline"
         >
           <Plus size={15} /> Add New Address
         </button>

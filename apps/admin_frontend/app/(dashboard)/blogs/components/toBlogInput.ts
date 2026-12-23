@@ -11,6 +11,11 @@ export const toBlogInput = (values: BlogFormValues) => ({
   metaTitle: values.metaTitle.trim() || null,
   metaDescription: values.metaDescription.trim() || null,
   keywords: splitList(values.keywords),
+  summaryPoints: values.summaryPoints
+    .split("\n")
+    .map((point) => point.trim())
+    .filter(Boolean),
+  readMinutes: values.readMinutes ? Number(values.readMinutes) : null,
 });
 
 /** saved blog → form values */
@@ -24,4 +29,6 @@ export const toBlogFormValues = (blog: Blog): BlogFormValues => ({
   metaTitle: blog.metaTitle ?? "",
   metaDescription: blog.metaDescription ?? "",
   keywords: blog.keywords.join(", "),
+  readMinutes: blog.readMinutes?.toString() ?? "",
+  summaryPoints: blog.summaryPoints.join("\n"),
 });

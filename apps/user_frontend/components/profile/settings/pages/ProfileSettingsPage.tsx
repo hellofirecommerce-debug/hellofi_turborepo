@@ -2,7 +2,7 @@
 // /profile/settings
 import { LogOut } from "lucide-react";
 import { useLogout } from "../../shared/hooks/useLogout";
-import { AddressBook } from "../components/AddressBook";
+import { AddressBook } from "../../addresses/components/AddressBook";
 import { PersonalInfoCard } from "../components/PersonalInfoCard";
 
 export function ProfileSettingsPage() {
@@ -11,7 +11,11 @@ export function ProfileSettingsPage() {
     <div className="flex flex-col gap-8">
       <h1 className="text-2xl font-semibold text-hf-title">Profile Settings</h1>
       <PersonalInfoCard />
-      <AddressBook />
+      <AddressBook
+        heading={
+          <h2 className="text-xl font-semibold text-hf-title">Address Book</h2>
+        }
+      />
       {/* desktop has Logout in the side menu */}
       <button
         type="button"

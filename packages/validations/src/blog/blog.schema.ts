@@ -34,7 +34,40 @@ export const blogSchema = z.object({
   metaTitle: optionalText(200),
   metaDescription: optionalText(500),
   keywords: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
+  // "Article Summary" box on the website
+  summaryPoints: z
+    .array(
+      z.string().trim().min(1).max(200, "Keep each summary point under 200 letters"),
+    )
+    .max(8, "Add 8 summary points at most")
+    .optional(),
+  // null = worked out from the length of the text
+  readMinutes: z
+    .number()
+    .int("Read time must be a whole number")
+    .min(1, "Read time must be at least 1 minute")
+    .max(120, "Read time can be 120 minutes at most")
+    .optional()
+    .nullable(),
+});
+
+// ── Website "Stories" page ──
+export const storiesInputSchema = z.object({
+  category: z.string().trim().max(200).nullish(),
+  search: z.string().trim().max(60).nullish(),
+  offset: z.number().int().min(0).nullish().transform((v) => v ?? 0),
+  limit: z.number().int().min(1).max(20).nullish().transform((v) => v ?? 9),
+});
+
+export const newsletterSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254, "Email is too long")
+    .email("Please enter a valid email"),
 });
 
 export type BlogCategoryInput = z.infer<typeof blogCategorySchema>;
 export type BlogInput = z.infer<typeof blogSchema>;
+export type StoriesInput = z.input<typeof storiesInputSchema>;

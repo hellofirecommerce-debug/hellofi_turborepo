@@ -38,6 +38,11 @@ const ON_NORMAL_TIMELINE: Prisma.SellingOrderWhereInput = {
 const IS_FINISHED: Prisma.SellingOrderWhereInput = {
   OR: [{ orderStatus: "COMPLETED" }, { isFullFilled: true }],
 };
+// only sell requests with a pickup / store visit booked; the rest are people who
+// just checked the price
+const IS_BOOKED: Prisma.SellingOrderWhereInput = {
+  OR: [{ orderStatus: { not: "AWAITING_ADDRESS" } }, { isFullFilled: true }],
+};
 const TAB_WHERE: Record<string, Prisma.SellingOrderWhereInput> = {
   ALL: {},
   ACTIVE: {
@@ -56,6 +61,10 @@ const TAB_WHERE: Record<string, Prisma.SellingOrderWhereInput> = {
   },
   CANCELLED: IS_CANCELLED,
 };
+
+// older orders without RAM were saved as "/ 256GB"
+const cleanVariant = (name: string | null) =>
+  name?.replace(/^\s*\/\s*/, "") || null;
 
 type StoredAnswer = {
   stepId?: string;
@@ -89,12 +98,12 @@ class UserSellingOrderService {
       include: { brand: true, category: true },
     });
 
-    let variantName = null;
+    let variantName: string | null = null;
     if (variantId) {
       const v = await prisma.sellingVariant.findUnique({
         where: { id: variantId },
       });
-      if (v) variantName = `${v.ram ?? ""} / ${v.storage}`.trim();
+      if (v) variantName = [v.ram, v.storage].filter(Boolean).join(" / ");
     }
 
     // 3. Save to Database
@@ -144,8 +153,7 @@ class UserSellingOrderService {
     const where: Prisma.SellingOrderWhereInput = {
       AND: [
         { userId },
-        // devices we could not give a price for are not sell requests
-        { totalAmount: { gt: 0 } },
+        IS_BOOKED,
         TAB_WHERE[filter]!,
         text
           ? {
@@ -192,9 +200,7 @@ class UserSellingOrderService {
           ? "CANCELLED"
           : finished
             ? "COMPLETED"
-            : o.orderStatus === "AWAITING_ADDRESS"
-              ? "NOT_CONFIRMED"
-              : "ACTIVE";
+            : "ACTIVE";
 
         return {
           id: o.id,
@@ -202,14 +208,12 @@ class UserSellingOrderService {
           createdAt: o.createdAt.toISOString(),
           productName: o.productName,
           productImage: o.productImage,
-          variantName: o.variantName,
+          variantName: cleanVariant(o.variantName),
           totalAmount: o.totalAmount,
           status,
           statusLabel: cancelled
             ? "Cancelled"
-            : status === "NOT_CONFIRMED"
-              ? "Pickup not booked"
-              : (last?.label ?? (finished ? "Completed" : "Confirmed")),
+            : (last?.label ?? (finished ? "Completed" : "Confirmed")),
           steps: template.map((s, i) => ({
             key: s.status,
             label: s.label,
@@ -256,6 +260,7 @@ class UserSellingOrderService {
 
     return {
       ...order,
+      variantName: cleanVariant(order.variantName),
       answers: await this.buildAnswers(order.selectedAnswers),
       createdAt: order.createdAt.toISOString(),
     };

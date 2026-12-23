@@ -49,7 +49,7 @@ export interface MySellingOrder {
   productImage?: string | null;
   variantName?: string | null;
   totalAmount: number;
-  status: "NOT_CONFIRMED" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+  status: "ACTIVE" | "COMPLETED" | "CANCELLED";
   statusLabel: string;
   steps: TrackingStep[];
   isDropToOffice: boolean;

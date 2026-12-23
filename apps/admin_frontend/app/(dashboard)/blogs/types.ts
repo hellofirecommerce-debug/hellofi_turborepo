@@ -19,6 +19,8 @@ export interface Blog {
   metaTitle?: string | null;
   metaDescription?: string | null;
   keywords: string[];
+  readMinutes?: number | null;
+  summaryPoints: string[];
   categories: { id: string; name: string }[];
   author?: { fName: string; lName: string } | null;
   rawHtmlContent?: string;
@@ -36,6 +38,10 @@ export interface BlogFormValues {
   metaTitle: string;
   metaDescription: string;
   keywords: string;
+  /** minutes as typed; "" = automatic */
+  readMinutes: string;
+  /** one point per line */
+  summaryPoints: string;
 }
 
 export const STATUS_OPTIONS: { value: BlogStatus; label: string }[] = [

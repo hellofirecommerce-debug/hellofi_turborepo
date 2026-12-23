@@ -22,6 +22,8 @@ export const BLOG_FIELDS = gql`
     metaTitle
     metaDescription
     keywords
+    readMinutes
+    summaryPoints
     categories {
       id
       name

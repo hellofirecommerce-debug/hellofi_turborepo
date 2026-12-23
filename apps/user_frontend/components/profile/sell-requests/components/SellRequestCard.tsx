@@ -11,7 +11,6 @@ import { StatusBadge } from "../../shared/components/StatusBadge";
 import { SELL_DEVICE_PATH } from "../constants";
 
 const TONE = {
-  NOT_CONFIRMED: "amber",
   ACTIVE: "amber",
   COMPLETED: "green",
   CANCELLED: "red",
@@ -108,13 +107,6 @@ function Actions({ order, onReschedule }: Props) {
   const invoiceUrl = toImageUrl(order.invoiceLink);
   const details = `/sell/orderDetails/${order.orderNo}`;
 
-  if (order.status === "NOT_CONFIRMED") {
-    return (
-      <Link href={`/sell/checkout/${order.orderNo}`} className={PRIMARY}>
-        Book Pickup
-      </Link>
-    );
-  }
   return (
     <>
       {order.canReschedule && (

@@ -13,6 +13,7 @@ import {
 } from "../../lib/utils/error";
 import { validateOrThrow } from "../../lib/utils/validateOrThrow";
 import { generateImageKey } from "../../lib/utils/imageKey";
+import { refreshStories } from "../../lib/redis/storyCache";
 import S3Service from "../common/s3.service";
 
 const BLOG_IMAGE_FOLDER = "images/blogs";
@@ -74,6 +75,8 @@ const toBlogData = (input: BlogInput) => ({
   metaDescription: input.metaDescription || null,
   keywords: input.keywords ?? [],
   imageUrls: extractBlogImageKeys(input.rawHtmlContent),
+  readMinutes: input.readMinutes ?? null,
+  summaryPoints: input.summaryPoints ?? [],
 });
 
 class AdminBlogService {
@@ -136,9 +139,10 @@ class AdminBlogService {
   async createBlog(payload: BlogInput, authorId?: string) {
     try {
       const input = validateOrThrow(blogSchema, payload);
-      return await prisma.blog.create({
+      const created = await prisma.blog.create({
         data: {
           ...toBlogData(input),
+          publishedAt: input.status === "PUBLISHED" ? new Date() : null,
           authorId: authorId ?? null,
           categories: {
             connect: (input.categoryIds ?? []).map((id) => ({ id })),
@@ -146,6 +150,8 @@ class AdminBlogService {
         },
         include: blogInclude,
       });
+      await refreshStories();
+      return created;
     } catch (error) {
       if (isUniqueError(error)) {
         return throwInputError("This slug is already used by another blog");
@@ -165,6 +171,9 @@ class AdminBlogService {
         where: { id },
         data: {
           ...data,
+          // set once: editing a live blog must not move it to the top
+          ...(data.status === "PUBLISHED" &&
+            !existing.publishedAt && { publishedAt: new Date() }),
           categories: {
             set: (input.categoryIds ?? []).map((categoryId) => ({
               id: categoryId,
@@ -173,6 +182,8 @@ class AdminBlogService {
         },
         include: blogInclude,
       });
+
+      await refreshStories();
 
       // images removed from the content → remove from S3 too
       const stillUsed = new Set(data.imageUrls);
@@ -193,6 +204,7 @@ class AdminBlogService {
       const blog = await prisma.blog.findUnique({ where: { id } });
       if (!blog) return throwNotFoundError("Blog not found");
       await prisma.blog.delete({ where: { id } });
+      await refreshStories();
       await deleteImagesQuietly(blog.imageUrls);
       return { id, message: "Blog deleted successfully" };
     } catch (error) {
@@ -224,15 +236,21 @@ class AdminBlogService {
       };
       const include = { _count: { select: { blogs: true } } };
 
-      if (!id) return await prisma.blogCategory.create({ data, include });
+      if (!id) {
+        const created = await prisma.blogCategory.create({ data, include });
+        await refreshStories();
+        return created;
+      }
 
       const existing = await prisma.blogCategory.findUnique({ where: { id } });
       if (!existing) return throwNotFoundError("Category not found");
-      return await prisma.blogCategory.update({
+      const updated = await prisma.blogCategory.update({
         where: { id },
         data,
         include,
       });
+      await refreshStories();
+      return updated;
     } catch (error) {
       if (isUniqueError(error)) {
         return throwInputError(
@@ -249,6 +267,7 @@ class AdminBlogService {
       if (!category) return throwNotFoundError("Category not found");
       // blogs stay; they are only removed from this category
       await prisma.blogCategory.delete({ where: { id } });
+      await refreshStories();
       return { id, message: "Category deleted successfully" };
     } catch (error) {
       return handleServiceError(error);

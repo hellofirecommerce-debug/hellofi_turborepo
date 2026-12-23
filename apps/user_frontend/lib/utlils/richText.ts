@@ -1,16 +1,18 @@
 // lib/utlils/richText.ts
 // Turns rich-text-editor HTML (admin BlockNote output) into a safe node tree.
 // Nothing is ever injected as raw HTML: only allow-listed tags survive, every
-// attribute except a vetted <a href> is dropped, and text is rendered by React
+// attribute except a vetted <a href> / <img src, alt> is dropped, and text is rendered by React
 // (so it is always escaped). <script>/<style>/etc. are removed with their content.
 
 export type RichNode =
   | { type: "text"; text: string }
-  | { type: "el"; tag: RichTag; href?: string; children: RichNode[] };
+  | { type: "img"; src: string; alt: string }
+  | { type: "el"; tag: RichTag; href?: string; id?: string; children: RichNode[] };
 
 export type RichTag =
   | "p" | "br" | "strong" | "em" | "u" | "s" | "code"
-  | "h1" | "h2" | "h3" | "h4" | "ul" | "ol" | "li" | "blockquote" | "a";
+  | "h1" | "h2" | "h3" | "h4" | "ul" | "ol" | "li" | "blockquote" | "a"
+  | "figure" | "figcaption" | "table" | "thead" | "tbody" | "tr" | "th" | "td";
 
 const TAG_ALIASES: Record<string, RichTag> = {
   p: "p", div: "p", br: "br",
@@ -21,6 +23,8 @@ const TAG_ALIASES: Record<string, RichTag> = {
   h1: "h1", h2: "h2", h3: "h3", h4: "h4", h5: "h4", h6: "h4",
   ul: "ul", ol: "ol", li: "li",
   blockquote: "blockquote", a: "a",
+  figure: "figure", figcaption: "figcaption",
+  table: "table", thead: "thead", tbody: "tbody", tr: "tr", th: "th", td: "td",
 };
 
 const VOID_TAGS = new Set(["br", "img", "hr", "input", "meta", "link", "source", "wbr"]);
@@ -47,10 +51,16 @@ export function decodeEntities(s: string) {
   });
 }
 
+function attribute(attrs: string, name: "href" | "src" | "alt") {
+  const m = attrs.match(
+    new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"),
+  );
+  return m ? decodeEntities(m[1] ?? m[2] ?? m[3] ?? "").trim() : undefined;
+}
+
 function safeHref(attrs: string): string | undefined {
-  const m = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-  if (!m) return undefined;
-  const raw = decodeEntities(m[1] ?? m[2] ?? m[3] ?? "").trim();
+  const raw = attribute(attrs, "href");
+  if (!raw) return undefined;
   // strip control chars / whitespace that browsers ignore inside schemes
   // eslint-disable-next-line no-control-regex -- intentional: defeats "java\tscript:" tricks
   const compact = raw.replace(/[\u0000- ]/g, "");
@@ -91,6 +101,14 @@ export function parseRichText(html: string | null | undefined): RichNode[] {
       continue;
     }
 
+    if (name === "img") {
+      const src = attribute(attrs, "src");
+      if (src && /^https?:\/\//i.test(src)) {
+        current().push({ type: "img", src, alt: attribute(attrs, "alt") ?? "" });
+      }
+      continue;
+    }
+
     const tag = TAG_ALIASES[name];
     if (!tag) continue; // unknown tag: drop the tag, keep its text
 
@@ -117,6 +135,70 @@ export function parseRichText(html: string | null | undefined): RichNode[] {
 
   return root;
 }
+
+export interface ArticleHeading {
+  id: string;
+  text: string;
+  level: 2 | 3;
+}
+
+const plainText = (nodes: RichNode[]): string =>
+  nodes
+    .map((n) =>
+      n.type === "text" ? n.text : n.type === "el" ? plainText(n.children) : "",
+    )
+    .join("");
+
+const hasImage = (nodes: RichNode[]): boolean =>
+  nodes.some((n) => n.type === "img" || (n.type === "el" && hasImage(n.children)));
+
+const hasTag = (nodes: RichNode[], tags: RichTag[]): boolean =>
+  nodes.some(
+    (n) => n.type === "el" && (tags.includes(n.tag) || hasTag(n.children, tags)),
+  );
+
+/** old blogs: blank paragraphs are removed, a paragraph with only a picture is a figure */
+const tidyParagraphs = (nodes: RichNode[]): RichNode[] =>
+  nodes.flatMap((n): RichNode[] => {
+    if (n.type !== "el") return [n];
+    if (n.tag !== "p" || plainText(n.children).trim()) {
+      return [{ ...n, children: tidyParagraphs(n.children) }];
+    }
+    return hasImage(n.children) ? [{ ...n, tag: "figure" as const }] : [];
+  });
+
+const HEADING_UP: Partial<Record<RichTag, RichTag>> = { h3: "h2", h4: "h3" };
+const raiseHeadings = (nodes: RichNode[]): RichNode[] =>
+  nodes.map((n) =>
+    n.type === "el"
+      ? { ...n, tag: HEADING_UP[n.tag] ?? n.tag, children: raiseHeadings(n.children) }
+      : n,
+  );
+
+/** parses a story and gives its headings an id, for the table of contents */
+export function parseArticle(html: string) {
+  let nodes = tidyParagraphs(parseRichText(html));
+  // most old blogs start at h3: their main headings become h2
+  if (!hasTag(nodes, ["h1", "h2"])) nodes = raiseHeadings(nodes);
+  const headings: ArticleHeading[] = [];
+  const walk = (list: RichNode[]) => {
+    for (const n of list) {
+      if (n.type !== "el") continue;
+      if (n.tag !== "h1" && n.tag !== "h2" && n.tag !== "h3") {
+        walk(n.children);
+        continue;
+      }
+      const text = plainText(n.children).replace(/\s+/g, " ").trim();
+      if (!text) continue;
+      n.id = `section-${headings.length + 1}`;
+      headings.push({ id: n.id, text, level: n.tag === "h3" ? 3 : 2 });
+    }
+  };
+  walk(nodes);
+  return { nodes, headings };
+}
+
+export const getArticleHeadings = (html: string) => parseArticle(html).headings;
 
 /** True when the string contains anything that looks like markup. */
 export function looksLikeHtml(s: string | null | undefined) {

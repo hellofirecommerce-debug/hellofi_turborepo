@@ -1591,9 +1591,22 @@ model Blog {
   authorId        String?
   author          User?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
   imageUrls       String[] // S3 keys of the images used in the content
+  readMinutes     Int? // null = worked out from the length of the text
+  summaryPoints   String[]       @default([]) // "Article Summary" box on the website
+  publishedAt     DateTime? // first time it was published
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
   @@index([status, createdAt])
+  @@index([status, publishedAt])
   @@map("blogs")
+}
+
+// emails from "Stay in the loop" on the Stories page
+model NewsletterSubscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  @@map("newsletter_subscribers")
 }
