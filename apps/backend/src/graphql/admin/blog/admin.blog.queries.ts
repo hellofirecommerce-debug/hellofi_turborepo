@@ -1,5 +1,5 @@
 export const queries = `#graphql
-  adminBlogs(status: BlogStatus): [Blog!]!
+  adminBlogs(filter: BlogFilterInput): BlogsResponse!
   adminBlog(id: ID!): Blog!
   adminBlogCategories: [BlogCategory!]!
 `;

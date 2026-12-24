@@ -10,6 +10,8 @@ import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
 import { TableCell } from "../../../components/table/TableCell";
+import { Pagination } from "../../../components/table/Pagination";
+import { SkeletonRow } from "../../../components/ui/SkeletonRow";
 import {
   RESET_SEO_TEMPLATE,
   SAVE_SEO_TEMPLATE,
@@ -33,6 +35,8 @@ export function DefaultFormats({
   canEdit,
   onSaved,
 }: Props) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [editing, setEditing] = useState<SeoTemplate | null>(null);
   const [resetting, setResetting] = useState<SeoTemplate | null>(null);
   const [texts, setTexts] = useState<SeoTextValues>({
@@ -100,17 +104,22 @@ export function DefaultFormats({
               {canEdit && <TableCell isHeader>Action</TableCell>}
             </TableHeader>
             <TableBody>
-              {templates.length === 0 && (
+              {loading &&
+                templates.length === 0 &&
+                Array.from({ length: pageSize }, (_, i) => (
+                  <SkeletonRow key={i} colSpan={canEdit ? 6 : 5} />
+                ))}
+              {!loading && templates.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={6}
                     className="py-12 text-center text-gray-400"
                   >
-                    {loading ? "Loading…" : "Could not load the formats"}
+                    Could not load the formats
                   </TableCell>
                 </TableRow>
               )}
-              {SEO_PAGE_TYPES.map((type) => {
+              {SEO_PAGE_TYPES.slice((page - 1) * pageSize, page * pageSize).map((type) => {
                 const template = templates.find((t) => t.pageType === type.key);
                 if (!template) return null;
                 return (
@@ -167,6 +176,16 @@ export function DefaultFormats({
           </Table>
         </div>
       </div>
+
+      {templates.length > 0 && (
+        <Pagination
+          currentPage={page}
+          totalItems={SEO_PAGE_TYPES.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
+      )}
 
       <Modal
         isOpen={!!editing}

@@ -39,9 +39,13 @@ export const BLOG_FIELDS = gql`
 
 export const GET_ADMIN_BLOGS = gql`
   ${BLOG_FIELDS}
-  query AdminBlogs($status: BlogStatus) {
-    adminBlogs(status: $status) {
-      ...BlogFields
+  query AdminBlogs($filter: BlogFilterInput) {
+    adminBlogs(filter: $filter) {
+      items {
+        ...BlogFields
+      }
+      total
+      totalPages
     }
   }
 `;

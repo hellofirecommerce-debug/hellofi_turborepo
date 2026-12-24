@@ -111,7 +111,7 @@ class AdminSeoService {
       const pageType = readPageType(input.pageType);
       const search = input.search?.trim() ?? "";
       const offset = Math.max(0, input.offset ?? 0);
-      const limit = Math.min(50, Math.max(1, input.limit ?? 20));
+      const limit = Math.min(100, Math.max(1, input.limit ?? 10));
 
       const { items, total } =
         input.customOnly || pageType === "BUY_FILTERS"

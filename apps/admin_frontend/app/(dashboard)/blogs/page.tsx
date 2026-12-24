@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -12,11 +12,16 @@ import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
 import { TableCell } from "../../../components/table/TableCell";
+import { SortableHeader } from "../../../components/table/SortableHeader";
+import { Pagination } from "../../../components/table/Pagination";
+import { SkeletonRow } from "../../../components/ui/SkeletonRow";
 import { GET_ADMIN_BLOGS } from "../../../lib/graphql/queries/blog.queries";
 import { DELETE_BLOG } from "../../../lib/graphql/mutations/blog.mutations";
 import {
   Blog,
+  BlogFilter,
   BlogStatus,
+  BlogsResponse,
   STATUS_BADGE,
   STATUS_OPTIONS,
   formatDate,
@@ -25,27 +30,62 @@ import {
 const iconButton =
   "h-8 w-8 border border-gray-200 text-gray-500 hover:border-[rgb(33,76,123)] hover:text-[rgb(33,76,123)] hover:bg-blue-50";
 
+const DEFAULT_FILTER: BlogFilter = {
+  page: 1,
+  pageSize: 10,
+  sortBy: "updatedAt",
+  sortOrder: "desc",
+};
+
 export default function BlogsPage() {
-  const [status, setStatus] = useListState<BlogStatus | "">("status", "");
-  const [search, setSearch] = useListState("search", "");
+  // kept when coming back from the edit page, reset from any other page
+  const [filter, setFilter] = useListState<BlogFilter>(
+    "filter",
+    DEFAULT_FILTER,
+  );
+  const [search, setSearch] = useState(filter.search ?? "");
   const [deleteBlog, setDeleteBlog] = useState<Blog | null>(null);
 
-  const { data, loading, refetch } = useQuery<{ adminBlogs: Blog[] }>(
-    GET_ADMIN_BLOGS,
-    { fetchPolicy: "cache-and-network" },
-  );
+  const { data, previousData, loading, refetch } = useQuery<{
+    adminBlogs: BlogsResponse;
+  }>(GET_ADMIN_BLOGS, {
+    variables: { filter },
+    fetchPolicy: "cache-and-network",
+  });
   const [removeBlog, { loading: deleting }] = useMutation(DELETE_BLOG);
 
-  const blogs = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return (data?.adminBlogs ?? []).filter(
-      (b) =>
-        (!status || b.status === status) &&
-        (!q ||
-          b.title.toLowerCase().includes(q) ||
-          b.slug.includes(q)),
+  // the old page stays visible while the next one loads
+  const response = (data ?? previousData)?.adminBlogs;
+  const blogs = response?.items ?? [];
+  const total = response?.total ?? 0;
+
+  // search a moment after the last letter
+  useEffect(() => {
+    const text = search.trim() || undefined;
+    if (text === filter.search) return;
+    const timer = setTimeout(
+      () => setFilter((prev) => ({ ...prev, search: text, page: 1 })),
+      300,
     );
-  }, [data, status, search]);
+    return () => clearTimeout(timer);
+  }, [search, filter.search, setFilter]);
+
+  // the last blog of the last page was deleted → go to the page before it
+  const lastPage = Math.max(1, data?.adminBlogs.totalPages ?? filter.page);
+  useEffect(() => {
+    if (filter.page > lastPage)
+      setFilter((prev) => ({ ...prev, page: lastPage }));
+  }, [filter.page, lastPage, setFilter]);
+
+  const handleSort = (key: string) =>
+    setFilter((prev) => ({
+      ...prev,
+      sortBy: key as BlogFilter["sortBy"],
+      sortOrder:
+        prev.sortBy === key && prev.sortOrder === "desc" ? "asc" : "desc",
+      page: 1,
+    }));
+  const currentSort = { key: filter.sortBy, dir: filter.sortOrder };
 
   const handleDelete = async () => {
     if (!deleteBlog) return;
@@ -68,7 +108,7 @@ export default function BlogsPage() {
           <div>
             <h2 className="text-base font-semibold text-gray-900">All Blogs</h2>
             <p className="mt-0.5 text-sm text-gray-500">
-              {data?.adminBlogs.length ?? 0} total blogs
+              {total} total blogs
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -81,8 +121,13 @@ export default function BlogsPage() {
               className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-gray-400 sm:w-64"
             />
             <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as BlogStatus | "")}
+              value={filter.status ?? ""}
+              onChange={(e) => {
+                const status = (e.target.value || undefined) as
+                  | BlogStatus
+                  | undefined;
+                setFilter((prev) => ({ ...prev, status, page: 1 }));
+              }}
               aria-label="Filter by status"
               className="h-10 cursor-pointer rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-gray-400"
             >
@@ -106,30 +151,39 @@ export default function BlogsPage() {
           <div className="min-w-[900px]">
             <Table>
               <TableHeader>
-                <TableCell isHeader>Title</TableCell>
+                <TableCell isHeader>
+                  <SortableHeader
+                    label="Title"
+                    sortKey="title"
+                    currentSort={currentSort}
+                    onSort={handleSort}
+                  />
+                </TableCell>
                 <TableCell isHeader>Status</TableCell>
                 <TableCell isHeader>Categories</TableCell>
                 <TableCell isHeader>Author</TableCell>
-                <TableCell isHeader>Updated</TableCell>
+                <TableCell isHeader>
+                  <SortableHeader
+                    label="Updated"
+                    sortKey="updatedAt"
+                    currentSort={currentSort}
+                    onSort={handleSort}
+                  />
+                </TableCell>
                 <TableCell isHeader>Action</TableCell>
               </TableHeader>
               <TableBody>
-                {loading && !data ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="py-12 text-center text-gray-400"
-                    >
-                      Loading blogs…
-                    </TableCell>
-                  </TableRow>
+                {loading && !response ? (
+                  Array.from({ length: filter.pageSize }, (_, i) => (
+                    <SkeletonRow key={i} colSpan={6} />
+                  ))
                 ) : blogs.length === 0 ? (
                   <TableRow>
                     <TableCell
                       colSpan={6}
                       className="py-12 text-center text-gray-400"
                     >
-                      {data?.adminBlogs.length
+                      {filter.search || filter.status
                         ? "No blogs match your search"
                         : "No blogs yet. Click Add Blog to write the first one."}
                     </TableCell>
@@ -192,6 +246,18 @@ export default function BlogsPage() {
             </Table>
           </div>
         </div>
+
+        {total > 0 && (
+          <Pagination
+            currentPage={filter.page}
+            totalItems={total}
+            pageSize={filter.pageSize}
+            onPageChange={(page) => setFilter((prev) => ({ ...prev, page }))}
+            onPageSizeChange={(pageSize) =>
+              setFilter((prev) => ({ ...prev, pageSize, page: 1 }))
+            }
+          />
+        )}
       </div>
 
       <ConfirmDialog

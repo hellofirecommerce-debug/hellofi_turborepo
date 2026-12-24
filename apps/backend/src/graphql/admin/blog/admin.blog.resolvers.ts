@@ -1,4 +1,6 @@
-import AdminBlogService from "../../../services/admin/admin.blog.service";
+import AdminBlogService, {
+  BlogFilter,
+} from "../../../services/admin/admin.blog.service";
 import AdminAuthService from "../../../services/auth/admin/admin.auth.service";
 import { GraphQLContext } from "../../../types";
 import { streamToBuffer } from "../../../lib/utils/streamToBuffer";
@@ -7,9 +9,9 @@ type Ctx = GraphQLContext;
 
 export const resolvers = {
   Query: {
-    adminBlogs: (_: unknown, args: { status?: string }, context: Ctx) => {
+    adminBlogs: (_: unknown, args: { filter?: BlogFilter }, context: Ctx) => {
       AdminAuthService.requireAdmin(context.req);
-      return AdminBlogService.getBlogs(args.status);
+      return AdminBlogService.getBlogs(args.filter);
     },
     adminBlog: (_: unknown, args: { id: string }, context: Ctx) => {
       AdminAuthService.requireAdmin(context.req);

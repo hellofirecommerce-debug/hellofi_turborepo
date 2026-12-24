@@ -15,6 +15,8 @@ import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
 import { TableCell } from "../../../components/table/TableCell";
+import { Pagination } from "../../../components/table/Pagination";
+import { SkeletonRow } from "../../../components/ui/SkeletonRow";
 import {
   GET_SEO_PAGES,
   GET_SEO_PAGE_BY_LINK,
@@ -26,7 +28,6 @@ import {
 import { SeoFields, SeoTextValues, findTextError } from "./SeoFields";
 import { SeoPageRow, SeoTemplate, toWordValues } from "./types";
 
-const PAGE_SIZE = 20;
 const iconButton =
   "h-8 w-8 border border-gray-200 text-gray-500 hover:border-[rgb(33,76,123)] hover:text-[rgb(33,76,123)] hover:bg-blue-50";
 const selectClass =
@@ -46,7 +47,8 @@ export function SinglePages({ templates, canEdit }: Props) {
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
   const [customOnly, setCustomOnly] = useState(false);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [link, setLink] = useState("");
 
   const [editing, setEditing] = useState<SeoPageRow | null>(null);
@@ -63,7 +65,7 @@ export function SinglePages({ templates, canEdit }: Props) {
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(typed.trim());
-      setPage(0);
+      setPage(1);
     }, 300);
     return () => clearTimeout(timer);
   }, [typed]);
@@ -76,8 +78,8 @@ export function SinglePages({ templates, canEdit }: Props) {
         pageType,
         search,
         customOnly,
-        offset: page * PAGE_SIZE,
-        limit: PAGE_SIZE,
+        offset: (page - 1) * pageSize,
+        limit: pageSize,
       },
     },
     fetchPolicy: "cache-and-network",
@@ -85,7 +87,14 @@ export function SinglePages({ templates, canEdit }: Props) {
   const result = (data ?? previousData)?.adminSeoPages;
   const rows = result?.items ?? [];
   const total = result?.total ?? 0;
-  const lastPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+
+  // the last row of the last page was reset (Only own text) → one page back
+  const loadedTotal = data?.adminSeoPages.total;
+  useEffect(() => {
+    if (loadedTotal === undefined) return;
+    const lastPage = Math.max(1, Math.ceil(loadedTotal / pageSize));
+    if (page > lastPage) setPage(lastPage);
+  }, [loadedTotal, page, pageSize]);
 
   const [findPage, { loading: finding }] = useLazyQuery<{
     adminSeoPageByLink: SeoPageRow;
@@ -119,7 +128,7 @@ export function SinglePages({ templates, canEdit }: Props) {
     }).catch(() => ({ data: undefined }));
     if (!found) return;
     setPageType(found.adminSeoPageByLink.pageType);
-    setPage(0);
+    setPage(1);
     setLink("");
     open(found.adminSeoPageByLink);
   };
@@ -184,7 +193,7 @@ export function SinglePages({ templates, canEdit }: Props) {
             value={pageType}
             onChange={(e) => {
               setPageType(e.target.value as SeoPageType);
-              setPage(0);
+              setPage(1);
             }}
             className={selectClass}
           >
@@ -206,7 +215,7 @@ export function SinglePages({ templates, canEdit }: Props) {
               checked={customOnly}
               onChange={(e) => {
                 setCustomOnly(e.target.checked);
-                setPage(0);
+                setPage(1);
               }}
             />
             Only own text
@@ -226,7 +235,12 @@ export function SinglePages({ templates, canEdit }: Props) {
               {canEdit && <TableCell isHeader>Action</TableCell>}
             </TableHeader>
             <TableBody>
-              {rows.length === 0 && (
+              {loading &&
+                !result &&
+                Array.from({ length: pageSize }, (_, i) => (
+                  <SkeletonRow key={i} colSpan={canEdit ? 6 : 5} />
+                ))}
+              {(result || !loading) && rows.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={6}
@@ -305,30 +319,15 @@ export function SinglePages({ templates, canEdit }: Props) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3 text-sm text-gray-500">
-        <span>{total} pages</span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </Button>
-          <span>
-            {page + 1} / {lastPage + 1}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= lastPage}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+      {total > 0 && (
+        <Pagination
+          currentPage={page}
+          totalItems={total}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
+      )}
 
       <Modal
         isOpen={!!editing}

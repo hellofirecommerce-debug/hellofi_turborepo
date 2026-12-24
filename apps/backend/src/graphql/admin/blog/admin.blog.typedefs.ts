@@ -44,6 +44,31 @@ export const typeDefs = `#graphql
     updatedAt: DateTime!
   }
 
+  # one page of the "All Blogs" table
+  type BlogsResponse {
+    items: [Blog!]!
+    total: Int!
+    page: Int!
+    pageSize: Int!
+    totalPages: Int!
+  }
+
+  enum BlogSortBy {
+    title
+    updatedAt
+  }
+
+  input BlogFilterInput {
+    status: BlogStatus
+    # title or slug
+    search: String
+    page: Int
+    pageSize: Int
+    sortBy: BlogSortBy
+    # "asc" or "desc"
+    sortOrder: String
+  }
+
   type BlogImageUpload {
     key: String!
     url: String!

@@ -28,6 +28,21 @@ export interface Blog {
   updatedAt: string;
 }
 
+export interface BlogFilter {
+  page: number;
+  pageSize: number;
+  search?: string;
+  status?: BlogStatus;
+  sortBy: "title" | "updatedAt";
+  sortOrder: "asc" | "desc";
+}
+
+export interface BlogsResponse {
+  items: Blog[];
+  total: number;
+  totalPages: number;
+}
+
 export interface BlogFormValues {
   title: string;
   slug: string;

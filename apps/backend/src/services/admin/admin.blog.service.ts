@@ -1,6 +1,7 @@
 import prisma from "@repo/db";
 import sharp from "sharp";
 import {
+  BLOG_STATUSES,
   BlogCategoryInput,
   BlogInput,
   blogCategorySchema,
@@ -19,6 +20,15 @@ import S3Service from "../common/s3.service";
 const BLOG_IMAGE_FOLDER = "images/blogs";
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB before compression
 const MAX_IMAGE_WIDTH = 1600;
+
+export interface BlogFilter {
+  status?: (typeof BLOG_STATUSES)[number] | null;
+  search?: string | null;
+  page?: number | null;
+  pageSize?: number | null;
+  sortBy?: "title" | "updatedAt" | null;
+  sortOrder?: string | null;
+}
 
 const blogInclude = {
   categories: { orderBy: { order: "asc" as const } },
@@ -111,13 +121,43 @@ class AdminBlogService {
   }
 
   // ── Blogs ───────────────────────────────────────────────────────────────
-  async getBlogs(status?: string) {
+  /** one page of the "All Blogs" table */
+  async getBlogs(filter: BlogFilter = {}) {
     try {
-      return await prisma.blog.findMany({
-        where: status ? { status: status as any } : {},
-        include: blogInclude,
-        orderBy: { updatedAt: "desc" },
-      });
+      const page = Math.max(1, filter.page ?? 1);
+      const pageSize = Math.min(100, Math.max(1, filter.pageSize ?? 10));
+      const search = filter.search?.trim();
+      const sortBy = filter.sortBy ?? "updatedAt";
+      const sortOrder = filter.sortOrder === "asc" ? "asc" : "desc";
+
+      const where = {
+        ...(filter.status && { status: filter.status }),
+        ...(search && {
+          OR: [
+            { title: { contains: search, mode: "insensitive" as const } },
+            { slug: { contains: search, mode: "insensitive" as const } },
+          ],
+        }),
+      };
+
+      const [items, total] = await Promise.all([
+        prisma.blog.findMany({
+          where,
+          include: blogInclude,
+          omit: { rawHtmlContent: true }, // long, not shown in the table
+          orderBy: [{ [sortBy]: sortOrder }, { id: "asc" }],
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
+        prisma.blog.count({ where }),
+      ]);
+      return {
+        items,
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      };
     } catch (error) {
       return handleServiceError(error);
     }
