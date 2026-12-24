@@ -13,6 +13,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: "HelloFi Admin",
   description: "HelloFi Admin Dashboard",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({

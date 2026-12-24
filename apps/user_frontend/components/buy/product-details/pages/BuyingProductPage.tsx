@@ -2,6 +2,8 @@
 import { notFound } from "next/navigation";
 import { getBuyingProductBySlug } from "../../../../lib/data/buyingProduct.data";
 import { PageBreadcrumb } from "../../../ui/PageBreadcrumb";
+import { JsonLd } from "../../../seo/JsonLd";
+import { productData } from "../../../../lib/seo/structuredData";
 import { ProductDetailsClient } from "../components/ProductDetailsClient";
 import { getCategoryListing } from "../../../../lib/utlils/buyProductUrl";
 
@@ -31,6 +33,9 @@ export async function BuyingProductPage({ productSlug, sku, h1 }: Props) {
 
   return (
     <div className="page-bg">
+      <JsonLd
+        data={productData(product, `${listing.path}/old-${product.slug}`, sku)}
+      />
       {/* pb leaves room for the fixed mobile purchase bar */}
       <div className="mx-auto max-w-7xl px-4 pt-4 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pb-12">
         <PageBreadcrumb items={crumbs} />

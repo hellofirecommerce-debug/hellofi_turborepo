@@ -25,4 +25,5 @@ export interface SeoPageRow {
 export const toWordValues = (words: SeoPageRow["words"]): SeoWordValues =>
   Object.fromEntries(words.map((w) => [w.word, w.value]));
 
+/** the customer website, only shown as text in the preview */
 export const SITE_URL = "https://hellofi.in";

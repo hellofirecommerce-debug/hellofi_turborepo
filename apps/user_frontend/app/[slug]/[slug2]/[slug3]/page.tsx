@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSellingProductBySeoName } from "../../../../lib/data/sellingProduct.data";
+import { toImageUrl } from "../../../../lib/utlils/image";
 import { getPageMetadata, getPageSeo } from "../../../../lib/data/seo.data";
 import {
   parseVariantSlug,
@@ -45,7 +46,11 @@ async function resolve(brandSlug: string, slug3: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, slug2, slug3 } = await params;
-  return getPageMetadata(`/${slug}/${slug2}/${slug3}`);
+  const result = await resolve(slug2, slug3);
+  return getPageMetadata(
+    `/${slug}/${slug2}/${slug3}`,
+    toImageUrl(result?.product.image),
+  );
 }
 
 export default async function Page({ params }: Props) {

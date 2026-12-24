@@ -2,6 +2,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import type { DocumentNode } from "graphql";
+import { buildMetadata } from "../seo/buildMetadata";
 import { GET_PAGE_SEO, GET_SEO_VERSION } from "../graphql/queries/seo.queries";
 
 export interface PageSeo {
@@ -103,15 +104,18 @@ export function listingSeoPath(path: string, searchParams: SearchParams) {
   return query.size ? `${path}?${query}` : path;
 }
 
-export async function getPageMetadata(path: string): Promise<Metadata> {
+/** image: picture shown when the link is shared */
+export async function getPageMetadata(
+  path: string,
+  image?: string | null,
+): Promise<Metadata> {
   const seo = await getPageSeo(path);
   if (!seo) return {};
-  const { metaTitle: title, metaDescription: description } = seo;
-  return {
-    title,
-    description,
-    alternates: { canonical: seo.path },
-    robots: seo.indexable ? undefined : { index: false, follow: true },
-    openGraph: { type: "website", title, description, url: seo.path },
-  };
+  return buildMetadata({
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    path: seo.path,
+    index: seo.indexable,
+    image,
+  });
 }

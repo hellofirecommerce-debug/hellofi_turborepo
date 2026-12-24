@@ -12,6 +12,8 @@ import { StoriesAndReviewsSection } from "../components/home/StoriesAndReviewsSe
 import { SEOContentSection } from "../components/home/SEOContentSection";
 import { fetchHomeVideoStories } from "../lib/data/video-reviews";
 import { HomeFAQSection } from "../components/home/HomeFAQSection";
+import { JsonLd } from "../components/seo/JsonLd";
+import { organizationData } from "../lib/seo/structuredData";
 import { getPageMetadata, getPageSeo } from "../lib/data/seo.data";
 
 export const generateMetadata = (): Promise<Metadata> => getPageMetadata("/");
@@ -24,6 +26,7 @@ export default async function HomePage() {
 
   return (
     <main className="pb-20 lg:pb-0">
+      <JsonLd data={organizationData()} />
       <HeroSection h1={seo?.h1} />
       <StatsBar />
       <TrendingSection />

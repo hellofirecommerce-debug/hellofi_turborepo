@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { ProductListingPage } from "../../../components/product-listing/pages/ProductListingPage";
 import { ModelSelectionPage } from "../../../components/sell/sell-model-selection/ModelSelectionPage";
 import { BuyingProductPage } from "../../../components/buy/product-details/pages/BuyingProductPage";
+import { getBuyingProductBySlug } from "../../../lib/data/buyingProduct.data";
+import { productImage } from "../../../lib/seo/structuredData";
+import { pickDefaultVariant } from "../../../lib/utlils/productDetails.utils";
 import { getBuyRoute, getSellRoute } from "../../../lib/constants/routes";
 import {
   getPageMetadata,
@@ -16,6 +19,14 @@ interface Props {
   searchParams: Promise<SearchParams>;
 }
 
+/** picture of a buy product page, for shared links */
+async function getShareImage(slug: string, slug2: string) {
+  if (!slug.startsWith("buy-used-") || !slug2.startsWith("old-")) return null;
+  const product = await getBuyingProductBySlug(slug2.replace(/^old-/, ""));
+  if (!product?.variants.length) return null;
+  return productImage(product, pickDefaultVariant(product.variants));
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -24,6 +35,7 @@ export async function generateMetadata({
   if (!getBuyRoute(slug) && !getSellRoute(slug)) return {};
   return getPageMetadata(
     listingSeoPath(`/${slug}/${slug2}`, await searchParams),
+    await getShareImage(slug, slug2),
   );
 }
 

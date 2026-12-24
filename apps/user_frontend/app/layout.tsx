@@ -6,6 +6,7 @@ import { BottomNav } from "../components/layout/BottomNav";
 import { Footer } from "../components/layout/Footer";
 import { SnapmintLoader } from "../components/layout/SnapmintLoader";
 import Providers from "./providers";
+import { IS_LIVE_SITE, SITE_URL } from "../lib/seo/site";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -15,8 +16,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  // canonical links always point to the main site, also from test.hellofi.in
-  metadataBase: new URL("https://hellofi.in"),
+  metadataBase: new URL(SITE_URL),
+  // the test site stays hidden from Google
+  robots: IS_LIVE_SITE ? undefined : { index: false, follow: false },
   title: "HelloFi — Buy. Sell. Exchange.",
   description:
     "India's Most Trusted Platform for Buying & Selling Pre-Owned Electronics.",
