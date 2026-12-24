@@ -36,9 +36,10 @@ import { CustomerReviews } from "./CustomerReviews";
 interface Props {
   product: BuyingProductDetail;
   initialSku?: string;
+  h1?: string;
 }
 
-export function ProductDetailsClient({ product, initialSku }: Props) {
+export function ProductDetailsClient({ product, initialSku, h1 }: Props) {
   const [variant, setVariant] = useState<BuyingVariantDetail>(() =>
     pickDefaultVariant(product.variants, initialSku),
   );
@@ -122,7 +123,7 @@ export function ProductDetailsClient({ product, initialSku }: Props) {
         {/* ── Right column ── */}
         <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-4">
           <div className="order-2 lg:order-none">
-            <ProductInfoCard productName={product.productName} variant={variant} />
+            <ProductInfoCard productName={product.productName} variant={variant} h1={h1} />
           </div>
           <div className="order-3 lg:order-none">
             <StockAlert inStock={inStock} available={available} />

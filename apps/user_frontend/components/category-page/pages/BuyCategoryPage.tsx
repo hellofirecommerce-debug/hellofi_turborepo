@@ -31,9 +31,10 @@ import { PlatformComparisonSection } from "../seperate-category/seo/PlatformComp
 interface Props {
   placement: string;
   category: string; // e.g. "mobile", "laptop", "tablet", "smartwatch"
+  h1?: string;
 }
 
-export function BuyCategoryPage({ placement, category }: Props) {
+export function BuyCategoryPage({ placement, category, h1 }: Props) {
   return (
     <div className="min-h-dvh flex flex-col gap-6 py-10">
       <div className="max-w-7xl mx-auto px-4 w-full">
@@ -91,7 +92,7 @@ export function BuyCategoryPage({ placement, category }: Props) {
       <CustomerReviewsSection />
       <BlogSection />
       <FAQSection faqs={buyingFAQs[category]} />
-      <PreownedIntroSection categorySlug={category} />
+      <PreownedIntroSection categorySlug={category} h1={h1} />
       <WhyBuyPreownedGrid categorySlug={category} />
       <CategorySeoContentSection categorySlug={category} />
       <BuyingGuideSection categorySlug={category} />

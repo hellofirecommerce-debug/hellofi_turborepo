@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSellingProductBySeoName } from "../../../../lib/data/sellingProduct.data";
+import { getPageMetadata, getPageSeo } from "../../../../lib/data/seo.data";
 import {
   parseVariantSlug,
   normalizeSize,
@@ -41,17 +43,16 @@ async function resolve(brandSlug: string, slug3: string) {
   return { type: "product" as const, product };
 }
 
-export async function generateMetadata({ params }: Props) {
-  const { slug2, slug3 } = await params;
-  const result = await resolve(slug2, slug3);
-  if (!result) return {};
-  return {};
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug, slug2, slug3 } = await params;
+  return getPageMetadata(`/${slug}/${slug2}/${slug3}`);
 }
 
 export default async function Page({ params }: Props) {
   const { slug, slug2, slug3 } = await params;
   const result = await resolve(slug2, slug3);
   if (!result) notFound();
+  const h1 = (await getPageSeo(`/${slug}/${slug2}/${slug3}`))?.h1;
 
   if (result.type === "variant") {
     return (
@@ -60,6 +61,7 @@ export default async function Page({ params }: Props) {
         brandSlug={slug2}
         product={result.product}
         variant={result.variant}
+        h1={h1}
       />
     );
   }
@@ -77,6 +79,7 @@ export default async function Page({ params }: Props) {
         brandSlug={slug2}
         product={result.product}
         variant={syntheticVariant}
+        h1={h1}
       />
     );
   }
@@ -86,6 +89,7 @@ export default async function Page({ params }: Props) {
       categorySlug={slug}
       brandSlug={slug2}
       product={result.product}
+      h1={h1}
     />
   );
 }

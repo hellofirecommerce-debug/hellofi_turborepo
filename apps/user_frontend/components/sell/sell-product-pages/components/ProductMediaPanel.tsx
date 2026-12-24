@@ -9,14 +9,15 @@ import { toImageUrl } from "../../../../lib/utlils/image";
 interface Props {
   image: string;
   alt: string;
-  productName: string;
+  /** H1 of the page */
+  heading: string;
   soldBadgeText?: string;
 }
 
 export function ProductMediaPanel({
   image,
   alt,
-  productName,
+  heading,
   soldBadgeText = "8+ sold this Week",
 }: Props) {
   const imageSrc = (toImageUrl(image) ?? "");
@@ -55,7 +56,7 @@ export function ProductMediaPanel({
         {/* Mobile Content - Centered */}
         <div className="mt-3 text-center">
           <h1 className="text-lg font-bold text-gray-900 leading-snug">
-            Sell {productName}
+            {heading}
           </h1>
 
           {/* Reverted to justify-items-center and mx-auto for centered layout */}

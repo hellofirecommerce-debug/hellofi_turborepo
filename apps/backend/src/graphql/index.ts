@@ -11,6 +11,7 @@ import { AdminSellingProduct } from "./admin/sellingProduct";
 import { AdminBuyingProduct } from "./admin/buyingProduct";
 import { AdminVideoReviews } from "./admin/video-review";
 import { AdminBlog } from "./admin/blog";
+import { AdminSeo } from "./admin/seo";
 import { AdminStaff } from "./admin/staff";
 import { protect, superAdminOnly } from "./admin/access";
 
@@ -36,6 +37,7 @@ import { UserCart } from "./user/cart";
 import { UserBuyingOrder } from "./user/buyingOrder";
 import { UserProfile } from "./user/profile";
 import { UserStory } from "./user/story";
+import { UserSeo } from "./user/seo";
 
 import { AdminAssessment } from "./admin/assessment";
 import { AdminCondition } from "./admin/condition";
@@ -67,6 +69,7 @@ async function createApolloGraphqlServer() {
     ${AdminBuyingProduct.queries}
     ${AdminVideoReviews.queries}
     ${AdminBlog.queries}
+    ${AdminSeo.queries}
     ${AdminStaff.queries}
     ${AdminAssessment.queries}
     ${AdminCondition.queries}
@@ -88,6 +91,7 @@ async function createApolloGraphqlServer() {
     ${UserBuyingOrder.queries}
     ${UserProfile.queries}
     ${UserStory.queries}
+    ${UserSeo.queries}
    } 
 
    type Mutation {
@@ -104,6 +108,7 @@ async function createApolloGraphqlServer() {
     ${AdminBuyingProduct.mutations}
     ${AdminVideoReviews.mutations}
     ${AdminBlog.mutations}
+    ${AdminSeo.mutations}
     ${AdminStaff.mutations}
     ${AdminAssessment.mutations}
     ${AdminCondition.mutations}
@@ -135,6 +140,7 @@ async function createApolloGraphqlServer() {
     ${AdminBuyingProduct.typeDefs}
     ${AdminVideoReviews.typeDefs}
     ${AdminBlog.typeDefs}
+    ${AdminSeo.typeDefs}
     ${AdminStaff.typeDefs}
     ${AdminAssessment.typeDefs}
     ${AdminCondition.typeDefs}
@@ -153,6 +159,7 @@ async function createApolloGraphqlServer() {
     ${UserBuyingOrder.typeDefs}
     ${UserProfile.typeDefs}
     ${UserStory.typeDefs}
+    ${UserSeo.typeDefs}
 
     # Common Category Typedefs
     ${CommonCategory.typedefs}
@@ -183,6 +190,7 @@ async function createApolloGraphqlServer() {
     SellingOrder: protect(AdminSellingOrder.resolvers, "SELLING_ORDERS"),
     BuyingProduct: protect(AdminBuyingProduct.resolvers, "BUYING_PRODUCTS"),
     Blog: protect(AdminBlog.resolvers, "BLOGS"),
+    Seo: protect(AdminSeo.resolvers, "SEO"),
     Assessment: protect(AdminAssessment.resolvers, "QUESTIONNAIRES"),
     Condition: protect(AdminCondition.resolvers, "QUESTIONNAIRES"),
     Option: protect(AdminOption.resolvers, "QUESTIONNAIRES"),
@@ -205,6 +213,7 @@ async function createApolloGraphqlServer() {
       ...A.BuyingProduct.Query,
       ...A.VideoReviews.Query,
       ...A.Blog.Query,
+      ...A.Seo.Query,
       ...A.Staff.Query,
       ...A.Assessment.Query,
       ...A.Condition.Query,
@@ -228,6 +237,7 @@ async function createApolloGraphqlServer() {
       ...UserBuyingOrder.resolvers.Query,
       ...UserProfile.resolvers.Query,
       ...UserStory.resolvers.Query,
+      ...UserSeo.resolvers.Query,
     },
 
     Mutation: {
@@ -243,6 +253,7 @@ async function createApolloGraphqlServer() {
       ...A.BuyingProduct.Mutation,
       ...A.VideoReviews.Mutation,
       ...A.Blog.Mutation,
+      ...A.Seo.Mutation,
       ...A.Staff.Mutation,
       ...A.Assessment.Mutation,
       ...A.Condition.Mutation,

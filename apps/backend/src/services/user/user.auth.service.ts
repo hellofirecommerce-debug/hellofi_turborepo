@@ -19,6 +19,7 @@ import {
   verifyOTPSchema,
   userRegistrationSchema,
   contactChangeSchema,
+  currentContactOtpSchema,
   confirmContactChangeSchema,
   CheckUserStatusInput,
   VerifyOTPInput,
@@ -28,6 +29,9 @@ import {
 const isStaging = process.env.NODE_ENV === "staging";
 const isDevelopment = process.env.NODE_ENV === "development";
 const STAGING_BYPASS_OTP = "4711";
+
+// after the OTP of the current number, how long the new number can be entered
+const CONTACT_CHANGE_MINUTES = 15;
 
 // Generic on purpose: don't reveal that the number belongs to an admin
 const NOT_ALLOWED_MESSAGE =
@@ -465,12 +469,16 @@ class UserAuthService {
   }
 
   // ── Change mobile number (logged-in customer) ──
-  // The OTP goes to the NEW number, so only its owner can move an account to it.
+  // Two OTPs: first the CURRENT number (so an open phone or stolen login is not
+  // enough to take the account), then the NEW number (so it really is theirs).
   private async contactChangeUser(userId: string, newContact: string) {
     const user = await prisma.user.findFirst({
       where: { id: userId, userType: UserType.USER },
     });
     if (!user?.contact) return throwAuthError("Please log in again.");
+    const verifiedAt = user.contactChangeVerifiedAt?.getTime() ?? 0;
+    if (Date.now() - verifiedAt > CONTACT_CHANGE_MINUTES * 60 * 1000)
+      return throwInputError("Please verify your current mobile number first");
     if (user.contact === newContact)
       return throwInputError("This is already your mobile number");
 
@@ -483,6 +491,65 @@ class UserAuthService {
         "This mobile number cannot be used. Please use a different number.",
       );
     return { id: user.id, contact: user.contact };
+  }
+
+  private async currentContact(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { contact: true, userType: true },
+    });
+    if (!user?.contact || !this.isCustomer(user))
+      return throwAuthError("Please log in again.");
+    return user.contact;
+  }
+
+  // 9a. Changing the number, step 1: OTP to the CURRENT number
+  async sendCurrentContactOTP(userId: string) {
+    try {
+      const contact = await this.currentContact(userId);
+      if (isStaging || isDevelopment) {
+        console.log(`💡 [BYPASS] Use OTP: ${STAGING_BYPASS_OTP}`);
+      } else {
+        const result = await OTPService.createOTP(contact, "contact-change");
+        if (!result.success) return throwInputError(result.message);
+      }
+      return { success: true, message: `OTP sent to +91 ${contact}` };
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
+  // 9b. Verify it → a new number can be entered for the next few minutes
+  async verifyCurrentContactOTP(userId: string, code: string) {
+    try {
+      const { otp } = validateOrThrow(currentContactOtpSchema, { otp: code });
+      const contact = await this.currentContact(userId);
+
+      const bypass =
+        (isStaging || isDevelopment) && otp === STAGING_BYPASS_OTP;
+      if (!bypass) {
+        const result = await OTPService.verifyOTP(
+          contact,
+          otp,
+          "contact-change",
+        );
+        if (!result.success) return throwInputError(result.message);
+      }
+
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          contactChangeVerifiedAt: new Date(),
+          // proven → earlier OTPs today must not block the OTP to the new number
+          // (repeating this is still limited by the daily verification limit)
+          dailyOtpAttempts: 0,
+          isOtpBlocked: false,
+        },
+      });
+      return { success: true, message: "Current number verified" };
+    } catch (error) {
+      handleServiceError(error);
+    }
   }
 
   // 10. Send the OTP to the new number
@@ -534,7 +601,15 @@ class UserAuthService {
 
       await prisma.user.update({
         where: { id: user.id },
-        data: { contact, contactVerified: true },
+        data: {
+          contact,
+          contactVerified: true,
+          contactChangeVerifiedAt: null, // the next change needs a new OTP
+          // both numbers were proven → the OTPs used here must not stop the
+          // customer from logging in with the new number today
+          dailyOtpAttempts: 0,
+          isOtpBlocked: false,
+        },
       });
       return { success: true, message: "Mobile number updated" };
     } catch (error) {

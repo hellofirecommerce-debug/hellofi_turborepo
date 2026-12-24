@@ -19,9 +19,10 @@ import { KeyFeaturesSection } from "../KeyFeaturesSection";
 interface Props {
   placement: string;
   categorySlug?: string;
+  h1?: string;
 }
 
-export function BuyGadgetsPage({ placement, categorySlug }: Props) {
+export function BuyGadgetsPage({ placement, categorySlug, h1 }: Props) {
   return (
     <div className="min-h-dvh flex flex-col gap-6 py-10">
       <div className="max-w-7xl mx-auto px-4 w-full">
@@ -68,7 +69,7 @@ export function BuyGadgetsPage({ placement, categorySlug }: Props) {
       <CustomerReviewsSection />
       <BlogSection />
       <FAQSection faqs={preownedFAQs} />
-      <CertifiedPreownedSection />
+      <CertifiedPreownedSection h1={h1} />
       <KeyFeaturesSection />
     </div>
   );

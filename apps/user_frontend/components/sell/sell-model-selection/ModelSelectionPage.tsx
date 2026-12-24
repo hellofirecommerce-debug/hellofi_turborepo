@@ -7,10 +7,15 @@ import { MotionProvider, Reveal } from "@repo/ui";
 interface Props {
   categorySlug: string;
   brandSlug: string;
+  /** H1 */
   title: string;
 }
 
-export async function ModelSelectionPage({ categorySlug, brandSlug }: Props) {
+export async function ModelSelectionPage({
+  categorySlug,
+  brandSlug,
+  title,
+}: Props) {
   const [series, firstPage] = await Promise.all([
     getSeriesByBrandSeoName(brandSlug, categorySlug),
     getSellingProductsByBrand(brandSlug, categorySlug, 0, 10),
@@ -28,7 +33,7 @@ export async function ModelSelectionPage({ categorySlug, brandSlug }: Props) {
 
           <Reveal y={8} delay={0.06}>
             <h1 className="text-xl sm:text-2xl font-bold text-primary mb-6">
-              Select Your {brandSlug} Model
+              {title}
             </h1>
           </Reveal>
 

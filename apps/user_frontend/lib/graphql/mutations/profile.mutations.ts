@@ -14,6 +14,24 @@ export const UPDATE_MY_PROFILE = gql`
   }
 `;
 
+export const SEND_CURRENT_CONTACT_OTP = gql`
+  mutation SendCurrentContactOTP {
+    sendCurrentContactOTP {
+      success
+      message
+    }
+  }
+`;
+
+export const VERIFY_CURRENT_CONTACT_OTP = gql`
+  mutation VerifyCurrentContactOTP($otp: String!) {
+    verifyCurrentContactOTP(otp: $otp) {
+      success
+      message
+    }
+  }
+`;
+
 export const SEND_CONTACT_CHANGE_OTP = gql`
   mutation SendContactChangeOTP($contact: String!) {
     sendContactChangeOTP(contact: $contact) {

@@ -21,6 +21,9 @@ export const updateProfileSchema = z.object({
 
 export const contactChangeSchema = z.object({ contact: contactSchema });
 
+// OTP of the current number, asked before a new number can be entered
+export const currentContactOtpSchema = z.object({ otp: otpSchema });
+
 export const confirmContactChangeSchema = z.object({
   contact: contactSchema,
   otp: otpSchema,

@@ -16,3 +16,4 @@ export * from "./buyingOrder/buyingOrder.schema";
 export * from "./blog/blog.schema";
 export * from "./staff/staff.schema";
 export * from "./profile/profile.schema";
+export * from "./seo/seo.schema";

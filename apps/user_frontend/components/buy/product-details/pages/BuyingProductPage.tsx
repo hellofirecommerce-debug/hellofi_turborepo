@@ -8,9 +8,11 @@ import { getCategoryListing } from "../../../../lib/utlils/buyProductUrl";
 interface Props {
   productSlug: string;
   sku?: string;
+  /** H1 format from the admin panel */
+  h1?: string;
 }
 
-export async function BuyingProductPage({ productSlug, sku }: Props) {
+export async function BuyingProductPage({ productSlug, sku, h1 }: Props) {
   // cached for 5 minutes (see lib/data/buyingProduct.data.ts)
   const product = await getBuyingProductBySlug(productSlug);
   if (!product || product.variants.length === 0) notFound();
@@ -33,7 +35,7 @@ export async function BuyingProductPage({ productSlug, sku }: Props) {
       <div className="mx-auto max-w-7xl px-4 pt-4 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pb-12">
         <PageBreadcrumb items={crumbs} />
         <div className="mt-3 sm:mt-4">
-          <ProductDetailsClient product={product} initialSku={sku} />
+          <ProductDetailsClient product={product} initialSku={sku} h1={h1} />
         </div>
       </div>
     </div>

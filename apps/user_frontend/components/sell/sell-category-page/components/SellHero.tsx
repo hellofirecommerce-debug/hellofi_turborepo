@@ -86,13 +86,18 @@ const fadeUp = (delay = 0) => ({
 
 interface Props {
   categorySlug: string;
+  /** from the admin panel; shown above the slogan */
+  h1?: string;
 }
 
-export function SellHero({ categorySlug }: Props) {
+export function SellHero({ categorySlug, h1 }: Props) {
   const [query, setQuery] = useState("");
   const content = SELL_HERO_CONTENT[categorySlug];
 
   if (!content) return null;
+
+  // only one H1 per page: the slogan is it only when there is no other
+  const Slogan = h1 ? motion.p : motion.h1;
 
   const handleSearch = () => {
     // TODO: route to model search / quote flow with `query`
@@ -134,9 +139,18 @@ export function SellHero({ categorySlug }: Props) {
                 Trusted by 80,000+ sellers across India
               </motion.span>
 
-              <motion.h1
+              {h1 && (
+                <motion.h1
+                  {...fadeUp(0.05)}
+                  className="mt-5 text-base sm:text-lg font-semibold text-gray-600"
+                >
+                  {h1}
+                </motion.h1>
+              )}
+
+              <Slogan
                 {...fadeUp(0.1)}
-                className="mt-5 text-4xl sm:text-5xl lg:text-4xl xl:text-6xl font-extrabold text-gray-900 leading-[1.05] tracking-tight"
+                className={`${h1 ? "mt-2" : "mt-5"} text-4xl sm:text-5xl lg:text-4xl xl:text-6xl font-extrabold text-gray-900 leading-[1.05] tracking-tight`}
               >
                 <span className="whitespace-nowrap">{content.title1}</span>
                 <br />
@@ -169,7 +183,7 @@ export function SellHero({ categorySlug }: Props) {
                     />
                   </svg>
                 </span>
-              </motion.h1>
+              </Slogan>
 
               <motion.p
                 {...fadeUp(0.25)}

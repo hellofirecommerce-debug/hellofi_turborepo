@@ -1,18 +1,44 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductListingPage } from "../../../components/product-listing/pages/ProductListingPage";
 import { ModelSelectionPage } from "../../../components/sell/sell-model-selection/ModelSelectionPage";
 import { BuyingProductPage } from "../../../components/buy/product-details/pages/BuyingProductPage";
 import { getBuyRoute, getSellRoute } from "../../../lib/constants/routes";
+import {
+  getPageMetadata,
+  getPageSeo,
+  listingSeoPath,
+  type SearchParams,
+} from "../../../lib/data/seo.data";
+
+interface Props {
+  params: Promise<{ slug: string; slug2: string }>;
+  searchParams: Promise<SearchParams>;
+}
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
+  const { slug, slug2 } = await params;
+  if (!getBuyRoute(slug) && !getSellRoute(slug)) return {};
+  return getPageMetadata(
+    listingSeoPath(`/${slug}/${slug2}`, await searchParams),
+  );
+}
 
 export default async function DynamicSecondLevelRoute({
   params,
   searchParams,
-}: {
-  params: Promise<{ slug: string; slug2: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: Props) {
   const { slug, slug2 } = await params;
   const resolvedSearchParams = await searchParams;
+  const loadH1 = async () =>
+    (
+      await getPageSeo(
+        listingSeoPath(`/${slug}/${slug2}`, resolvedSearchParams),
+      )
+    )?.h1;
 
   // ── Buy flow: /buy-used-<category>/<something> ──
   if (slug.startsWith("buy-used-")) {
@@ -26,14 +52,20 @@ export default async function DynamicSecondLevelRoute({
         typeof resolvedSearchParams.sku === "string"
           ? resolvedSearchParams.sku
           : undefined;
-      return <BuyingProductPage productSlug={productSlug} sku={sku} />;
+      return (
+        <BuyingProductPage
+          productSlug={productSlug}
+          sku={sku}
+          h1={await loadH1()}
+        />
+      );
     }
 
     // otherwise (brand etc.) → product listing
     return (
       <ProductListingPage
         categorySlug={info.category ?? undefined}
-        title={info.title}
+        title={(await loadH1()) ?? info.title}
         searchParams={resolvedSearchParams}
       />
     );
@@ -48,7 +80,7 @@ export default async function DynamicSecondLevelRoute({
       <ModelSelectionPage
         categorySlug={info.category}
         brandSlug={slug2}
-        title={info.modelTitle}
+        title={(await loadH1()) ?? info.modelTitle}
       />
     );
   }

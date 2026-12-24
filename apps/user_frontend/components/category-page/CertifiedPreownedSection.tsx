@@ -78,7 +78,7 @@ const HOW_IT_WORKS = [
   },
 ];
 
-export function CertifiedPreownedSection() {
+export function CertifiedPreownedSection({ h1 }: { h1?: string }) {
   return (
     <section className="relative w-full overflow-hidden pt-10 sm:pt-14 lg:pt-16 pb-24 sm:pb-28 lg:pb-32 bg-[#0B2D8F]">
       {/* decorative circle — top right */}
@@ -94,7 +94,7 @@ export function CertifiedPreownedSection() {
 
           {/* heading */}
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight mb-3 sm:mb-4">
-            Buy Certified Preowned Phones, Laptops &amp; Gadgets Online
+            {h1 ?? "Buy Certified Preowned Phones, Laptops & Gadgets Online"}
           </h1>
 
           {/* description */}

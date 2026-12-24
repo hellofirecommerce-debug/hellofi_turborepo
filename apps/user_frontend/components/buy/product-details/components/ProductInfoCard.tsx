@@ -1,6 +1,7 @@
 import { BadgeCheck, Star, Users } from "lucide-react";
 import type { BuyingVariantDetail } from "../../../../lib/types/buying/buyingProductDetails.types";
 import { CONDITION_META, WARRANTY_META } from "../../../../lib/constants/buying";
+import { productHeading } from "../../../../lib/utlils/productHeading";
 import { formatINR } from "../../../../lib/utlils/format";
 import { calculateDiscount } from "../../../../lib/utlils/calculateDiscount";
 import { REVIEW_SUMMARY } from "../../../../lib/content/product-details/productDetails.content";
@@ -9,14 +10,19 @@ import { RazorpayAffordabilityWidget } from "./RazorpayAffordabilityWidget";
 interface Props {
   productName: string;
   variant: BuyingVariantDetail;
+  h1?: string;
 }
 
-export function ProductInfoCard({ productName, variant }: Props) {
+export function ProductInfoCard({ productName, variant, h1 }: Props) {
   const { savings, discountPercent: percent } = calculateDiscount(variant.mrp, variant.price);
   const condition = CONDITION_META[variant.condition];
   const warranty = WARRANTY_META[variant.warrantyType];
 
-  const title = variant.storage ? `${productName} / ${variant.storage}` : productName;
+  const title = h1
+    ? productHeading(h1, productName, variant)
+    : variant.storage
+      ? `${productName} / ${variant.storage}`
+      : productName;
   const subtitle =
     variant.variantSubtitle ||
     [variant.color, variant.storage, condition?.label].filter(Boolean).join(" • ");

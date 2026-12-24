@@ -2,9 +2,10 @@ import { preownedIntroContent } from "../../../../lib/content/intro/preownedIntr
 
 interface Props {
   categorySlug: string;
+  h1?: string;
 }
 
-export function PreownedIntroSection({ categorySlug }: Props) {
+export function PreownedIntroSection({ categorySlug, h1 }: Props) {
   const content = preownedIntroContent[categorySlug];
 
   if (!content) return null;
@@ -12,7 +13,7 @@ export function PreownedIntroSection({ categorySlug }: Props) {
   return (
     <div className="max-w-7xl mx-auto px-4 w-full py-8 sm:py-10">
       <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-black leading-tight mb-4 sm:mb-5 text-left">
-        {content.title}
+        {h1 ?? content.title}
       </h1>
 
       <div className="flex flex-col gap-3 sm:gap-4">

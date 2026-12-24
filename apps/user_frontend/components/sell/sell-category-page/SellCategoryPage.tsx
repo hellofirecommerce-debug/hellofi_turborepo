@@ -14,12 +14,13 @@ import { SellSEOContent } from "./components/SellSEOContent";
 interface Props {
   placement: string;
   category: string;
+  h1?: string;
 }
 
-export function SellCategoryPage({ placement, category }: Props) {
+export function SellCategoryPage({ category, h1 }: Props) {
   return (
     <div className="page-bg min-h-dvh flex flex-col">
-      <SellHero categorySlug={category} />
+      <SellHero categorySlug={category} h1={h1} />
 
       <SellPopularBrands categorySlug={category} />
       <SellStats />

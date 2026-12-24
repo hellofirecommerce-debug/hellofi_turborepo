@@ -16,9 +16,16 @@ interface Props {
   categorySlug: string;
   brandSlug: string;
   product: SellingProductDetail;
+  h1?: string;
 }
 
-export function SellProductPage({ categorySlug, brandSlug, product }: Props) {
+export function SellProductPage({
+  categorySlug,
+  brandSlug,
+  product,
+  h1,
+}: Props) {
+  const heading = h1 ?? `Sell ${product.productName}`;
   const needsRam = !product.isConstantRam;
   const allPrices = product.variants.map((v) => v.productPrice);
   const minPrice = Math.min(...allPrices);
@@ -64,7 +71,7 @@ export function SellProductPage({ categorySlug, brandSlug, product }: Props) {
                   <ProductMediaPanel
                     image={product.image}
                     alt={product.productName}
-                    productName={product.productName}
+                    heading={heading}
                   />
                 </div>
 
@@ -73,9 +80,10 @@ export function SellProductPage({ categorySlug, brandSlug, product }: Props) {
                       sm (640px) — matches ProductMediaPanel's own mobile
                       view, which already renders its own title below md. */}
                   <div className="hidden md:block">
-                    <h1 className="text-2xl font-bold text-gray-900">
-                      Sell {product.productName}
-                    </h1>
+                    {/* the H1 is the mobile title in ProductMediaPanel */}
+                    <p className="text-2xl font-bold text-gray-900">
+                      {heading}
+                    </p>
                     <p className="mt-1 text-sm text-gray-500">
                       Get Upto {formattedMaxPrice} with Free Doorstep Pickup and
                       Instant Payment.

@@ -121,6 +121,9 @@ model User {
   lastVerificationDate         DateTime?
   isVerificationBlocked        Boolean   @default(false)
 
+  // changing the mobile number: when the OTP of the CURRENT number was verified
+  contactChangeVerifiedAt DateTime?
+
   // ── Admin panel staff (userType ADMIN) ──
   username    String?  @unique // login name for staff without email
   designation String? // e.g. "Blog Writer", "Inventory Manager"
@@ -1609,4 +1612,36 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 
   @@map("newsletter_subscribers")
+}
+
+// ─────────────────────────────────────────────────────────────
+// SEO (page types and built-in texts: packages/validations/src/seo)
+// ─────────────────────────────────────────────────────────────
+
+// default text of a kind of page; no row = the built-in text is used
+model SeoTemplate {
+  pageType        String   @id
+  metaTitle       String
+  metaDescription String
+  h1              String
+  indexable       Boolean
+  updatedAt       DateTime @updatedAt
+
+  @@map("seo_templates")
+}
+
+// own text of one page; empty field = the default text is used
+model SeoPage {
+  path            String   @id // e.g. "/buy-used-gadgets/products?brand=apple"
+  pageType        String
+  label           String
+  metaTitle       String?
+  metaDescription String?
+  h1              String?
+  indexable       Boolean?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([pageType, updatedAt])
+  @@map("seo_pages")
 }

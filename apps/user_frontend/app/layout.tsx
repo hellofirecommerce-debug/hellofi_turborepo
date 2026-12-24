@@ -15,6 +15,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  // canonical links always point to the main site, also from test.hellofi.in
+  metadataBase: new URL("https://hellofi.in"),
   title: "HelloFi — Buy. Sell. Exchange.",
   description:
     "India's Most Trusted Platform for Buying & Selling Pre-Owned Electronics.",

@@ -384,6 +384,7 @@ class UserBuyingProductService {
         brandCondition = {
           OR: [
             { brand: { name: { in: filter.brands, mode: "insensitive" } } },
+            { brand: { seoName: { in: filter.brands } } },
             { manualBrand: { in: filter.brands, mode: "insensitive" } },
           ],
         };

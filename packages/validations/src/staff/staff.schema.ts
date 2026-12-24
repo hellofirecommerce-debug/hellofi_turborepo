@@ -15,6 +15,7 @@ export const ADMIN_MODULES = [
   { key: "INVENTORY", label: "Inventory & Invoices" },
   { key: "BANNERS", label: "Banners & Video Reviews" },
   { key: "BLOGS", label: "Blogs" },
+  { key: "SEO", label: "SEO (titles, descriptions, H1)" },
 ] as const;
 
 export type AdminModule = (typeof ADMIN_MODULES)[number]["key"];

@@ -16,6 +16,7 @@ import {
   Play,
   ClipboardList, // 👈 Added this icon
   Newspaper,
+  Search,
   Users,
 } from "lucide-react";
 import { SidebarLogo } from "./SidebarLogo";
@@ -111,6 +112,11 @@ const navItems: NavItem[] = [
       { name: "Add Blog", path: "/blogs/create" },
       { name: "Categories", path: "/blogs/categories" },
     ],
+  },
+  {
+    icon: <Search size={20} />,
+    name: "SEO",
+    path: "/seo",
   },
   {
     icon: <ShoppingCart size={20} />,

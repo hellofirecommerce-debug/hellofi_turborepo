@@ -19,6 +19,7 @@ interface Props {
   brandSlug: string;
   product: SellingProductDetail;
   variant: SellingVariantItem;
+  h1?: string;
 }
 
 export function SellVariantPage({
@@ -26,6 +27,7 @@ export function SellVariantPage({
   brandSlug,
   product,
   variant,
+  h1,
 }: Props) {
   const needsRam = !product.isConstantRam;
   const ram = variant.ram ?? (product.isConstantRam ? product.ram : null);
@@ -36,6 +38,7 @@ export function SellVariantPage({
     ram || variant.storage
       ? `${product.productName} (${[ram, variant.storage].filter(Boolean).join("/")})`
       : product.productName;
+  const heading = h1 ?? `Sell ${title}`;
   const formattedPrice = `₹${Math.round(variant.productPrice).toLocaleString("en-IN")}`;
 
   const otherVariants = product.variants
@@ -95,15 +98,16 @@ export function SellVariantPage({
                   <ProductMediaPanel
                     image={product.image}
                     alt={title}
-                    productName={title}
+                    heading={heading}
                   />
                 </div>
 
                 <div className="md:pl-5 lg:pr-5">
                   <div className="hidden md:block">
-                    <h1 className="text-2xl font-bold text-gray-900">
-                      Sell {title}
-                    </h1>
+                    {/* the H1 is the mobile title in ProductMediaPanel */}
+                    <p className="text-2xl font-bold text-gray-900">
+                      {heading}
+                    </p>
                     <p className="mt-1 text-sm text-gray-500">
                       Get {formattedPrice} with Free Doorstep Pickup and Instant
                       Payment.

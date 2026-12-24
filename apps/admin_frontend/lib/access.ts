@@ -70,6 +70,8 @@ const RULES: Rule[] = [
   { prefix: "/blogs", module: "BLOGS", level: "VIEW" },
   { prefix: "/blogs/create", module: "BLOGS", level: "MANAGE" },
   { prefix: "/blogs/edit", module: "BLOGS", level: "MANAGE" },
+
+  { prefix: "/seo", module: "SEO", level: "VIEW" },
 ];
 
 const matches = (path: string, prefix: string) =>
