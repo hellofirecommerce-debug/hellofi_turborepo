@@ -63,6 +63,20 @@ const buySectionOf = (categorySeoName: string): BuySection =>
   BUY_SECTIONS.find((s) => s.category === categorySeoName) ?? BUY_SECTIONS[0];
 
 // ── What each kind of page looks like ──
+export const HOME_TARGET: SeoTarget = {
+  path: "/",
+  pageType: "HOME",
+  label: "Home page",
+  words: {},
+};
+
+export const STORIES_TARGET: SeoTarget = {
+  path: "/stories",
+  pageType: "STORIES",
+  label: "Stories list",
+  words: {},
+};
+
 export const sellCategoryTarget = (section: SellSection): SeoTarget => ({
   path: sellPath(section),
   pageType: "SELL_CATEGORY",
@@ -267,6 +281,10 @@ export async function findSeoTarget(link: string): Promise<SeoTarget | null> {
   if (!address) return null;
 
   switch (address.kind) {
+    case "home":
+      return HOME_TARGET;
+    case "stories":
+      return STORIES_TARGET;
     case "sellCategory":
       return sellCategoryTarget(address.section);
     case "buyCategory":

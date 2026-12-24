@@ -56,6 +56,8 @@ const FILTERS = [
 type Filters = Partial<Record<(typeof FILTERS)[number], string[]>>;
 
 export type SeoAddress =
+  | { kind: "home" }
+  | { kind: "stories" }
   | { kind: "sellCategory"; section: SellSection }
   | { kind: "sellBrand"; section: SellSection; brand: string }
   | { kind: "sellProduct"; brand: string; slug: string }
@@ -80,7 +82,9 @@ const readFilters = (params: URLSearchParams): Filters => {
   return filters;
 };
 
-/** a full link or just the path → which page it is; null = not a buy/sell page */
+const OUR_HOST = /^((.+\.)?hellofi\.in|localhost)$/;
+
+/** a full link or just the path → which page it is; null = not one of our SEO pages */
 export function parseSeoAddress(link: string): SeoAddress | null {
   let url: URL;
   let parts: string[];
@@ -91,7 +95,10 @@ export function parseSeoAddress(link: string): SeoAddress | null {
     return null;
   }
   const [first = "", second, third] = parts;
-  if (parts.length > 3) return null;
+  if (!OUR_HOST.test(url.hostname) || parts.length > 3) return null;
+  if (!first) return { kind: "home" };
+  // single stories have their own texts in Blogs
+  if (first === "stories") return second ? null : { kind: "stories" };
 
   if (first.startsWith("buy-used-")) {
     const section = BUY_SECTIONS.find((s) => first === `buy-used-${s.key}`);

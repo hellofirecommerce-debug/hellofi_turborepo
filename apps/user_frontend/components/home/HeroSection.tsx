@@ -6,7 +6,8 @@ import { Button } from "@repo/ui";
 import { HeroImages } from "./HeroImages";
 import { TrustBadges } from "./TrustBadges";
 
-export function HeroSection() {
+/** h1: written in the admin panel (SEO) */
+export function HeroSection({ h1 }: { h1?: string }) {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 lg:pt-16 lg:pb-10">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
@@ -27,17 +28,17 @@ export function HeroSection() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          {/* Tagline pill */}
-          <motion.p
+          {/* Tagline pill = the H1 of the page */}
+          <motion.h1
             className="w-fit max-w-full self-start mb-5 rounded-full border border-hero-pill-border bg-hero-pill-bg px-4 py-1.5 sm:px-5 sm:py-2 lg:px-4 xl:px-5 text-center text-[13px] sm:text-sm lg:text-[13px] xl:text-base font-semibold leading-snug text-hero-pill-text shadow-[0_4px_14px_rgba(91,63,214,0.12)]"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
           >
-            #1 Platform to Buy &amp; Sell Preowned Gadgets
-          </motion.p>
+            {h1 ?? "#1 Platform to Buy & Sell Preowned Gadgets"}
+          </motion.h1>
 
-          <motion.h1
+          <motion.p
             className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#1a1a2e] leading-tight mb-5"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -46,7 +47,7 @@ export function HeroSection() {
             Buy. Sell.
             <br />
             Exchange.
-          </motion.h1>
+          </motion.p>
 
           <motion.p
             className="text-sm sm:text-base text-gray-500 leading-relaxed mb-8"

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroSection } from "../components/home/HeroSection";
 import { StatsBar } from "../components/home/StatsBar";
 import { TrendingSection } from "../components/home/TrendingSection";
@@ -11,13 +12,19 @@ import { StoriesAndReviewsSection } from "../components/home/StoriesAndReviewsSe
 import { SEOContentSection } from "../components/home/SEOContentSection";
 import { fetchHomeVideoStories } from "../lib/data/video-reviews";
 import { HomeFAQSection } from "../components/home/HomeFAQSection";
+import { getPageMetadata, getPageSeo } from "../lib/data/seo.data";
+
+export const generateMetadata = (): Promise<Metadata> => getPageMetadata("/");
 
 export default async function HomePage() {
-  const stories = await fetchHomeVideoStories();
+  const [stories, seo] = await Promise.all([
+    fetchHomeVideoStories(),
+    getPageSeo("/"),
+  ]);
 
   return (
     <main className="pb-20 lg:pb-0">
-      <HeroSection />
+      <HeroSection h1={seo?.h1} />
       <StatsBar />
       <TrendingSection />
       <SellSection />

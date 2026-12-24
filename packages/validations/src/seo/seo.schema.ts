@@ -27,7 +27,7 @@ export interface SeoTexts {
 interface SeoPageTypeInfo {
   key: string;
   label: string;
-  group: "Sell" | "Buy";
+  group: "Main" | "Sell" | "Buy";
   /** words that have a value on this kind of page */
   words: SeoWord[];
   /** used for the preview of the default format */
@@ -40,6 +40,34 @@ interface SeoPageTypeInfo {
  * until staff change it.
  */
 export const SEO_PAGE_TYPES = [
+  {
+    key: "HOME",
+    label: "Home page",
+    group: "Main",
+    words: [],
+    example: { path: "/", words: {} },
+    defaults: {
+      metaTitle: "Buy & Sell Used Phones, Laptops & Gadgets | HelloFi",
+      metaDescription:
+        "Buy quality-checked used phones, laptops, tablets and smartwatches, or sell your old device online at a fair price with HelloFi.",
+      h1: "#1 Platform to Buy & Sell Preowned Gadgets",
+      indexable: true,
+    },
+  },
+  {
+    key: "STORIES",
+    label: "Stories list",
+    group: "Main",
+    words: [],
+    example: { path: "/stories", words: {} },
+    defaults: {
+      metaTitle: "Stories: Buying Guides & Selling Tips | HelloFi",
+      metaDescription:
+        "Guides, tips and real experiences for buying and selling pre-owned phones, laptops and gadgets.",
+      h1: "Guides, Stories & Real Experiences",
+      indexable: true,
+    },
+  },
   {
     key: "SELL_CATEGORY",
     label: "Sell – Category",

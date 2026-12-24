@@ -42,7 +42,7 @@ interface Props {
 }
 
 export function SinglePages({ templates, canEdit }: Props) {
-  const [pageType, setPageType] = useState<SeoPageType>("SELL_CATEGORY");
+  const [pageType, setPageType] = useState<SeoPageType>("HOME");
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
   const [customOnly, setCustomOnly] = useState(false);

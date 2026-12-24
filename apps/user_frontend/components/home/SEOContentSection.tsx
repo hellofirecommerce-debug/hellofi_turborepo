@@ -20,15 +20,15 @@ const fadeUp = {
 export function SEOContentSection() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-100">
-      {/* Hero text */}
-      <motion.h1
+      {/* Hero text (the H1 is in HeroSection) */}
+      <motion.h2
         className="text-xl sm:text-2xl font-bold text-[#1a1a2e] mb-3 leading-snug"
         {...fadeUp}
       >
         Sell Used Mobile Phones, Laptops, Apple MacBooks, Tablets, Smartwatches
         and Buy Secondhand Mobile Phones, Laptops, Apple MacBooks, Tablets,
         Smartwatches with HelloFi.
-      </motion.h1>
+      </motion.h2>
       <motion.p
         className="text-sm text-gray-500 leading-relaxed mb-2"
         {...fadeUp}

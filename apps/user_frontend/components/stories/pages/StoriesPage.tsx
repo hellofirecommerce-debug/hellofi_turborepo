@@ -14,9 +14,10 @@ const GRID_SIZE = 9;
 interface Props {
   category?: string;
   search?: string;
+  h1?: string;
 }
 
-export async function StoriesPage({ category, search }: Props) {
+export async function StoriesPage({ category, search, h1 }: Props) {
   const [categories, result, videos] = await Promise.all([
     getStoryCategories(),
     // one extra: the newest story is shown big at the top
@@ -38,7 +39,7 @@ export async function StoriesPage({ category, search }: Props) {
                 HelloFi Stories
               </p>
               <h1 className="mt-1.5 text-2xl font-bold text-hf-title sm:text-3xl">
-                Guides, Stories &amp; Real Experiences
+                {h1 ?? "Guides, Stories & Real Experiences"}
               </h1>
               <p className="mt-1.5 text-sm text-gray-500">
                 Tips for buyers and sellers · Customer stories · Everything

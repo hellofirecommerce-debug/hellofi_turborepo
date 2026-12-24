@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { getPageMetadata, getPageSeo } from "../../lib/data/seo.data";
 import { StoriesPage } from "../../components/stories/pages/StoriesPage";
 
-export const metadata: Metadata = {
-  title: "Stories: Buying Guides & Selling Tips | HelloFi",
-  description:
-    "Guides, tips and real experiences for buying and selling pre-owned phones, laptops and gadgets.",
-};
+export const generateMetadata = (): Promise<Metadata> =>
+  getPageMetadata("/stories");
 
 type Params = Record<string, string | string[] | undefined>;
 const text = (value: Params[string], max: number) =>
@@ -16,8 +14,15 @@ export default async function Page({
 }: {
   searchParams: Promise<Params>;
 }) {
-  const params = await searchParams;
+  const [params, seo] = await Promise.all([
+    searchParams,
+    getPageSeo("/stories"),
+  ]);
   return (
-    <StoriesPage category={text(params.category, 200)} search={text(params.search, 60)} />
+    <StoriesPage
+      category={text(params.category, 200)}
+      search={text(params.search, 60)}
+      h1={seo?.h1}
+    />
   );
 }

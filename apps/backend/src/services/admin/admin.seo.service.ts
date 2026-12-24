@@ -16,6 +16,8 @@ import { refreshSeo } from "../../lib/redis/seoCache";
 import { handleServiceError, throwInputError } from "../../lib/utils/error";
 import { validateOrThrow } from "../../lib/utils/validateOrThrow";
 import {
+  HOME_TARGET,
+  STORIES_TARGET,
   SeoTarget,
   buyBrandTarget,
   buyCategoryTarget,
@@ -171,7 +173,7 @@ class AdminSeoService {
     return (
       target ??
       throwInputError(
-        "This link is not a buy or sell page of the website. Please check it.",
+        "This link has no SEO text here. Use the home, stories, buy or sell pages; single stories are edited in Blogs.",
       )
     );
   }
@@ -318,6 +320,10 @@ class AdminSeoService {
 
   private async shortList(pageType: SeoPageType): Promise<SeoTarget[]> {
     switch (pageType) {
+      case "HOME":
+        return [HOME_TARGET];
+      case "STORIES":
+        return [STORIES_TARGET];
       case "SELL_CATEGORY":
         return SELL_SECTIONS.map(sellCategoryTarget);
       case "BUY_HOME":
