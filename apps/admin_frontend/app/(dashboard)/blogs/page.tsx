@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import { useListState } from "../../../lib/hooks/useListState";
 import { Table } from "../../../components/table/Table";
+import { TableScroll } from "../../../components/table/TableScroll";
 import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
@@ -147,7 +148,7 @@ export default function BlogsPage() {
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto">
+        <TableScroll resetKey={filter.page}>
           <div className="min-w-[900px]">
             <Table>
               <TableHeader>
@@ -245,7 +246,7 @@ export default function BlogsPage() {
               </TableBody>
             </Table>
           </div>
-        </div>
+        </TableScroll>
 
         {total > 0 && (
           <Pagination

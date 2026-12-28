@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Pencil, Trash2, Play } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
 import { Table } from "../../../../components/table/Table";
+import { TableScroll } from "../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../components/table/TableHeader";
 import { TableBody } from "../../../../components/table/TableBody";
 import { TableRow } from "../../../../components/table/TableRow";
@@ -26,7 +27,7 @@ export const VideoReviewsTable: React.FC<Props> = ({
   return (
     <>
       <div className="overflow-hidden">
-        <div className="overflow-x-auto w-full">
+        <TableScroll>
           <div className="min-w-[900px]">
             <Table>
               <TableHeader>
@@ -136,7 +137,7 @@ export const VideoReviewsTable: React.FC<Props> = ({
               </TableBody>
             </Table>
           </div>
-        </div>
+        </TableScroll>
       </div>
 
       {/* Video Preview Modal */}

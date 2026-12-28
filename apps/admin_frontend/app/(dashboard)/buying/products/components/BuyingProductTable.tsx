@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Pencil, Trash2, Layers } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
 import { Table } from "../../../../../components/table/Table";
+import { TableScroll } from "../../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../../components/table/TableHeader";
 import { TableBody } from "../../../../../components/table/TableBody";
 import { TableRow } from "../../../../../components/table/TableRow";
@@ -38,13 +39,10 @@ export const BuyingProductTable: React.FC<Props> = ({
 
   return (
     <div>
-      <div
-        className="overflow-x-auto overflow-y-auto w-full"
-        style={{ maxHeight: "calc(100vh - 280px)" }}
-      >
+      <TableScroll resetKey={currentPage}>
         <div className="min-w-[900px]">
           <Table>
-            <TableHeader className="sticky top-0 z-10 bg-white">
+            <TableHeader>
               <TableCell isHeader>Product Name</TableCell>
               <TableCell isHeader>Brand</TableCell>
               <TableCell isHeader>Category</TableCell>
@@ -130,7 +128,7 @@ export const BuyingProductTable: React.FC<Props> = ({
             </TableBody>
           </Table>
         </div>
-      </div>
+      </TableScroll>
       <Pagination
         currentPage={currentPage}
         totalItems={total}

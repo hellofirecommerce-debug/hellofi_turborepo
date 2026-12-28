@@ -50,6 +50,8 @@ const RULES: Rule[] = [
     level: "MANAGE",
   },
 
+  { prefix: "/buying/orders", module: "BUYING_ORDERS", level: "VIEW" },
+
   { prefix: "/inventory", module: "INVENTORY", level: "VIEW" },
   { prefix: "/inventory/add", module: "INVENTORY", level: "MANAGE" },
   { prefix: "/inventory/edit", module: "INVENTORY", level: "MANAGE" },

@@ -1,25 +1,14 @@
 "use client";
-import React, { useState } from "react";
-import { CalendarDays, X } from "lucide-react";
+import React from "react";
 import { Button } from "@repo/ui";
-import { toast } from "sonner";
 import { SearchInput } from "../../../../../components/filters/SearchInput";
 import { OrderFilterState, TimelineStatusOption } from "../types";
-import { DATE_FILTER_OPTIONS, MONTHS, dateFilterLabel } from "../helpers";
-
-const selectClass =
-  "w-full h-10 px-3 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-[3px] focus:border-[rgb(33,76,123)] focus:ring-[rgb(33,76,123)]/25";
-
-const Field: React.FC<{ label: string; children: React.ReactNode }> = ({
-  label,
-  children,
-}) => (
-  <div className="flex flex-col gap-1">
-    <span className="text-xs font-medium text-gray-500">{label}</span>
-    {children}
-  </div>
-);
-
+import {
+  FilterField as Field,
+  OrderDateChip,
+  OrderDateFields,
+  selectClass,
+} from "../../../../../components/filters/OrderDateFilter";
 
 interface Props {
   value: OrderFilterState; // applied filter (lives in the page)
@@ -36,40 +25,6 @@ export const SellingOrderFilterBar: React.FC<Props> = ({
   onChange,
   onClear,
 }) => {
-  // date fields are held locally until they are complete, then applied
-  const [date, setDate] = useState({
-    dateFilter: value.dateFilter,
-    year: value.year,
-    month: value.month,
-    startDate: value.startDate,
-    endDate: value.endDate,
-  });
-
-  const updateDate = (patch: Partial<typeof date>) => {
-    const next = { ...date, ...patch };
-    setDate(next);
-
-    // wait until the needed dates are filled in
-    if (next.dateFilter === "DAY" && !next.startDate) return;
-    if (next.dateFilter === "CUSTOM") {
-      if (!next.startDate || !next.endDate) return;
-      if (next.endDate < next.startDate) {
-        toast.error("End date cannot be before start date");
-        return;
-      }
-    }
-    onChange(next);
-  };
-
-  const removeDateChip = () => {
-    setDate((p) => ({ ...p, dateFilter: "ALL_TIME" }));
-    onChange({ dateFilter: "ALL_TIME" });
-  };
-
-  const thisYear = new Date().getFullYear();
-  const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
-  const chip = value.dateFilter !== "ALL_TIME" ? dateFilterLabel(value) : "";
-
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -143,113 +98,12 @@ export const SellingOrderFilterBar: React.FC<Props> = ({
             <option value="FULFILLED">Fulfilled Orders</option>
           </select>
         </Field>
-        <Field label="Date Filter">
-          <select
-            title="date filter"
-            value={date.dateFilter}
-            onChange={(e) =>
-              updateDate({
-                dateFilter: e.target.value as OrderFilterState["dateFilter"],
-              })
-            }
-            className={selectClass}
-          >
-            {DATE_FILTER_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        {/* date extras: same grid, right after Date Filter */}
-        {date.dateFilter === "MONTH_YEAR" && (
-          <Field label="Month">
-            <select
-              title="month"
-              value={date.month}
-              onChange={(e) => updateDate({ month: e.target.value })}
-              className={selectClass}
-            >
-              {MONTHS.map((m, i) => (
-                <option key={m} value={i + 1}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-
-        {(date.dateFilter === "YEAR" || date.dateFilter === "MONTH_YEAR") && (
-          <Field label="Year">
-            <select
-              title="year"
-              value={date.year}
-              onChange={(e) => updateDate({ year: e.target.value })}
-              className={selectClass}
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-
-        {date.dateFilter === "DAY" && (
-          <Field label="Date">
-            <input
-              type="date"
-              title="day"
-              value={date.startDate}
-              onChange={(e) => updateDate({ startDate: e.target.value })}
-              className={selectClass}
-            />
-          </Field>
-        )}
-
-        {date.dateFilter === "CUSTOM" && (
-          <>
-            <Field label="Start Date">
-              <input
-                type="date"
-                title="start date"
-                value={date.startDate}
-                onChange={(e) => updateDate({ startDate: e.target.value })}
-                className={selectClass}
-              />
-            </Field>
-            <Field label="End Date">
-              <input
-                type="date"
-                title="end date"
-                value={date.endDate}
-                min={date.startDate || undefined}
-                onChange={(e) => updateDate({ endDate: e.target.value })}
-                className={selectClass}
-              />
-            </Field>
-          </>
-        )}
+        <OrderDateFields value={value} onChange={onChange} />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-h-8">
-          {chip && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgb(33,76,123)] px-3 py-1 text-xs font-medium text-[rgb(33,76,123)]">
-              <CalendarDays size={13} />
-              {chip}
-              <button
-                type="button"
-                onClick={removeDateChip}
-                aria-label="Remove date filter"
-                className="rounded-full hover:bg-blue-50"
-              >
-                <X size={13} />
-              </button>
-            </span>
-          )}
+          <OrderDateChip value={value} onChange={onChange} />
         </div>
         <Button
           type="button"

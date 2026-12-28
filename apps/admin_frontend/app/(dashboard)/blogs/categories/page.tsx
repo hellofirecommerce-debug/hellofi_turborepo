@@ -6,6 +6,7 @@ import { Button, ConfirmDialog, Input, Label, Modal } from "@repo/ui";
 import { toast } from "sonner";
 import { PageHeader } from "../../../../components/ui/PageHeader";
 import { Table } from "../../../../components/table/Table";
+import { TableScroll } from "../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../components/table/TableHeader";
 import { TableBody } from "../../../../components/table/TableBody";
 import { TableRow } from "../../../../components/table/TableRow";
@@ -137,7 +138,7 @@ export default function BlogCategoriesPage() {
           </Button>
         </div>
 
-        <div className="w-full overflow-x-auto">
+        <TableScroll>
           <div className="min-w-[700px]">
             <Table>
               <TableHeader>
@@ -197,7 +198,7 @@ export default function BlogCategoriesPage() {
               </TableBody>
             </Table>
           </div>
-        </div>
+        </TableScroll>
       </div>
 
       <Modal

@@ -16,6 +16,7 @@ export async function takeSoldUnitOffWebsite(tx: any, inventoryProductId: string
   const soldOnline = await tx.buyingOrderItem.count({
     where: {
       inventoryProductId,
+      status: { notIn: ["CANCELLED", "FAILED"] }, // cancelled → back in stock
       order: { payments: { some: { paymentStatus: "SUCCESS" } } },
     },
   });

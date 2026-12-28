@@ -3,6 +3,7 @@ import React from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
 import { Table } from "../../../components/table/Table";
+import { TableScroll } from "../../../components/table/TableScroll";
 import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
@@ -37,7 +38,7 @@ export const SeriesTable: React.FC<SeriesTableProps> = ({
   loading,
 }) => (
   <div>
-    <div className="overflow-x-auto w-full">
+    <TableScroll resetKey={currentPage}>
       <div className="min-w-[800px]">
         <Table>
           <TableHeader>
@@ -119,7 +120,7 @@ export const SeriesTable: React.FC<SeriesTableProps> = ({
           </TableBody>
         </Table>
       </div>
-    </div>
+    </TableScroll>
     <Pagination
       currentPage={currentPage}
       totalItems={total}

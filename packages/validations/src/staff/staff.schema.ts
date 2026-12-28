@@ -12,6 +12,7 @@ export const ADMIN_MODULES = [
   { key: "SELLING_ORDERS", label: "Selling — Orders" },
   { key: "QUESTIONNAIRES", label: "Questionaries" },
   { key: "BUYING_PRODUCTS", label: "Buying — Products" },
+  { key: "BUYING_ORDERS", label: "Buying — Orders" },
   { key: "INVENTORY", label: "Inventory & Invoices" },
   { key: "BANNERS", label: "Banners & Video Reviews" },
   { key: "BLOGS", label: "Blogs" },

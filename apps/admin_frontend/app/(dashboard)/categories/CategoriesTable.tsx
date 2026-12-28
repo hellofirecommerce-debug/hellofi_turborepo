@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
 import { Table } from "../../../components/table/Table";
+import { TableScroll } from "../../../components/table/TableScroll";
 import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
@@ -22,7 +23,7 @@ export const CategoriesTable: React.FC<CategoriesTableProps> = ({
   onDelete,
 }) => (
   <div className="overflow-hidden">
-    <div className="overflow-x-auto w-full">
+    <TableScroll>
       <div className="min-w-[900px]">
         <Table>
           <TableHeader>
@@ -137,6 +138,6 @@ export const CategoriesTable: React.FC<CategoriesTableProps> = ({
           </TableBody>
         </Table>
       </div>
-    </div>
+    </TableScroll>
   </div>
 );

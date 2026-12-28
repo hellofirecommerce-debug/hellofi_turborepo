@@ -8,12 +8,8 @@ import {
   Tag,
   Package,
   ShoppingCart,
-  PieChart,
-  Layers,
-  KeyRound,
   ShoppingBag,
   GalleryHorizontalEnd,
-  Play,
   ClipboardList, // 👈 Added this icon
   Newspaper,
   Search,
@@ -86,6 +82,7 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "All Products", path: "/buying/products" },
       { name: "Add Product", path: "/buying/products/create" },
+      { name: "Orders", path: "/buying/orders" },
     ],
   },
   {
@@ -102,7 +99,10 @@ const navItems: NavItem[] = [
   {
     icon: <GalleryHorizontalEnd size={20} />,
     name: "Banners",
-    subItems: [{ name: "Buying Category Banner", path: "/banners" }],
+    subItems: [
+      { name: "Buying Category Banner", path: "/banners" },
+      { name: "Video Reviews", path: "/others/video-reviews" },
+    ],
   },
   {
     icon: <Newspaper size={20} />,
@@ -119,50 +119,9 @@ const navItems: NavItem[] = [
     path: "/seo",
   },
   {
-    icon: <ShoppingCart size={20} />,
-    name: "Orders",
-    path: "/dashboard/orders",
-  },
-  {
     icon: <Users size={20} />,
     name: "Users",
     path: "/users",
-  },
-];
-
-const othersItems: NavItem[] = [
-  {
-    icon: <PieChart size={20} />,
-    name: "Charts",
-    subItems: [
-      { name: "Line Chart", path: "/line-chart", pro: false },
-      { name: "Bar Chart", path: "/bar-chart", pro: false },
-    ],
-  },
-  {
-    icon: <Layers size={20} />,
-    name: "UI Elements",
-    subItems: [
-      { name: "Alerts", path: "/alerts", pro: false },
-      { name: "Avatar", path: "/avatars", pro: false },
-      { name: "Badge", path: "/badge", pro: false },
-      { name: "Buttons", path: "/buttons", pro: false },
-      { name: "Images", path: "/images", pro: false },
-      { name: "Videos", path: "/videos", pro: false },
-    ],
-  },
-  {
-    icon: <KeyRound size={20} />,
-    name: "Authentication",
-    subItems: [
-      { name: "Sign In", path: "/signin", pro: false },
-      { name: "Sign Up", path: "/signup", pro: false },
-    ],
-  },
-  {
-    icon: <Play size={20} />,
-    name: "Others",
-    subItems: [{ name: "Video Reviews", path: "/others/video-reviews" }],
   },
 ];
 
@@ -171,10 +130,6 @@ const AppSidebar: React.FC = () => {
   const pathname = usePathname();
   const admin = useCurrentAdmin();
   const mainItems = React.useMemo(() => filterNav(navItems, admin), [admin]);
-  const otherItems = React.useMemo(
-    () => filterNav(othersItems, admin),
-    [admin],
-  );
   const isVisible = isExpanded || isHovered || isMobileOpen;
 
   const [openSubmenu, setOpenSubmenu] = useState<{
@@ -207,25 +162,19 @@ const AppSidebar: React.FC = () => {
   );
   useEffect(() => {
     let matched = false;
-    (["main", "others"] as const).forEach((menuType) => {
-      const items = menuType === "main" ? mainItems : otherItems;
-      items.forEach((nav, index) => {
-        nav.subItems?.forEach((subItem) => {
-          const normalized = subItem.path.startsWith("/")
-            ? subItem.path
-            : `/${subItem.path}`;
-          if (
-            pathname === normalized ||
-            pathname.startsWith(normalized + "/")
-          ) {
-            setOpenSubmenu({ type: menuType, index });
-            matched = true;
-          }
-        });
+    mainItems.forEach((nav, index) => {
+      nav.subItems?.forEach((subItem) => {
+        const normalized = subItem.path.startsWith("/")
+          ? subItem.path
+          : `/${subItem.path}`;
+        if (pathname === normalized || pathname.startsWith(normalized + "/")) {
+          setOpenSubmenu({ type: "main", index });
+          matched = true;
+        }
       });
     });
     if (!matched) setOpenSubmenu(null);
-  }, [pathname, mainItems, otherItems]);
+  }, [pathname, mainItems]);
 
   useEffect(() => {
     if (openSubmenu !== null) {
@@ -275,20 +224,6 @@ const AppSidebar: React.FC = () => {
               isParentActive={isParentActive}
               onToggle={handleSubmenuToggle}
             />
-            {otherItems.length > 0 && (
-              <SidebarSection
-                label="Others"
-                items={otherItems}
-                menuType="others"
-                isVisible={isVisible}
-                openSubmenu={openSubmenu}
-                subMenuRefs={subMenuRefs}
-                subMenuHeight={subMenuHeight}
-                isActive={isActive}
-                isParentActive={isParentActive}
-                onToggle={handleSubmenuToggle}
-              />
-            )}
           </div>
         </nav>
       </div>

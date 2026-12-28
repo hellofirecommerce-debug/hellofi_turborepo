@@ -11,6 +11,7 @@ import { PageHeader } from "../../../../components/ui/PageHeader";
 import { CascadeFilter } from "../../../../components/ui/CascadeFilter";
 import { FilterSelect, toOptions } from "../../../../components/filters/FilterSelect";
 import { Table } from "../../../../components/table/Table";
+import { TableScroll } from "../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../components/table/TableHeader";
 import { TableBody } from "../../../../components/table/TableBody";
 import { TableRow } from "../../../../components/table/TableRow";
@@ -160,10 +161,10 @@ function OptionScoresPage() {
               </Button>
             </div>
 
-            <div className="overflow-x-auto">
+            <TableScroll>
               <div className="min-w-[720px]">
                 <Table>
-                  <TableHeader className="bg-white">
+                  <TableHeader>
                     <TableCell isHeader>Applies to</TableCell>
                     <TableCell isHeader>Name</TableCell>
                     <TableCell isHeader>Action</TableCell>
@@ -222,7 +223,7 @@ function OptionScoresPage() {
                   </TableBody>
                 </Table>
               </div>
-            </div>
+            </TableScroll>
           </>
         )}
       </div>

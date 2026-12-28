@@ -59,7 +59,7 @@ function DashboardContent({
 
   return (
     <motion.div
-      className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden"
+      className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden bg-gray-50"
       animate={{ marginLeft: isMobile ? 0 : isVisible ? 290 : 90 }}
       initial={false}
       transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}

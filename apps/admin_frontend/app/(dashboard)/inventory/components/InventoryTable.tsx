@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Table } from "../../../../components/table/Table";
+import { TableScroll } from "../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../components/table/TableHeader";
 import { TableBody } from "../../../../components/table/TableBody";
 import { TableRow } from "../../../../components/table/TableRow";
@@ -56,8 +57,8 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
 
   return (
     <div>
-      <div className="overflow-x-auto w-full">
-        <div className="min-w-[1800px] min-h-[400px]">
+      <TableScroll resetKey={currentPage}>
+        <div className="min-w-[1800px]">
           <Table>
             <TableHeader>
               <TableCell isHeader className="min-w-[48px] w-[48px]">
@@ -175,7 +176,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
             </TableBody>
           </Table>
         </div>
-      </div>
+      </TableScroll>
 
       <Pagination
         currentPage={currentPage}

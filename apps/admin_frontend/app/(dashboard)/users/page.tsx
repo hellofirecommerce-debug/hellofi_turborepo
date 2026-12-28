@@ -7,6 +7,7 @@ import { ADMIN_MODULES } from "@repo/validations";
 import { toast } from "sonner";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import { Table } from "../../../components/table/Table";
+import { TableScroll } from "../../../components/table/TableScroll";
 import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
@@ -120,7 +121,7 @@ export default function UsersPage() {
           </Button>
         </div>
 
-        <div className="w-full overflow-x-auto">
+        <TableScroll>
           <div className="min-w-[960px]">
             <Table>
               <TableHeader>
@@ -236,7 +237,7 @@ export default function UsersPage() {
               </TableBody>
             </Table>
           </div>
-        </div>
+        </TableScroll>
       </div>
 
       <StaffUserModal

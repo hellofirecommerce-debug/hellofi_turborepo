@@ -13,9 +13,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   homeHref = "/home",
 }) => {
   return (
-    <div className="flex items-center justify-between mb-6">
-      <h1 className="text-lg  lg:text-2xl font-bold text-gray-900">{title}</h1>
-      <Breadcrumb items={breadcrumbs} homeHref={homeHref} showHome={true} />
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-6">
+      <h1 className="text-lg lg:text-2xl font-bold text-gray-900">{title}</h1>
+      <Breadcrumb
+        items={breadcrumbs}
+        homeHref={homeHref}
+        showHome={true}
+        className="w-auto"
+      />
     </div>
   );
 };

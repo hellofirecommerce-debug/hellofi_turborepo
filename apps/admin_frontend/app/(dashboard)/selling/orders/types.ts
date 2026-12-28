@@ -1,28 +1,18 @@
-export type DateFilterOption =
-  | "ALL_TIME"
-  | "THIS_MONTH"
-  | "LAST_MONTH"
-  | "LAST_3_MONTHS"
-  | "YEAR"
-  | "MONTH_YEAR"
-  | "DAY"
-  | "CUSTOM";
+import {
+  DEFAULT_DATE_FILTER,
+  type OrderDateFilterState,
+} from "../../../../lib/orders/dateFilter";
 
 export type FulfilmentOption = "ALL" | "PENDING" | "FULFILLED";
 
 // everything the filter bar holds (strings, so inputs stay simple)
-export interface OrderFilterState {
+export interface OrderFilterState extends OrderDateFilterState {
   orderNo: string;
   productName: string;
   customer: string; // name or number
   timelineStatus: string;
   city: string;
   fulfilment: FulfilmentOption;
-  dateFilter: DateFilterOption;
-  year: string;
-  month: string; // 1-12
-  startDate: string; // YYYY-MM-DD
-  endDate: string; // YYYY-MM-DD
 }
 
 export const DEFAULT_ORDER_FILTER: OrderFilterState = {
@@ -32,11 +22,7 @@ export const DEFAULT_ORDER_FILTER: OrderFilterState = {
   timelineStatus: "",
   city: "",
   fulfilment: "ALL",
-  dateFilter: "THIS_MONTH",
-  year: String(new Date().getFullYear()),
-  month: String(new Date().getMonth() + 1),
-  startDate: "",
-  endDate: "",
+  ...DEFAULT_DATE_FILTER,
 };
 
 export interface OrderAddress {

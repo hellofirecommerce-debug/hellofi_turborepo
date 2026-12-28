@@ -4,6 +4,7 @@ import { pdf } from "@react-pdf/renderer";
 import { Download, X, CheckCircle, Pen } from "lucide-react";
 import { Button } from "@repo/ui";
 import { Table } from "../../../../../components/table/Table";
+import { TableScroll } from "../../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../../components/table/TableHeader";
 import { TableBody } from "../../../../../components/table/TableBody";
 import { TableRow } from "../../../../../components/table/TableRow";
@@ -133,8 +134,8 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({
 
   return (
     <div>
-      <div className="overflow-x-auto w-full">
-        <div className="min-w-[1400px] min-h-[400px]">
+      <TableScroll resetKey={currentPage}>
+        <div className="min-w-[1400px]">
           <Table>
             <TableHeader>
               <TableCell isHeader className="min-w-[180px]">
@@ -290,7 +291,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({
             </TableBody>
           </Table>
         </div>
-      </div>
+      </TableScroll>
 
       <Pagination
         currentPage={currentPage}

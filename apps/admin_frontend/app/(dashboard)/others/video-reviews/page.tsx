@@ -100,7 +100,7 @@ export default function VideoReviewsPage() {
     <div>
       <PageHeader
         title="Video Reviews"
-        breadcrumbs={[{ label: "Others" }, { label: "Video Reviews" }]}
+        breadcrumbs={[{ label: "Banners" }, { label: "Video Reviews" }]}
       />
 
       {loading ? (

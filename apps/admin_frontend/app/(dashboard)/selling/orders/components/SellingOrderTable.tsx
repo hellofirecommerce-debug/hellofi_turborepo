@@ -2,6 +2,7 @@
 import React from "react";
 import { ClipboardList, Eye, Pencil } from "lucide-react";
 import { Table } from "../../../../../components/table/Table";
+import { TableScroll } from "../../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../../components/table/TableHeader";
 import { TableBody } from "../../../../../components/table/TableBody";
 import { TableRow } from "../../../../../components/table/TableRow";
@@ -71,13 +72,10 @@ export const SellingOrderTable: React.FC<Props> = ({
   loading,
 }) => (
   <div>
-    <div
-      className="overflow-x-auto overflow-y-auto w-full"
-      style={{ maxHeight: "calc(100vh - 320px)" }}
-    >
+    <TableScroll resetKey={currentPage}>
       <div className="min-w-[2650px]">
         <Table>
-          <TableHeader className="sticky top-0 z-10 bg-white">
+          <TableHeader>
             <TableCell isHeader className={`${W.sl} whitespace-nowrap`}>
               Sl No.
             </TableCell>
@@ -277,7 +275,7 @@ export const SellingOrderTable: React.FC<Props> = ({
           </TableBody>
         </Table>
       </div>
-    </div>
+    </TableScroll>
     <Pagination
       currentPage={currentPage}
       totalItems={total}

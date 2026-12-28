@@ -11,6 +11,7 @@ import { Badge, Button, ConfirmDialog, Input, Label, Modal } from "@repo/ui";
 import { Pencil, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Table } from "../../../components/table/Table";
+import { TableScroll } from "../../../components/table/TableScroll";
 import { TableHeader } from "../../../components/table/TableHeader";
 import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
@@ -223,7 +224,7 @@ export function SinglePages({ templates, canEdit }: Props) {
         </div>
       </div>
 
-      <div className="w-full overflow-x-auto">
+      <TableScroll resetKey={page}>
         <div className="min-w-[900px]">
           <Table>
             <TableHeader>
@@ -317,7 +318,7 @@ export function SinglePages({ templates, canEdit }: Props) {
             </TableBody>
           </Table>
         </div>
-      </div>
+      </TableScroll>
 
       {total > 0 && (
         <Pagination

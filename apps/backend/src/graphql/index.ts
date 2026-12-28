@@ -44,6 +44,7 @@ import { AdminCondition } from "./admin/condition";
 import { AdminOption } from "./admin/option";
 import { AdminPricingRule } from "./admin/pricingRule";
 import { AdminSellingOrder } from "./admin/sellingOrder";
+import { AdminBuyingOrder } from "./admin/buyingOrder";
 
 async function createApolloGraphqlServer() {
   const allTypeDefs = `
@@ -76,6 +77,7 @@ async function createApolloGraphqlServer() {
     ${AdminOption.queries}
     ${AdminPricingRule.queries}
     ${AdminSellingOrder.queries}
+    ${AdminBuyingOrder.queries}
 
 
     #user
@@ -115,6 +117,7 @@ async function createApolloGraphqlServer() {
     ${AdminOption.mutations}
     ${AdminPricingRule.mutations}
     ${AdminSellingOrder.mutations}
+    ${AdminBuyingOrder.mutations}
 
 
     ${UserSellingOrder.mutations}
@@ -147,6 +150,7 @@ async function createApolloGraphqlServer() {
     ${AdminOption.typeDefs}
     ${AdminPricingRule.typeDefs}
     ${AdminSellingOrder.typeDefs}
+    ${AdminBuyingOrder.typeDefs}
 
     # user
     ${UserBuyingProduct.typeDefs}
@@ -188,6 +192,7 @@ async function createApolloGraphqlServer() {
       readAlso: ["QUESTIONNAIRES"], // option scores pick products
     }),
     SellingOrder: protect(AdminSellingOrder.resolvers, "SELLING_ORDERS"),
+    BuyingOrder: protect(AdminBuyingOrder.resolvers, "BUYING_ORDERS"),
     BuyingProduct: protect(AdminBuyingProduct.resolvers, "BUYING_PRODUCTS"),
     Blog: protect(AdminBlog.resolvers, "BLOGS"),
     Seo: protect(AdminSeo.resolvers, "SEO"),
@@ -220,6 +225,7 @@ async function createApolloGraphqlServer() {
       ...A.Option.Query,
       ...A.PricingRule.Query,
       ...A.SellingOrder.Query,
+      ...A.BuyingOrder.Query,
 
       ...CommonCategory.resolvers.Query,
       ...CommonBrand.resolvers.Query,
@@ -260,6 +266,7 @@ async function createApolloGraphqlServer() {
       ...A.Option.Mutation,
       ...A.PricingRule.Mutation,
       ...A.SellingOrder.Mutation,
+      ...A.BuyingOrder.Mutation,
 
       ...UserAuth.resolvers.Mutation,
       ...UserSellingOrder.resolvers.Mutation,

@@ -170,7 +170,8 @@ export default function InventoryPage() {
     <div>
       <PageHeader title="Inventory" breadcrumbs={[{ label: "Inventory" }]} />
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      {/* no overflow-hidden: the date filter popup may be taller than the card */}
+      <div className="bg-white rounded-xl border border-gray-200">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-3 p-5 border-b border-gray-100">
           <div>

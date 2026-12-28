@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Pencil, MessageSquare, Trash2, SlidersHorizontal } from "lucide-react";
 import { Button } from "@repo/ui";
 import { Table } from "../../../../../components/table/Table";
+import { TableScroll } from "../../../../../components/table/TableScroll";
 import { TableHeader } from "../../../../../components/table/TableHeader";
 import { TableBody } from "../../../../../components/table/TableBody";
 import { TableRow } from "../../../../../components/table/TableRow";
@@ -42,9 +43,9 @@ export const OptionTable: React.FC<Props> = ({
 
   return (
     <div>
-      <div className="overflow-x-auto">
+      <TableScroll resetKey={currentPage}>
         <Table>
-          <TableHeader className="bg-white">
+          <TableHeader>
             <TableCell isHeader>Label</TableCell>
             <TableCell isHeader>Condition</TableCell>
             <TableCell isHeader>Action</TableCell>
@@ -110,7 +111,7 @@ export const OptionTable: React.FC<Props> = ({
             ))}
           </TableBody>
         </Table>
-      </div>
+      </TableScroll>
       <Pagination
         currentPage={currentPage}
         totalItems={total}
