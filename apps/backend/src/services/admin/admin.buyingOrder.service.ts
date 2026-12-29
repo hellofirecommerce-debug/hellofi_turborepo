@@ -23,6 +23,7 @@ import {
 } from "../../lib/utils/error";
 import { resetStock } from "../../lib/redis/stockGate";
 import S3Service from "../common/s3.service";
+import EmailService from "../email/email.service";
 import type { UploadedFile } from "../../lib/utils/originalBill";
 
 type Tx = Prisma.TransactionClient;
@@ -338,7 +339,7 @@ class AdminBuyingOrderService {
       });
       if (!found) return throwNotFoundError("Order item not found");
 
-      const restocked = await prisma.$transaction(
+      const { variantId, status } = await prisma.$transaction(
         async (tx) => {
           // one change at a time per order: two admins cannot both move it
           await tx.$queryRaw`SELECT id FROM buying_orders WHERE id = ${found.orderId} FOR UPDATE`;
@@ -386,14 +387,15 @@ class AdminBuyingOrderService {
             ? await this.cancelItem(tx, order, item)
             : null;
           await this.settleOrder(tx, order, now);
-          return variantId;
+          return { variantId, status: move.status };
         },
         { timeout: 15_000 },
       );
 
-      if (restocked) {
+      EmailService.buyingItemStatus(input.itemId, status);
+      if (variantId) {
         // the change is saved; the counter also reloads by itself later
-        await resetStock([restocked]).catch((e) =>
+        await resetStock([variantId]).catch((e) =>
           console.error("stock counter reload failed:", e),
         );
       }
@@ -421,7 +423,11 @@ class AdminBuyingOrderService {
     };
 
     // what the customer already paid online for this item
-    const paid = order.payments.reduce((s, p) => s + num(p.amount), 0);
+    // (the COD advance is not refundable, as shown on the payment page)
+    const paid =
+      order.orderType === "COD"
+        ? 0
+        : order.payments.reduce((s, p) => s + num(p.amount), 0);
     const refund = Math.round(paid * share(order.items));
     if (refund > 0 && item.refundStatus === "NONE") {
       await tx.buyingOrderItem.update({
@@ -552,6 +558,7 @@ class AdminBuyingOrderService {
         return throwInputError(
           "This refund was just changed by someone else. Please refresh",
         );
+      EmailService.buyingRefundUpdated(item.id, target);
       return true;
     } catch (error) {
       return handleServiceError(error);
@@ -588,6 +595,7 @@ class AdminBuyingOrderService {
         where: { id: orderId },
         data: { invoice: key, invoiceAvailable: true },
       });
+      EmailService.buyingInvoice(orderId);
       return true;
     } catch (error) {
       return handleServiceError(error);

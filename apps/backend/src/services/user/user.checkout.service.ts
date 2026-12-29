@@ -1,6 +1,7 @@
 import { GraphQLError } from "graphql";
 import { OrderStatus, PaymentMethod } from "@prisma/client";
 import prisma from "@repo/db";
+import EmailService from "../email/email.service";
 import {
   paymentSchema,
   parseOrThrow,
@@ -212,6 +213,7 @@ class UserCheckoutService {
       });
     });
 
+    EmailService.sellingOrderPlaced(order.id);
     return prisma.sellingOrder.findUniqueOrThrow({ where: { id: order.id } });
   }
 

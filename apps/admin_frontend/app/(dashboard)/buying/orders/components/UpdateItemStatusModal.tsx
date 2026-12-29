@@ -145,8 +145,9 @@ export const UpdateItemStatusModal: React.FC<Props> = ({
 
               {cancelling && (
                 <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-                  This cannot be undone. The product goes back in stock, and any
-                  money already paid is marked as refund pending.
+                  This cannot be undone. The product goes back in stock, and the
+                  money paid is marked as refund pending. A COD advance is not
+                  refunded. The customer gets an email with your reason.
                 </p>
               )}
 

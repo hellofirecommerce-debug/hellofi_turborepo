@@ -14,6 +14,7 @@ import { userAuthMiddleware } from "./middlewares/userAuthMiddleware";
 import razorpayWebhook from "./routes/razorpay.webhook";
 import { snapmintRedirects, snapmintWebhook } from "./routes/snapmint.routes";
 import { startBuyingOrderCron } from "./jobs/buyingOrder.cron";
+import { startEmailWorker } from "./jobs/email.worker";
 
 async function init() {
   const app = express();
@@ -73,6 +74,9 @@ async function init() {
 
   // every 3 min: settle pending buying payments + free unpaid stock
   startBuyingOrderCron();
+
+  // sends the mails waiting in Redis, in its own thread
+  startEmailWorker();
 }
 
 init();

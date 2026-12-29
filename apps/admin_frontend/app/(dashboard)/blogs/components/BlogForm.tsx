@@ -150,10 +150,10 @@ export const BlogForm: React.FC<Props> = ({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_340px]"
+      className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]"
     >
       {/* ── Main ── */}
-      <div className="flex flex-col gap-5 rounded-xl border border-gray-200 bg-white p-5">
+      <div className="flex min-w-0 flex-col gap-5 rounded-xl border border-gray-200 bg-white p-5">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="blog-title">Blog Title *</Label>
           <Input

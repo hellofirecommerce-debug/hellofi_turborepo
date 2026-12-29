@@ -1,0 +1,99 @@
+// Runs in its OWN THREAD (started by email.worker.ts): reads the order, builds
+// the mail and sends it. If it throws, the queue tries again later.
+import type { SandboxedJob } from "bullmq";
+import { ADMIN_EMAIL, sendMail } from "../services/email/email.client";
+import {
+  loadBuyingItem,
+  loadBuyingOrder,
+  loadSellingOrder,
+} from "../services/email/email.data";
+import type { EmailJob } from "../services/email/email.queue";
+import { fileUrl, type Mail } from "../services/email/layout";
+import * as buying from "../services/email/templates/buyingOrder";
+import * as selling from "../services/email/templates/sellingOrder";
+import * as quote from "../services/email/templates/quote";
+import { otpCode } from "../services/email/templates/otp";
+
+/** the customer's address and the mail; null = nothing to send */
+async function build(
+  job: EmailJob,
+): Promise<{ email: string; mail: Mail } | null> {
+  const forAdmin = job.to === "admin";
+
+  switch (job.type) {
+    case "buyingOrderPlaced": {
+      const order = await loadBuyingOrder(job.orderId);
+      if (!order) return null;
+      const o = order.mail;
+      // paid but already sold: staff contact the customer themselves
+      if (!forAdmin && o.items.some((i) => i.refundNeeded)) return null;
+      return {
+        email: o.email,
+        mail: forAdmin ? buying.orderPlacedAdmin(o) : buying.orderPlaced(o),
+      };
+    }
+    case "buyingItemStatus": {
+      const i = await loadBuyingItem(job.itemId, job.status);
+      return i && { email: i.email, mail: buying.itemStatus(i) };
+    }
+    case "buyingItemCancelled": {
+      const i = await loadBuyingItem(job.itemId, "CANCELLED");
+      return (
+        i && {
+          email: i.email,
+          mail: forAdmin
+            ? buying.itemCancelledAdmin(i)
+            : buying.itemCancelled(i),
+        }
+      );
+    }
+    case "buyingRefundUpdated": {
+      const i = await loadBuyingItem(job.itemId);
+      // changed again before this mail was sent → the newer job tells it
+      if (!i || i.refundStatus !== job.status) return null;
+      return { email: i.email, mail: buying.refundUpdated(i) };
+    }
+    case "buyingInvoice": {
+      const order = await loadBuyingOrder(job.orderId);
+      const invoiceUrl = fileUrl(order?.invoice);
+      if (!order || !invoiceUrl) return null;
+      return {
+        email: order.mail.email,
+        mail: buying.invoiceReady({ ...order.mail, invoiceUrl }),
+      };
+    }
+    case "sellingOrderPlaced": {
+      const o = await loadSellingOrder(job.orderId);
+      return (
+        o && {
+          email: o.email,
+          mail: forAdmin
+            ? selling.sellOrderPlacedAdmin(o)
+            : selling.sellOrderPlaced(o),
+        }
+      );
+    }
+    case "cancelRequest":
+      return { email: "", mail: buying.cancelRequestAdmin(job.data) };
+    case "quoteReceived":
+      return {
+        email: job.data.email,
+        mail: forAdmin
+          ? quote.quoteReceivedAdmin(job.data)
+          : quote.quoteReceived(job.data),
+      };
+    case "quoteResponse":
+      return { email: job.email, mail: quote.quoteResponse(job.data) };
+    case "otp":
+      return { email: job.email, mail: otpCode(job.data) };
+  }
+}
+
+export default async function processEmail(job: SandboxedJob<EmailJob>) {
+  const result = await build(job.data);
+  if (!result) return "nothing to send";
+  const to = job.data.to === "admin" ? ADMIN_EMAIL : result.email.trim();
+  if (!to) return "no email address";
+  await sendMail(to, result.mail, job.data.type === "otp");
+  return "sent";
+}

@@ -43,6 +43,7 @@ import {
 } from "../../lib/constants/buyingOrder";
 import { createSnapmintCart } from "../../lib/payment/snapmint.client";
 import UserCartService from "./user.cart.service";
+import EmailService from "../email/email.service";
 import {
   ORDER_TAB_WHERE,
   PLACED_ORDER,
@@ -636,7 +637,7 @@ class UserBuyingOrderService {
         .catch(() => undefined);
     }
 
-    const resync = await prisma.$transaction(
+    const settled = await prisma.$transaction(
       async (tx) => {
         const before = await tx.buyingPayment.findUnique({
           where: { id: paymentId },
@@ -729,14 +730,14 @@ class UserBuyingOrderService {
           },
         });
 
-        // TODO: send the order confirmation emails (customer + contact@hellofi.in)
         // late sale after the hold was released → the gate counters are off, reload them
-        return holdWasReleased ? variantIds : [];
+        return { orderId: order.id, resync: holdWasReleased ? variantIds : [] };
       },
       { timeout: 15_000 },
     );
-    if (resync === false) return false;
-    await resetStock(resync);
+    if (settled === false) return false;
+    EmailService.buyingOrderPlaced(settled.orderId);
+    await resetStock(settled.resync);
     return true;
   }
 
