@@ -1,5 +1,6 @@
 import UploadHttpLink from "apollo-upload-client/UploadHttpLink.mjs";
 import { createErrorLink } from "./errorLink";
+import { savedLink } from "../lib/apollo/savedLink";
 import { ApolloClient, InMemoryCache, ApolloLink } from "@apollo/client";
 
 export function createClient() {
@@ -13,6 +14,7 @@ export function createClient() {
 
   const clientOptions = {
     link: ApolloLink.from([
+      savedLink,
       createErrorLink(),
       uploadLink as unknown as ApolloLink,
     ]),

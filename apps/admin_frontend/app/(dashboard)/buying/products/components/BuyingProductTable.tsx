@@ -11,6 +11,7 @@ import { TableCell } from "../../../../../components/table/TableCell";
 import { Pagination } from "../../../../../components/table/Pagination";
 import { BuyingProduct } from "../types";
 import { VariantDetailsModal } from "./VariantDetailsModal";
+import { LastUpdatedCell } from "../../../../../components/ui/LastUpdated";
 
 interface Props {
   data: BuyingProduct[];
@@ -40,7 +41,7 @@ export const BuyingProductTable: React.FC<Props> = ({
   return (
     <div>
       <TableScroll resetKey={currentPage}>
-        <div className="min-w-[900px]">
+        <div className="min-w-[1080px]">
           <Table>
             <TableHeader>
               <TableCell isHeader>Product Name</TableCell>
@@ -49,13 +50,14 @@ export const BuyingProductTable: React.FC<Props> = ({
               <TableCell isHeader>Variants</TableCell>
               <TableCell isHeader>Trending</TableCell>
               <TableCell isHeader>Created At</TableCell>
+              <TableCell isHeader>Last Updated</TableCell>
               <TableCell isHeader>Action</TableCell>
             </TableHeader>
             <TableBody>
               {data.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className="text-center py-12 text-gray-400"
                   >
                     No products found
@@ -102,6 +104,7 @@ export const BuyingProductTable: React.FC<Props> = ({
                         year: "numeric",
                       })}
                     </TableCell>
+                    <LastUpdatedCell entity="BUYING_PRODUCT" id={product.id} />
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Button

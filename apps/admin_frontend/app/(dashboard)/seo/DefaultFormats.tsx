@@ -19,6 +19,7 @@ import {
 } from "../../../lib/graphql/mutations/seo.mutations";
 import { SeoFields, SeoTextValues, findTextError } from "./SeoFields";
 import { SeoTemplate } from "./types";
+import { LastUpdatedCell } from "../../../components/ui/LastUpdated";
 
 const iconButton =
   "h-8 w-8 border border-gray-200 text-gray-500 hover:border-[rgb(33,76,123)] hover:text-[rgb(33,76,123)] hover:bg-blue-50";
@@ -94,7 +95,7 @@ export function DefaultFormats({
   return (
     <>
       <TableScroll resetKey={page}>
-        <div className="min-w-[900px]">
+        <div className="min-w-[1080px]">
           <Table>
             <TableHeader>
               <TableCell isHeader>Page</TableCell>
@@ -102,18 +103,19 @@ export function DefaultFormats({
               <TableCell isHeader>H1</TableCell>
               <TableCell isHeader>On Google</TableCell>
               <TableCell isHeader>Text</TableCell>
+              <TableCell isHeader>Last Updated</TableCell>
               {canEdit && <TableCell isHeader>Action</TableCell>}
             </TableHeader>
             <TableBody>
               {loading &&
                 templates.length === 0 &&
                 Array.from({ length: pageSize }, (_, i) => (
-                  <SkeletonRow key={i} colSpan={canEdit ? 6 : 5} />
+                  <SkeletonRow key={i} colSpan={canEdit ? 7 : 6} />
                 ))}
               {!loading && templates.length === 0 && (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="py-12 text-center text-gray-400"
                   >
                     Could not load the formats
@@ -143,6 +145,7 @@ export function DefaultFormats({
                         {template.isChanged ? "Changed" : "Original"}
                       </Badge>
                     </TableCell>
+                    <LastUpdatedCell entity="SEO_TEMPLATE" id={type.key} />
                     {canEdit && (
                       <TableCell>
                         <div className="flex items-center gap-2">

@@ -1,6 +1,8 @@
 import { AdminModule, hasPermission } from "@repo/validations";
 import { GraphQLContext } from "../../types";
 import { throwAuthError, throwForbiddenError } from "../../lib/utils/error";
+import AdminLastEditService from "../../services/admin/admin.lastEdit.service";
+import { EDIT_RULES, UNTRACKED } from "./lastEdit/lastEdit.entities";
 
 type Resolver = (
   parent: any,
@@ -43,6 +45,31 @@ const wrapAll = (
   return out;
 };
 
+/** checks access like wrapAll and also saves which account made the change */
+const wrapMutations = (
+  map: ResolverMap | undefined,
+  publicFields: string[],
+  check: (context: GraphQLContext) => void,
+): ResolverMap => {
+  const tracked: ResolverMap = {};
+  for (const [name, resolve] of Object.entries(map ?? {})) {
+    if (publicFields.includes(name)) {
+      tracked[name] = resolve;
+      continue;
+    }
+    if (!EDIT_RULES[name] && !UNTRACKED.has(name)) {
+      console.warn(
+        `⚠️ [last edit] "${name}" is missing in lastEdit.entities.ts`,
+      );
+    }
+    tracked[name] = (parent, args, context, info) =>
+      AdminLastEditService.track(name, args, context.req.admin!, () =>
+        resolve(parent, args, context, info),
+      );
+  }
+  return wrapAll(tracked, publicFields, check);
+};
+
 /**
  * Locks every query and mutation of an admin section:
  *  - queries   → VIEW access to the section
@@ -65,7 +92,7 @@ export const protect = (
       );
       if (!allowed) throwForbiddenError();
     }),
-    Mutation: wrapAll(resolvers.Mutation, publicFields, (context) => {
+    Mutation: wrapMutations(resolvers.Mutation, publicFields, (context) => {
       const admin = requireStaff(context);
       if (!hasPermission(admin, module, "MANAGE")) {
         throwForbiddenError("You have view-only access to this section");
@@ -84,6 +111,6 @@ export const superAdminOnly = (resolvers: ModuleResolvers) => {
   };
   return {
     Query: wrapAll(resolvers.Query, [], check),
-    Mutation: wrapAll(resolvers.Mutation, [], check),
+    Mutation: wrapMutations(resolvers.Mutation, [], check),
   };
 };

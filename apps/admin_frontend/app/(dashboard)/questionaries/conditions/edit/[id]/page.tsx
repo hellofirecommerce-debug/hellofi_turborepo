@@ -38,6 +38,7 @@ export default function EditConditionPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        lastUpdated={{ entity: "CONDITION", id }}
         title={`Edit ${condition.title}`}
         breadcrumbs={[
           { label: "Questionaries" },

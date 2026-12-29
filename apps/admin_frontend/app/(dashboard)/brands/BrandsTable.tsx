@@ -10,6 +10,7 @@ import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
 import { TableCell } from "../../../components/table/TableCell";
 import { Brand } from "./types";
+import { LastUpdatedCell } from "../../../components/ui/LastUpdated";
 
 interface BrandsTableProps {
   data: Brand[];
@@ -24,7 +25,7 @@ export const BrandsTable: React.FC<BrandsTableProps> = ({
 }) => (
   <div className="overflow-hidden">
     <TableScroll>
-      <div className="min-w-[800px]">
+      <div className="min-w-[980px]">
         <Table>
           <TableHeader>
             <TableCell isHeader className="w-24">
@@ -34,13 +35,14 @@ export const BrandsTable: React.FC<BrandsTableProps> = ({
             <TableCell isHeader>SEO Name</TableCell>
             <TableCell isHeader>Categories</TableCell>
             <TableCell isHeader>Created At</TableCell>
+            <TableCell isHeader>Last Updated</TableCell>
             <TableCell isHeader>Action</TableCell>
           </TableHeader>
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="text-center py-12 text-gray-400"
                 >
                   No brands found
@@ -108,6 +110,7 @@ export const BrandsTable: React.FC<BrandsTableProps> = ({
                       year: "numeric",
                     })}
                   </TableCell>
+                  <LastUpdatedCell entity="BRAND" id={brand.id} />
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Button

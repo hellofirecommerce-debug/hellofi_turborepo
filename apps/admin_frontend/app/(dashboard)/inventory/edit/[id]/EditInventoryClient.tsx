@@ -105,6 +105,7 @@ export default function EditInventoryClient({ cities }: { cities: string[] }) {
   return (
     <div>
       <PageHeader
+        lastUpdated={{ entity: "INVENTORY", id: product?.id }}
         title="Edit Product"
         breadcrumbs={[
           { label: "Inventory", href: "/inventory" },

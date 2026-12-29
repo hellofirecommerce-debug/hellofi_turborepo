@@ -21,6 +21,7 @@ import {
 import { useCurrentAdmin } from "../../../lib/hooks/useAdminAuth";
 import { StaffFormValues, StaffUserModal } from "./StaffUserModal";
 import { StaffUser } from "./types";
+import { LastUpdatedCell } from "../../../components/ui/LastUpdated";
 
 const moduleName = (key: string) =>
   ADMIN_MODULES.find((m) => m.key === key)?.label.split(" (")[0] ?? key;
@@ -122,7 +123,7 @@ export default function UsersPage() {
         </div>
 
         <TableScroll>
-          <div className="min-w-[960px]">
+          <div className="min-w-[1140px]">
             <Table>
               <TableHeader>
                 <TableCell isHeader>Name</TableCell>
@@ -130,13 +131,14 @@ export default function UsersPage() {
                 <TableCell isHeader>Role</TableCell>
                 <TableCell isHeader>Access</TableCell>
                 <TableCell isHeader>Status</TableCell>
+                <TableCell isHeader>Last Updated</TableCell>
                 <TableCell isHeader>Action</TableCell>
               </TableHeader>
               <TableBody>
                 {loading && !data ? (
                   <TableRow>
                     <TableCell
-                      colSpan={6}
+                      colSpan={7}
                       className="py-12 text-center text-gray-400"
                     >
                       Loading users…
@@ -206,6 +208,7 @@ export default function UsersPage() {
                             {user.status === "ACTIVE" ? "Active" : "Inactive"}
                           </Badge>
                         </TableCell>
+                        <LastUpdatedCell entity="STAFF" id={user.id} />
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <Button

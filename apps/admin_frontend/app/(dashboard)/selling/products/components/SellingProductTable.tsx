@@ -13,6 +13,7 @@ import { Pagination } from "../../../../../components/table/Pagination";
 import { SellingProduct } from "../types";
 import { VariantsModal } from "./VariantsModal";
 import { SkeletonRow } from "../../../../../components/ui/SkeletonRow";
+import { LastUpdatedCell } from "../../../../../components/ui/LastUpdated";
 
 interface Props {
   data: SellingProduct[];
@@ -44,7 +45,7 @@ export const SellingProductTable: React.FC<Props> = ({
   return (
     <div>
       <TableScroll resetKey={currentPage}>
-        <div className="min-w-[1000px]">
+        <div className="min-w-[1080px]">
           <Table>
             <TableHeader>
               <TableCell isHeader className="w-16">
@@ -57,17 +58,18 @@ export const SellingProductTable: React.FC<Props> = ({
               <TableCell isHeader>Variants</TableCell>
               <TableCell isHeader>Price</TableCell>
               <TableCell isHeader>Status</TableCell>
+              <TableCell isHeader>Last Updated</TableCell>
               <TableCell isHeader>Action</TableCell>
             </TableHeader>
             <TableBody>
               {loading ? (
                 Array.from({ length: pageSize }).map((_, i) => (
-                  <SkeletonRow key={i} colSpan={9} />
+                  <SkeletonRow key={i} colSpan={10} />
                 ))
               ) : data.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={9}
+                    colSpan={10}
                     className="text-center py-12 text-gray-400"
                   >
                     No products found
@@ -137,6 +139,7 @@ export const SellingProductTable: React.FC<Props> = ({
                         {product.status}
                       </Badge>
                     </TableCell>
+                    <LastUpdatedCell entity="SELLING_PRODUCT" id={product.id} />
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Button

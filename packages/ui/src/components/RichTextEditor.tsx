@@ -17,6 +17,8 @@ interface Props {
    */
   uploadFile?: (file: File) => Promise<string>;
   minHeight?: number;
+  /** Optional. Fixed height in px: longer content scrolls inside the editor. */
+  height?: number;
 }
 
 export function RichTextEditor({
@@ -24,6 +26,7 @@ export function RichTextEditor({
   onChange,
   uploadFile,
   minHeight = 100,
+  height,
 }: Props) {
   // the editor is created once → always call the latest uploadFile
   const uploadFileRef = useRef(uploadFile);
@@ -49,17 +52,19 @@ export function RichTextEditor({
 
   return (
     <div className="border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-[3px] focus-within:border-[rgb(33,76,123)] focus-within:ring-[rgb(33,76,123)]/25">
-      <BlockNoteView
-        editor={editor}
-        theme="light"
-        className="p-4 bg-white [&_.bn-editor]:bg-white"
-        style={{ minHeight }}
-        onChange={async () => {
-          const html = await editor.blocksToHTMLLossy(editor.document);
-          lastSyncedContent.current = html;
-          onChange(html);
-        }}
-      />
+      <div style={height ? { height, overflowY: "auto" } : undefined}>
+        <BlockNoteView
+          editor={editor}
+          theme="light"
+          className="p-4 bg-white [&_.bn-editor]:bg-white"
+          style={{ minHeight: height ?? minHeight }}
+          onChange={async () => {
+            const html = await editor.blocksToHTMLLossy(editor.document);
+            lastSyncedContent.current = html;
+            onChange(html);
+          }}
+        />
+      </div>
     </div>
   );
 }

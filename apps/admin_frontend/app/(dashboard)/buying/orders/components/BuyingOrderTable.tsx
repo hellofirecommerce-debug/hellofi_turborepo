@@ -13,6 +13,7 @@ import { SkeletonRow } from "../../../../../components/ui/SkeletonRow";
 import { formatCreatedAt, formatINR } from "../../../../../lib/orders/format";
 import type { BuyingOrder } from "../types";
 import { badgeOf, fileUrl, labelOf } from "../helpers";
+import { LastUpdatedCell } from "../../../../../components/ui/LastUpdated";
 
 export type OrderPopup = "payment" | "customer" | "items" | "invoice";
 
@@ -32,6 +33,7 @@ const HEADERS = [
   "Payment Info",
   "User Info",
   "Created At",
+  "Last Updated",
   "Invoice",
 ];
 
@@ -75,7 +77,7 @@ export const BuyingOrderTable: React.FC<Props> = ({
 }) => (
   <div>
     <TableScroll resetKey={currentPage}>
-      <div className="min-w-[2200px]">
+      <div className="min-w-[2380px]">
         <Table>
           <TableHeader>
             {HEADERS.map((h) => (
@@ -174,6 +176,7 @@ export const BuyingOrderTable: React.FC<Props> = ({
                     <TableCell className="whitespace-nowrap">
                       {formatCreatedAt(o.createdAt)}
                     </TableCell>
+                    <LastUpdatedCell entity="BUYING_ORDER" id={o.id} />
                     <TableCell className="whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {o.invoice && (

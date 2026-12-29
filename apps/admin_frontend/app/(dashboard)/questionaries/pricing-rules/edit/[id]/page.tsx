@@ -32,6 +32,7 @@ export default function EditPricingRulePage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        lastUpdated={{ entity: "PRICING_RULE", id }}
         title={`Edit ${rule.ruleName ?? "Rule"}`}
         breadcrumbs={[
           { label: "Selling" },

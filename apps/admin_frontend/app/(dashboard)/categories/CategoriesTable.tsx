@@ -10,6 +10,7 @@ import { TableBody } from "../../../components/table/TableBody";
 import { TableRow } from "../../../components/table/TableRow";
 import { TableCell } from "../../../components/table/TableCell";
 import { Category } from "./types";
+import { LastUpdatedCell } from "../../../components/ui/LastUpdated";
 
 interface CategoriesTableProps {
   data: Category[];
@@ -24,7 +25,7 @@ export const CategoriesTable: React.FC<CategoriesTableProps> = ({
 }) => (
   <div className="overflow-hidden">
     <TableScroll>
-      <div className="min-w-[900px]">
+      <div className="min-w-[1080px]">
         <Table>
           <TableHeader>
             <TableCell isHeader className="w-24">
@@ -36,13 +37,14 @@ export const CategoriesTable: React.FC<CategoriesTableProps> = ({
             <TableCell isHeader>Priority</TableCell>
             <TableCell isHeader>Status</TableCell>
             <TableCell isHeader>Created At</TableCell>
+            <TableCell isHeader>Last Updated</TableCell>
             <TableCell isHeader>Action</TableCell>
           </TableHeader>
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={9}
                   className="text-center py-12 text-gray-400"
                 >
                   No categories found
@@ -112,6 +114,7 @@ export const CategoriesTable: React.FC<CategoriesTableProps> = ({
                       year: "numeric",
                     })}
                   </TableCell>
+                  <LastUpdatedCell entity="CATEGORY" id={category.id} />
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Button

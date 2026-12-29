@@ -12,6 +12,7 @@ import {
 } from "../../../../lib/graphql/mutations/invoiceSettings.mutations";
 import { InvoiceCompanySettings, GetAllInvoiceSettingsResponse } from "./types";
 import { toast } from "sonner";
+import { LastUpdatedText } from "../../../../components/ui/LastUpdated";
 
 export default function InvoiceSettingsPage() {
   const router = useRouter();
@@ -146,6 +147,8 @@ export default function InvoiceSettingsPage() {
                 </span>
               </div>
             </div>
+
+            <LastUpdatedText entity="INVOICE_SETTINGS" id={setting.id} />
           </div>
         ))}
 

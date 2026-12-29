@@ -9,6 +9,7 @@ import { TableBody } from "../../../../components/table/TableBody";
 import { TableRow } from "../../../../components/table/TableRow";
 import { TableCell } from "../../../../components/table/TableCell";
 import { VideoReview } from "./types";
+import { LastUpdatedCell } from "../../../../components/ui/LastUpdated";
 
 interface Props {
   data: VideoReview[];
@@ -28,7 +29,7 @@ export const VideoReviewsTable: React.FC<Props> = ({
     <>
       <div className="overflow-hidden">
         <TableScroll>
-          <div className="min-w-[900px]">
+          <div className="min-w-[1080px]">
             <Table>
               <TableHeader>
                 <TableCell isHeader className="w-32">
@@ -39,13 +40,14 @@ export const VideoReviewsTable: React.FC<Props> = ({
                 <TableCell isHeader>Priority</TableCell>
                 <TableCell isHeader>Status</TableCell>
                 <TableCell isHeader>Created At</TableCell>
+                <TableCell isHeader>Last Updated</TableCell>
                 <TableCell isHeader>Action</TableCell>
               </TableHeader>
               <TableBody>
                 {data.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={7}
+                      colSpan={8}
                       className="text-center py-12 text-gray-400"
                     >
                       No video reviews found
@@ -111,6 +113,7 @@ export const VideoReviewsTable: React.FC<Props> = ({
                           },
                         )}
                       </TableCell>
+                      <LastUpdatedCell entity="VIDEO_REVIEW" id={review.id} />
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Button

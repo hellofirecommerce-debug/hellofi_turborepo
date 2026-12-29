@@ -37,6 +37,7 @@ export default function EditBlogPage() {
   return (
     <div>
       <PageHeader
+        lastUpdated={{ entity: "BLOG", id }}
         title="Edit Blog"
         breadcrumbs={[{ label: "Blogs", href: "/blogs" }, { label: "Edit Blog" }]}
       />

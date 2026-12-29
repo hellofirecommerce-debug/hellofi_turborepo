@@ -3,6 +3,7 @@ import React from "react";
 import { Pencil, Trash2 } from "lucide-react"; // 👈 Import Trash2
 import { Button, Badge } from "@repo/ui";
 import { Step } from "../types";
+import { LastUpdatedText } from "../../../../../components/ui/LastUpdated";
 
 interface Props {
   data: Step[];
@@ -35,6 +36,11 @@ export const StepTable: React.FC<Props> = ({ data, onEdit, onDelete }) => {
               <p className="text-xs text-gray-400 mt-0.5">
                 {s.stepCategory} · {s.assessment?.name}
               </p>
+              <LastUpdatedText
+                entity="ASSESSMENT_STEP"
+                id={s.id}
+                className="mt-0.5"
+              />
             </div>
           </div>
           <div className="flex items-center gap-3">

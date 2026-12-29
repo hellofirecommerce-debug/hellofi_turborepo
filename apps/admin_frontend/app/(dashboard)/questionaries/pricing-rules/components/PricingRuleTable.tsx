@@ -3,6 +3,7 @@ import React from "react";
 import { Pencil } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
 import { PricingRule } from "../types";
+import { LastUpdatedText } from "../../../../../components/ui/LastUpdated";
 
 interface Props {
   data: PricingRule[];
@@ -43,6 +44,11 @@ export const PricingRuleTable: React.FC<Props> = ({
             <p className="text-xs text-gray-400 mt-0.5">
               On: {r.condition?.title} · Logic: {r.ruleLogic}
             </p>
+            <LastUpdatedText
+              entity="PRICING_RULE"
+              id={r.id}
+              className="mt-0.5"
+            />
           </div>
           <div className="flex items-center gap-3">
             <Badge variant="info" size="sm">

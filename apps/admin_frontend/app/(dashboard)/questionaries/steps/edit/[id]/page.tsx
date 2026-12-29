@@ -34,6 +34,7 @@ export default function EditStepPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        lastUpdated={{ entity: "ASSESSMENT_STEP", id }}
         title={`Edit ${step.stepName}`}
         breadcrumbs={[
           { label: "Questionaries" },

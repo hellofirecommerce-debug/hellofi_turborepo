@@ -2,7 +2,7 @@ import { onError } from "@apollo/client/link/error";
 import { toast } from "sonner";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 
-const SILENT_OPERATIONS = ["AdminMe"];
+const SILENT_OPERATIONS = ["AdminMe", "AdminLastEdits"];
 
 export const errorLink = onError(({ error, operation }) => {
   // ← skip toast for silent operations

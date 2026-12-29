@@ -18,6 +18,7 @@ import {
   UPDATE_BLOG_CATEGORY,
 } from "../../../../lib/graphql/mutations/blog.mutations";
 import { BlogCategory, toSlug } from "../types";
+import { LastUpdatedCell } from "../../../../components/ui/LastUpdated";
 
 interface CategoryForm {
   name: string;
@@ -139,25 +140,26 @@ export default function BlogCategoriesPage() {
         </div>
 
         <TableScroll>
-          <div className="min-w-[700px]">
+          <div className="min-w-[880px]">
             <Table>
               <TableHeader>
                 <TableCell isHeader>Name</TableCell>
                 <TableCell isHeader>Slug</TableCell>
                 <TableCell isHeader>Order</TableCell>
                 <TableCell isHeader>Blogs</TableCell>
+                <TableCell isHeader>Last Updated</TableCell>
                 <TableCell isHeader>Action</TableCell>
               </TableHeader>
               <TableBody>
                 {loading && !data ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-12 text-center text-gray-400">
+                    <TableCell colSpan={6} className="py-12 text-center text-gray-400">
                       Loading categories…
                     </TableCell>
                   </TableRow>
                 ) : categories.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-12 text-center text-gray-400">
+                    <TableCell colSpan={6} className="py-12 text-center text-gray-400">
                       No categories yet. Click Add Category to create one.
                     </TableCell>
                   </TableRow>
@@ -170,6 +172,7 @@ export default function BlogCategoriesPage() {
                       <TableCell className="text-gray-500">{cat.slug}</TableCell>
                       <TableCell className="text-gray-500">{cat.order}</TableCell>
                       <TableCell className="text-gray-500">{cat.blogCount}</TableCell>
+                      <LastUpdatedCell entity="BLOG_CATEGORY" id={cat.id} />
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Button

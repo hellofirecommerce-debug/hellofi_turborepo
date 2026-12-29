@@ -13,6 +13,7 @@ import { AdminVideoReviews } from "./admin/video-review";
 import { AdminBlog } from "./admin/blog";
 import { AdminSeo } from "./admin/seo";
 import { AdminStaff } from "./admin/staff";
+import { AdminLastEdit } from "./admin/lastEdit";
 import { protect, superAdminOnly } from "./admin/access";
 
 import { CommonCategory } from "./common/category";
@@ -72,6 +73,7 @@ async function createApolloGraphqlServer() {
     ${AdminBlog.queries}
     ${AdminSeo.queries}
     ${AdminStaff.queries}
+    ${AdminLastEdit.queries}
     ${AdminAssessment.queries}
     ${AdminCondition.queries}
     ${AdminOption.queries}
@@ -145,6 +147,7 @@ async function createApolloGraphqlServer() {
     ${AdminBlog.typeDefs}
     ${AdminSeo.typeDefs}
     ${AdminStaff.typeDefs}
+    ${AdminLastEdit.typeDefs}
     ${AdminAssessment.typeDefs}
     ${AdminCondition.typeDefs}
     ${AdminOption.typeDefs}
@@ -220,6 +223,7 @@ async function createApolloGraphqlServer() {
       ...A.Blog.Query,
       ...A.Seo.Query,
       ...A.Staff.Query,
+      ...AdminLastEdit.resolvers.Query,
       ...A.Assessment.Query,
       ...A.Condition.Query,
       ...A.Option.Query,

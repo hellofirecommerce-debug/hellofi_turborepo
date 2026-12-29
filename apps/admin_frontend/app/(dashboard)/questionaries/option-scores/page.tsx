@@ -19,6 +19,7 @@ import { TableCell } from "../../../../components/table/TableCell";
 import { GET_OPTIONS, GET_OPTION_SCORES } from "../../../../lib/graphql/queries/option.queries";
 import { OptionScoreModal } from "./components/OptionScoreModal";
 import { KIND_META, OptionScores, ScoreKind, ScoreRow, formatEffect, toRows } from "./types";
+import { LastUpdatedCell } from "../../../../components/ui/LastUpdated";
 
 interface Cascade {
   categoryId?: string;
@@ -162,7 +163,7 @@ function OptionScoresPage() {
             </div>
 
             <TableScroll>
-              <div className="min-w-[720px]">
+              <div className="min-w-[900px]">
                 <Table>
                   <TableHeader>
                     <TableCell isHeader>Applies to</TableCell>
@@ -170,12 +171,13 @@ function OptionScoresPage() {
                     <TableCell isHeader>Action</TableCell>
                     <TableCell isHeader>Score</TableCell>
                     <TableCell isHeader>Effect</TableCell>
+                    <TableCell isHeader>Last Updated</TableCell>
                     <TableCell isHeader>Action</TableCell>
                   </TableHeader>
                   <TableBody>
                     {rows.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={6} className="py-12 text-center text-gray-400">
+                        <TableCell colSpan={7} className="py-12 text-center text-gray-400">
                           No overrides — every device uses the default score.
                         </TableCell>
                       </TableRow>
@@ -195,6 +197,7 @@ function OptionScoresPage() {
                           <TableCell className="font-semibold text-gray-800">
                             {formatEffect(r.action, r.score, r.scoreType)}
                           </TableCell>
+                          <LastUpdatedCell entity="OPTION_SCORE" id={r.id} />
                           <TableCell>
                             <div className="flex items-center gap-2">
                               <Button

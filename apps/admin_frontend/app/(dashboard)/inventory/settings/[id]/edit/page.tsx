@@ -32,6 +32,7 @@ export default function EditInvoiceSettingsPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        lastUpdated={{ entity: "INVOICE_SETTINGS", id }}
         title="Edit Invoice Settings"
         breadcrumbs={[
           { label: "Inventory" },

@@ -9,6 +9,7 @@ import { TableRow } from "../../../components/table/TableRow";
 import { TableCell } from "../../../components/table/TableCell";
 import { Pencil, Trash2 } from "lucide-react";
 import { BuyCategoryBanner } from "./types";
+import { LastUpdatedCell } from "../../../components/ui/LastUpdated";
 
 interface Props {
   banners: BuyCategoryBanner[];
@@ -31,6 +32,7 @@ export const BuyCategoryBannerTable: React.FC<Props> = ({
           <TableCell isHeader>Placement</TableCell>
           <TableCell isHeader>Priority</TableCell>
           <TableCell isHeader>Status</TableCell>
+          <TableCell isHeader>Last Updated</TableCell>
           <TableCell isHeader>Actions</TableCell>
         </TableHeader>
 
@@ -93,6 +95,7 @@ export const BuyCategoryBannerTable: React.FC<Props> = ({
               </TableCell>
 
               {/* Actions */}
+              <LastUpdatedCell entity="BANNER" id={banner.id} />
               <TableCell>
                 <div className="flex gap-2">
                   <button

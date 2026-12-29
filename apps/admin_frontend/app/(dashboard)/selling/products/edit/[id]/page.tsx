@@ -54,6 +54,7 @@ export default function EditSellingProductPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        lastUpdated={{ entity: "SELLING_PRODUCT", id }}
         title="Edit Product"
         breadcrumbs={[
           { label: "Selling" },

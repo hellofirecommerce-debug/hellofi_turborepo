@@ -11,8 +11,9 @@ import { Pagination } from "../../../../../components/table/Pagination";
 import { SkeletonRow } from "../../../../../components/ui/SkeletonRow";
 import { AdminSellingOrder } from "../types";
 import { formatCreatedAt, formatINR, orderTypeLabel } from "../helpers";
+import { LastUpdatedCell } from "../../../../../components/ui/LastUpdated";
 
-const COLS = 17;
+const COLS = 18;
 const CDN = process.env.NEXT_PUBLIC_CDN_URL ?? "";
 
 // column widths: change a number here to widen/narrow a column
@@ -73,7 +74,7 @@ export const SellingOrderTable: React.FC<Props> = ({
 }) => (
   <div>
     <TableScroll resetKey={currentPage}>
-      <div className="min-w-[2650px]">
+      <div className="min-w-[2830px]">
         <Table>
           <TableHeader>
             <TableCell isHeader className={`${W.sl} whitespace-nowrap`}>
@@ -127,6 +128,7 @@ export const SellingOrderTable: React.FC<Props> = ({
             <TableCell isHeader className={`${W.report} whitespace-nowrap`}>
               Device Report
             </TableCell>
+            <TableCell isHeader>Last Updated</TableCell>
             <TableCell isHeader className={`${W.status} whitespace-nowrap`}>
               Order Status
             </TableCell>
@@ -242,6 +244,7 @@ export const SellingOrderTable: React.FC<Props> = ({
                       <ClipboardList size={15} />
                     </button>
                   </TableCell>
+                  <LastUpdatedCell entity="SELLING_ORDER" id={o.id} />
                   <TableCell className={W.status}>
                     <div className="flex items-center gap-3">
                       <div className="text-xs">

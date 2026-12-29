@@ -1645,3 +1645,19 @@ model SeoPage {
   @@index([pageType, updatedAt])
   @@map("seo_pages")
 }
+
+// ─────────────────────────────────────────────────────────────
+// Which staff account edited a record last (one row per record).
+// Written by apps/backend/src/graphql/admin/lastEdit after every admin change.
+// ─────────────────────────────────────────────────────────────
+model LastEdit {
+  entity       String // e.g. "INVENTORY", "BRAND" (list: lastEdit.entities.ts)
+  entityId     String
+  editedById   String? // staff user id; no relation, so it stays after the account is deleted
+  editedByName String // name and login at the time of the edit
+  editedByUser String?
+  editedAt     DateTime @default(now())
+
+  @@id([entity, entityId])
+  @@map("last_edits")
+}

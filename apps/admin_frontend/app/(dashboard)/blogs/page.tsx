@@ -27,6 +27,7 @@ import {
   STATUS_OPTIONS,
   formatDate,
 } from "./types";
+import { LastUpdatedCell } from "../../../components/ui/LastUpdated";
 
 const iconButton =
   "h-8 w-8 border border-gray-200 text-gray-500 hover:border-[rgb(33,76,123)] hover:text-[rgb(33,76,123)] hover:bg-blue-50";
@@ -216,9 +217,11 @@ export default function BlogsPage() {
                           ? `${blog.author.fName} ${blog.author.lName}`
                           : "—"}
                       </TableCell>
-                      <TableCell className="text-gray-500">
-                        {formatDate(blog.updatedAt)}
-                      </TableCell>
+                      <LastUpdatedCell
+                        entity="BLOG"
+                        id={blog.id}
+                        fallback={formatDate(blog.updatedAt)}
+                      />
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Link

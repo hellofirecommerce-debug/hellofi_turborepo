@@ -197,7 +197,7 @@ export const BlogForm: React.FC<Props> = ({
             content={form.rawHtmlContent}
             onChange={(html) => set("rawHtmlContent", html)}
             uploadFile={uploadFile}
-            minHeight={420}
+            height={500}
           />
           {uploading > 0 && (
             <span className="text-xs text-blue-600">Uploading image…</span>

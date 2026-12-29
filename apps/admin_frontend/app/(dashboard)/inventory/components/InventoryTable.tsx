@@ -58,7 +58,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   return (
     <div>
       <TableScroll resetKey={currentPage}>
-        <div className="min-w-[1800px]">
+        <div className="min-w-[1980px]">
           <Table>
             <TableHeader>
               <TableCell isHeader className="min-w-[48px] w-[48px]">
@@ -144,6 +144,9 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               <TableCell isHeader className="min-w-[200px]">
                 Original Bills
               </TableCell>
+              <TableCell isHeader className="min-w-[180px]">
+                Last Updated
+              </TableCell>
               <TableCell isHeader className="min-w-[130px]">
                 Action
               </TableCell>
@@ -152,7 +155,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               {data.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={17}
+                    colSpan={18}
                     className="text-center py-12 text-gray-400"
                   >
                     No products found

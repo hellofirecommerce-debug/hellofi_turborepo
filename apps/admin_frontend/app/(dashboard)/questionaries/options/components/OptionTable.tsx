@@ -11,6 +11,7 @@ import { TableRow } from "../../../../../components/table/TableRow";
 import { TableCell } from "../../../../../components/table/TableCell";
 import { Pagination } from "../../../../../components/table/Pagination";
 import { Option } from "../types";
+import { LastUpdatedCell } from "../../../../../components/ui/LastUpdated";
 
 interface Props {
   data: Option[];
@@ -51,6 +52,7 @@ export const OptionTable: React.FC<Props> = ({
             <TableCell isHeader>Action</TableCell>
             <TableCell isHeader>Score</TableCell>
             <TableCell isHeader>Popup</TableCell>
+            <TableCell isHeader>Last Updated</TableCell>
             <TableCell isHeader>Action</TableCell>
           </TableHeader>
           <TableBody>
@@ -79,6 +81,7 @@ export const OptionTable: React.FC<Props> = ({
                     <span className="text-xs text-gray-400">—</span>
                   )}
                 </TableCell>
+                <LastUpdatedCell entity="OPTION" id={o.id} />
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Button

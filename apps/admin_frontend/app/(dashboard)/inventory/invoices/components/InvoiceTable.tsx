@@ -15,6 +15,7 @@ import {
   InvoiceItemType,
   InvoiceExchangeItemType,
 } from "../types";
+import { LastUpdatedCell } from "../../../../../components/ui/LastUpdated";
 
 interface InvoiceTableProps {
   data: InvoiceType[];
@@ -135,7 +136,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({
   return (
     <div>
       <TableScroll resetKey={currentPage}>
-        <div className="min-w-[1400px]">
+        <div className="min-w-[1580px]">
           <Table>
             <TableHeader>
               <TableCell isHeader className="min-w-[180px]">
@@ -162,6 +163,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({
               <TableCell isHeader className="min-w-[100px]">
                 Status
               </TableCell>
+              <TableCell isHeader>Last Updated</TableCell>
               <TableCell isHeader className="min-w-[180px]">
                 Actions
               </TableCell>
@@ -170,7 +172,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({
               {data.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={9}
+                    colSpan={10}
                     className="text-center py-12 text-gray-400"
                   >
                     No invoices found
@@ -232,6 +234,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({
                         {invoice.status}
                       </span>
                     </TableCell>
+                    <LastUpdatedCell entity="INVOICE" id={invoice.id} />
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         {/* Download — always available */}

@@ -14,6 +14,7 @@ import { TableCell } from "../../../../components/table/TableCell";
 import { InventoryProduct } from "../types";
 import { statusInfo } from "../status";
 import { fileUrl } from "../../../../lib/utils/fileUrl";
+import { LastUpdatedCell } from "../../../../components/ui/LastUpdated";
 
 const paymentModeLabel: Record<string, string> = {
   CASH: "Cash",
@@ -182,6 +183,8 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
           </div>
         )}
       </TableCell>
+
+      <LastUpdatedCell entity="INVENTORY" id={product.id} />
 
       <TableCell>
         <div className="flex items-center gap-1.5">

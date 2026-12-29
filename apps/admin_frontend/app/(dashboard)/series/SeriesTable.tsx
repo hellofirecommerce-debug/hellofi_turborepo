@@ -11,6 +11,7 @@ import { TableCell } from "../../../components/table/TableCell";
 import { Pagination } from "../../../components/table/Pagination";
 import { Series } from "./types";
 import { SkeletonRow } from "../../../components/ui/SkeletonRow";
+import { LastUpdatedCell } from "../../../components/ui/LastUpdated";
 
 interface SeriesTableProps {
   data: Series[];
@@ -39,7 +40,7 @@ export const SeriesTable: React.FC<SeriesTableProps> = ({
 }) => (
   <div>
     <TableScroll resetKey={currentPage}>
-      <div className="min-w-[800px]">
+      <div className="min-w-[980px]">
         <Table>
           <TableHeader>
             <TableCell isHeader>Series Name</TableCell>
@@ -48,6 +49,7 @@ export const SeriesTable: React.FC<SeriesTableProps> = ({
             <TableCell isHeader>Priority</TableCell>
             <TableCell isHeader>Status</TableCell>
             <TableCell isHeader>Created At</TableCell>
+            <TableCell isHeader>Last Updated</TableCell>
             <TableCell isHeader>Action</TableCell>
           </TableHeader>
           <TableBody>
@@ -58,7 +60,7 @@ export const SeriesTable: React.FC<SeriesTableProps> = ({
             ) : data.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="text-center py-12 text-gray-400"
                 >
                   No series found
@@ -94,6 +96,7 @@ export const SeriesTable: React.FC<SeriesTableProps> = ({
                       year: "numeric",
                     })}
                   </TableCell>
+                  <LastUpdatedCell entity="SERIES" id={series.id} />
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Button

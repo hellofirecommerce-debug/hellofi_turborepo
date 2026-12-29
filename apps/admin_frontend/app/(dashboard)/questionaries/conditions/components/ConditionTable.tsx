@@ -3,6 +3,7 @@ import React from "react";
 import { Pencil, ListChecks, Trash2 } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
 import { Condition } from "../types";
+import { LastUpdatedText } from "../../../../../components/ui/LastUpdated";
 
 interface Props {
   data: Condition[];
@@ -47,6 +48,11 @@ export const ConditionTable: React.FC<Props> = ({
             <p className="text-xs text-gray-400 mt-0.5">
               {c.step?.stepName} · {c.options?.length ?? 0} options
             </p>
+            <LastUpdatedText
+              entity="CONDITION"
+              id={c.id}
+              className="mt-0.5"
+            />
           </div>
           <div className="flex items-center gap-2">
             <Button

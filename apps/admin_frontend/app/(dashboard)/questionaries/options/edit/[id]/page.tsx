@@ -33,6 +33,7 @@ export default function EditOptionPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        lastUpdated={{ entity: "OPTION", id }}
         title={`Edit ${option.label}`}
         breadcrumbs={[
           { label: "Questionaries" },
