@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Printer, Trash2, X } from "lucide-react";
 import { Button, ConfirmDialog } from "@repo/ui";
 import { toast } from "sonner";
 import { PageHeader } from "../../../components/ui/PageHeader";
@@ -9,6 +9,7 @@ import { useListState } from "../../../lib/hooks/useListState";
 import { InventoryTable } from "./components/InventoryTable";
 import { InventorySkeleton } from "./components/InventorySkeleton";
 import { InventoryFilterBar } from "./components/InventoryFilterBar";
+import { PrintLabelModal } from "./components/PrintLabelModal";
 import { MarkAsSoldModal } from "./components/MarkAsSoldModal";
 import {
   InventoryProduct,
@@ -36,6 +37,7 @@ export default function InventoryPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [soldProduct, setSoldProduct] = useState<InventoryProduct | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [labelProducts, setLabelProducts] = useState<InventoryProduct[]>([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   // kept when coming back from the edit page, reset from any other page
   const [filter, setFilter] = useListState<InventoryFilter>(
@@ -224,6 +226,18 @@ export default function InventoryPage() {
               </Button>
               <Button
                 size="md"
+                className="gap-1.5"
+                onClick={() =>
+                  setLabelProducts(
+                    products.filter((p) => selectedIds.includes(p.id)),
+                  )
+                }
+              >
+                <Printer size={14} />
+                Print labels
+              </Button>
+              <Button
+                size="md"
                 className="gap-1.5 bg-red-600 hover:bg-red-700 text-white"
                 onClick={() => setBulkDeleteOpen(true)}
                 disabled={bulkDeleting}
@@ -285,6 +299,11 @@ export default function InventoryPage() {
         description={`Are you sure you want to delete ${selectedIds.length} selected product(s)? Products linked to an active invoice will be skipped.`}
         confirmLabel={`Delete ${selectedIds.length}`}
         isLoading={bulkDeleting}
+      />
+
+      <PrintLabelModal
+        products={labelProducts}
+        onClose={() => setLabelProducts([])}
       />
 
       <MarkAsSoldModal

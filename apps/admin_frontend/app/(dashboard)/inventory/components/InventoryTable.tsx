@@ -52,9 +52,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   const hidden = useHiddenPrices();
   const hiddenColumns = Object.values(hidden).filter(Boolean).length;
   const [viewProduct, setViewProduct] = useState<InventoryProduct | null>(null);
-  const [labelProduct, setLabelProduct] = useState<InventoryProduct | null>(
-    null,
-  );
+  const [labelProducts, setLabelProducts] = useState<InventoryProduct[]>([]);
 
   const selectedOnPage = data.filter((p) => selectedIds.includes(p.id)).length;
   const allSelected = data.length > 0 && selectedOnPage === data.length;
@@ -184,7 +182,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                     onEdit={onEdit}
                     onDelete={onDelete}
                     onMarkAsSold={onMarkAsSold}
-                    onPrintLabel={setLabelProduct}
+                    onPrintLabel={(product) => setLabelProducts([product])}
                   />
                 ))
               )}
@@ -207,8 +205,8 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
       />
 
       <PrintLabelModal
-        product={labelProduct}
-        onClose={() => setLabelProduct(null)}
+        products={labelProducts}
+        onClose={() => setLabelProducts([])}
       />
     </div>
   );

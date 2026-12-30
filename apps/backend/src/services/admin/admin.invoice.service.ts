@@ -12,6 +12,7 @@ import {
   UpdateInvoiceInput,
 } from "@repo/validations";
 import { reloadWebsiteStock } from "../../lib/utils/websiteStock";
+import { findIdsByLabelCode } from "../../lib/utils/labelCode";
 import AdminInventoryService from "./admin.inventory.service";
 
 const invoiceInclude = {
@@ -42,13 +43,7 @@ class AdminInvoiceService {
       LIMIT 1`;
     if (bySerial[0]) return bySerial[0].id;
 
-    const compact = code.replace(/[^a-z0-9]/gi, "");
-    if (!compact) return null;
-    const byOrderId = await prisma.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "inventory_products"
-      WHERE UPPER(REPLACE("orderId", '-', '')) = UPPER(${compact})
-      LIMIT 1`;
-    return byOrderId[0]?.id ?? null;
+    return (await findIdsByLabelCode(code, { activeOnly: false }))[0] ?? null;
   }
 
   /**

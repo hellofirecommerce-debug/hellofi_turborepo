@@ -166,7 +166,7 @@ export default function BlogsPage() {
                 <TableCell isHeader>Author</TableCell>
                 <TableCell isHeader>
                   <SortableHeader
-                    label="Updated"
+                    label="Last Updated"
                     sortKey="updatedAt"
                     currentSort={currentSort}
                     onSort={handleSort}

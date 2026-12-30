@@ -3,14 +3,19 @@
 // The barcode is CODE128 of the inventory Order ID (HF-…), which is unique per
 // product. Scanning it on the invoice page fills the product row.
 //
-// The label is drawn at the printer's own resolution (8 dots per mm) with
-// whole-dot bar widths, so the bars print sharp. At 203 dpi a bar needs to be
-// at least 2 dots wide to scan reliably, so the barcode leaves out the dashes
-// (HF-482913-K7-30521 → HF482913K730521); the backend matches both forms and
-// the printed text keeps the dashes.
+// The label is drawn at the printer's own resolution (203 dpi) with whole-dot
+// bar widths, so the bars print sharp. At 203 dpi a bar needs to be at least
+// 2 dots wide to scan reliably, so the barcode must stay short to fit: it
+// leaves out "HF" and the dashes (HF-482913-K7-30521 → 482913K730521). The
+// backend finds the product by either form; the printed text is the full ID.
+//
+// The NIIMBOT prints up to ~3 mm too far to the right, and bars that fall off
+// the label make it unreadable. So the bars sit a little left of the middle and
+// keep free space on the right.
 import JsBarcode from "jsbarcode";
 
-export const DOTS_PER_MM = 8; // 203 dpi
+export const DOTS_PER_MM = 8;
+const PRINTER_DPI = 203;
 
 export const LABEL_SIZES = [
   { id: "50x30", label: "50 × 30 mm", widthMm: 50, heightMm: 30 },
@@ -66,8 +71,9 @@ function wrapText(
   return lines.slice(0, maxLines).map((l) => fitText(ctx, l, maxWidth));
 }
 
-/** what the barcode encodes: the Order ID without dashes */
-export const barcodeValue = (orderId: string) => orderId.replace(/-/g, "");
+/** what the barcode encodes; same rule as findIdsByLabelCode in the backend */
+export const barcodeValue = (orderId: string) =>
+  orderId.replace(/^HF-(EX-)?/i, "").replace(/[^a-z0-9]/gi, "");
 
 /** barcode bars as a canvas, 1 dot per module, no margins */
 function barcodeModules(value: string, heightDots: number) {
@@ -102,8 +108,9 @@ export function renderInventoryLabel(
   const W = size.widthMm * DOTS_PER_MM;
   const H = size.heightMm * DOTS_PER_MM;
   const margin = 2 * DOTS_PER_MM; // 2 mm
-  const quiet = 10; // dots of white on both sides of the bars (scanner quiet zone)
-  const inner = W - 2 * margin;
+  const quietModules = 10; // white on both sides of the bars, needed to scan
+  const drift = 4 * DOTS_PER_MM; // room for a print that lands too far right
+  const inner = W - margin - drift; // width for text
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -143,16 +150,22 @@ export function renderInventoryLabel(
   const barHeight = Math.max(32, H - y - idTextHeight - margin + 6);
   const bars = barcodeModules(barcodeValue(product.orderId), barHeight);
   const modules = bars.width;
-  const module = Math.max(1, Math.floor((W - 2 * quiet) / modules));
+  const module = Math.max(1, Math.floor(W / (modules + 2 * quietModules)));
   const barWidth = modules * module;
-  const barX = Math.max(0, Math.round((W - barWidth) / 2));
+  const quiet = quietModules * module;
+  const free = W - barWidth;
+  // left of the middle, but never closer to the left edge than the quiet zone
+  const barX = Math.max(0, Math.min(free >> 1, Math.max(quiet, (free - drift) >> 1)));
   ctx.drawImage(bars, 0, 0, modules, barHeight, barX, y, barWidth, barHeight);
   y += barHeight + 3;
 
   // ── Order ID in text (type it in if a scan fails) ──
   ctx.font = `bold ${idSize}px ${FONT}`;
   const idText = fitText(ctx, product.orderId, inner);
-  ctx.fillText(idText, Math.round((W - ctx.measureText(idText).width) / 2), y);
+  ctx.fillText(idText, Math.max(
+      margin,
+      Math.round(barX + (barWidth - ctx.measureText(idText).width) / 2),
+    ), y);
 
   return {
     canvas,
@@ -164,11 +177,19 @@ export function renderInventoryLabel(
 }
 
 /** print through the NIIMBOT Windows driver (or any printer) — one label per page */
-export function printLabel(label: RenderedLabel, copies = 1) {
-  const src = label.canvas.toDataURL("image/png");
-  const { widthMm: w, heightMm: h } = label;
-  const pages = Array.from({ length: Math.max(1, copies) })
-    .map(() => `<div class="page"><img src="${src}" alt="label" /></div>`)
+export function printLabels(labels: RenderedLabel[], copies = 1) {
+  const first = labels[0];
+  if (!first) return;
+  const { widthMm: w, heightMm: h } = first;
+  // one image dot = one printer dot, otherwise some bars get thinner
+  const imgWidth = first.canvas.width / PRINTER_DPI;
+  const imgHeight = first.canvas.height / PRINTER_DPI;
+  const pages = labels
+    .map((label) =>
+      `<div class="page"><img src="${label.canvas.toDataURL("image/png")}" alt="label" /></div>`.repeat(
+        Math.max(1, copies),
+      ),
+    )
     .join("");
 
   const iframe = document.createElement("iframe");
@@ -181,7 +202,7 @@ export function printLabel(label: RenderedLabel, copies = 1) {
     html, body { margin: 0; padding: 0; }
     .page { width: ${w}mm; height: ${h}mm; overflow: hidden; page-break-after: always; break-after: page; }
     .page:last-child { page-break-after: auto; break-after: auto; }
-    img { width: ${w}mm; height: ${h}mm; display: block; image-rendering: pixelated; }
+    img { width: ${imgWidth}in; height: ${imgHeight}in; max-width: none; display: block; image-rendering: pixelated; }
   </style></head><body>${pages}</body></html>`);
   doc.close();
 

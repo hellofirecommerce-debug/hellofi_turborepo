@@ -77,6 +77,7 @@ const inventoryInclude = {
     },
   },
 };
+import { findIdsByLabelCode } from "../../lib/utils/labelCode";
 
 class AdminInventoryService {
   private generateOrderId(imeiOrSerial: string): string {
@@ -86,21 +87,16 @@ class AdminInventoryService {
     return `HF-${timestamp}-${random}-${imeiSuffix}`;
   }
 
-  // Barcode labels hold the Order ID without dashes (HF341165AT66177), so a
-  // scanned code never "contains"-matches the stored HF-341165-AT-66177.
-  // Returns the product id(s) for a scanned label, or [] for a normal search.
+  // A scanned label never "contains"-matches the stored Order ID (it has no
+  // dashes). Returns the product id(s) for it, or [] for a normal search.
   private async findIdsByScannedOrderId(search?: string): Promise<string[]> {
     const code = (search ?? "").trim();
-    if (!/^HF[a-z0-9]{9,}$/i.test(code)) return [];
-    const rows = await prisma.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "inventory_products"
-      WHERE "isActive" = true
-        AND UPPER(REPLACE("orderId", '-', '')) = UPPER(${code})`;
-    return rows.map((r) => r.id);
+    if (!/^(HF)?(EX)?\d{6}[a-z0-9]+$/i.test(code)) return [];
+    return findIdsByLabelCode(code);
   }
 
   // Product for a scanned / typed code: IMEI or serial, then the Order ID
-  // (barcode labels hold it without dashes).
+  // (scanned from a barcode label or typed).
   // The same device can be bought again after it was sold → unsold rows first.
   private async findIdByCode(code: string): Promise<string | null> {
     if (!code) return null;
@@ -112,14 +108,7 @@ class AdminInventoryService {
       LIMIT 1`;
     if (bySerial[0]) return bySerial[0].id;
 
-    const compact = code.replace(/[^a-z0-9]/gi, "");
-    if (!compact) return null;
-    const byOrderId = await prisma.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "inventory_products"
-      WHERE "isActive" = true
-        AND UPPER(REPLACE("orderId", '-', '')) = UPPER(${compact})
-      LIMIT 1`;
-    return byOrderId[0]?.id ?? null;
+    return (await findIdsByLabelCode(code))[0] ?? null;
   }
 
   // ── Public helper for invoice service ──
