@@ -2,6 +2,7 @@
 import { Badge } from "@repo/ui";
 import { InventoryProduct } from "../types";
 import { statusInfo } from "../status";
+import { useHiddenPrices } from "../../../../lib/hooks/useHiddenPrices";
 
 const conditionLabel: Record<string, string> = {
   NO: "No",
@@ -58,6 +59,7 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
   product,
   onClose,
 }) => {
+  const hidden = useHiddenPrices();
   if (!product) return null;
 
   return (
@@ -84,10 +86,7 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Badge
-              variant={statusInfo(product.status).variant}
-              size="sm"
-            >
+            <Badge variant={statusInfo(product.status).variant} size="sm">
               {statusInfo(product.status).label}
             </Badge>
             <button
@@ -106,18 +105,27 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
               Purchase Details
             </h3>
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              <Field label="Brand" value={product.brand?.name ?? product.manualBrand ?? undefined} />
+              <Field
+                label="Brand"
+                value={product.brand?.name ?? product.manualBrand ?? undefined}
+              />
               <Field label="Category" value={product.category?.name} />
               <Field label="Purchase Date" value={fmt(product.purchaseDate)} />
-              <Field label="Cost Price" value={money(product.costPrice)} />
-              <Field
-                label="Other Charges"
-                value={money(product.otherCharges)}
-              />
-              <Field
-                label="Expected Listing Price"
-                value={money(product.expectedListingPrice)}
-              />
+              {!hidden.cost && (
+                <>
+                  <Field label="Cost Price" value={money(product.costPrice)} />
+                  <Field
+                    label="Other Charges"
+                    value={money(product.otherCharges)}
+                  />
+                </>
+              )}
+              {!hidden.selling && (
+                <Field
+                  label="Expected Listing Price"
+                  value={money(product.expectedListingPrice)}
+                />
+              )}
               {(product as any).ram && (
                 <Field label="RAM" value={(product as any).ram} />
               )}
@@ -225,12 +233,14 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
             ) : (
               <div className="grid grid-cols-2 gap-x-6 gap-y-3">
                 <Field label="Selling Date" value={fmt(product.sellingDate)} />
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-gray-400">Selling Price</span>
-                  <span className="font-medium text-green-600 text-sm">
-                    {money(product.sellingPrice)}
-                  </span>
-                </div>
+                {!hidden.selling && (
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-xs text-gray-400">Selling Price</span>
+                    <span className="font-medium text-green-600 text-sm">
+                      {money(product.sellingPrice)}
+                    </span>
+                  </div>
+                )}
 
                 <Field
                   label="Payment Mode"
@@ -241,26 +251,32 @@ export const InventoryDetailsModal: React.FC<InventoryDetailsModalProps> = ({
                       : "—"
                   }
                 />
-                <Field
-                  label="Received in Bank"
-                  value={money(product.receivedInBank)}
-                />
-                <Field
-                  label="Selling Other Charges"
-                  value={money((product as any).sellingOtherCharges)}
-                />
+                {!hidden.selling && (
+                  <>
+                    <Field
+                      label="Received in Bank"
+                      value={money(product.receivedInBank)}
+                    />
+                    <Field
+                      label="Selling Other Charges"
+                      value={money((product as any).sellingOtherCharges)}
+                    />
+                  </>
+                )}
                 <Field
                   label="TAT"
                   value={product.tat != null ? `${product.tat} days` : "—"}
                 />
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-gray-400">Gross Profit</span>
-                  <span
-                    className={`font-semibold text-sm ${(product.grossProfit ?? 0) >= 0 ? "text-green-600" : "text-red-500"}`}
-                  >
-                    {money(product.grossProfit)}
-                  </span>
-                </div>
+                {!hidden.margin && (
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-xs text-gray-400">Gross Profit</span>
+                    <span
+                      className={`font-semibold text-sm ${(product.grossProfit ?? 0) >= 0 ? "text-green-600" : "text-red-500"}`}
+                    >
+                      {money(product.grossProfit)}
+                    </span>
+                  </div>
+                )}
                 {product.splitPaymentDetails && (
                   <Field
                     label="Split Payment Details"

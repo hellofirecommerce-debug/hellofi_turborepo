@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge, Button, ConfirmDialog } from "@repo/ui";
-import { ADMIN_MODULES } from "@repo/validations";
+import { ADMIN_MODULES, INVENTORY_PRICE_FLAGS } from "@repo/validations";
 import { toast } from "sonner";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import { Table } from "../../../components/table/Table";
@@ -29,6 +29,8 @@ const moduleName = (key: string) =>
 const accessSummary = (user: StaffUser) => {
   if (user.userType === "SUPERADMIN") return ["Full access"];
   return user.permissions.map((p) => {
+    const flag = INVENTORY_PRICE_FLAGS.find((f) => f.key === p);
+    if (flag) return `${flag.label} hidden`;
     const [module, level] = p.split(":");
     return `${moduleName(module ?? "")}${level === "VIEW" ? " (view)" : ""}`;
   });

@@ -9,6 +9,7 @@ import {
   Barcode,
 } from "lucide-react";
 import { Button, Badge } from "@repo/ui";
+import { HiddenInventoryPrices } from "@repo/validations";
 import { TableRow } from "../../../../components/table/TableRow";
 import { TableCell } from "../../../../components/table/TableCell";
 import { InventoryProduct } from "../types";
@@ -27,6 +28,8 @@ const paymentModeLabel: Record<string, string> = {
 
 interface InventoryTableRowProps {
   product: InventoryProduct;
+  /** prices this account may not see */
+  hidden: HiddenInventoryPrices;
   selected: boolean;
   onToggleSelect: (id: string) => void;
   onView: (product: InventoryProduct) => void;
@@ -38,6 +41,7 @@ interface InventoryTableRowProps {
 
 export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
   product,
+  hidden,
   selected,
   onToggleSelect,
   onView,
@@ -78,7 +82,9 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
           )}
         </div>
       </TableCell>
-      <TableCell className="text-gray-500">{product.brand?.name ?? product.manualBrand ?? "—"}</TableCell>
+      <TableCell className="text-gray-500">
+        {product.brand?.name ?? product.manualBrand ?? "—"}
+      </TableCell>
       <TableCell className="text-gray-500">{product.category?.name}</TableCell>
 
       {/* Location */}
@@ -96,14 +102,20 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
         )}
       </TableCell>
 
-      <TableCell className="font-medium text-gray-800">
-        ₹{Number(product.costPrice).toLocaleString("en-IN")}
-      </TableCell>
-      <TableCell className="font-medium text-gray-800">
-        {product.sellingPrice
-          ? `₹${Number(product.sellingPrice).toLocaleString("en-IN")}`
-          : "—"}
-      </TableCell>
+      {!hidden.cost && (
+        <TableCell className="font-medium text-gray-800">
+          {product.costPrice != null
+            ? `₹${Number(product.costPrice).toLocaleString("en-IN")}`
+            : "—"}
+        </TableCell>
+      )}
+      {!hidden.selling && (
+        <TableCell className="font-medium text-gray-800">
+          {product.sellingPrice
+            ? `₹${Number(product.sellingPrice).toLocaleString("en-IN")}`
+            : "—"}
+        </TableCell>
+      )}
       <TableCell className="text-gray-500">
         {new Date(product.purchaseDate).toLocaleDateString("en-IN", {
           day: "2-digit",
@@ -144,17 +156,19 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
           "—"
         )}
       </TableCell>
-      <TableCell>
-        {product.grossProfit != null ? (
-          <span
-            className={`font-semibold text-sm ${Number(product.grossProfit) >= 0 ? "text-green-600" : "text-red-500"}`}
-          >
-            ₹{Number(product.grossProfit).toLocaleString("en-IN")}
-          </span>
-        ) : (
-          "—"
-        )}
-      </TableCell>
+      {!hidden.margin && (
+        <TableCell>
+          {product.grossProfit != null ? (
+            <span
+              className={`font-semibold text-sm ${Number(product.grossProfit) >= 0 ? "text-green-600" : "text-red-500"}`}
+            >
+              ₹{Number(product.grossProfit).toLocaleString("en-IN")}
+            </span>
+          ) : (
+            "—"
+          )}
+        </TableCell>
+      )}
       <TableCell>
         <Badge variant={statusInfo(product.status).variant} size="sm">
           {statusInfo(product.status).label}
@@ -215,23 +229,26 @@ export const InventoryTableRow: React.FC<InventoryTableRowProps> = ({
           >
             <Pencil size={14} />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onMarkAsSold(product)}
-            className={`h-8 w-8 border border-gray-200 text-gray-500 ${
-              product.status !== "SOLD"
-                ? "hover:border-green-400 hover:text-green-600 hover:bg-green-50"
-                : "hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50"
-            }`}
-            title={
-              product.status !== "SOLD"
-                ? "Mark as Sold"
-                : "Edit Selling Details"
-            }
-          >
-            <BadgeCheck size={14} />
-          </Button>
+          {/* needs the selling price */}
+          {!hidden.selling && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onMarkAsSold(product)}
+              className={`h-8 w-8 border border-gray-200 text-gray-500 ${
+                product.status !== "SOLD"
+                  ? "hover:border-green-400 hover:text-green-600 hover:bg-green-50"
+                  : "hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50"
+              }`}
+              title={
+                product.status !== "SOLD"
+                  ? "Mark as Sold"
+                  : "Edit Selling Details"
+              }
+            >
+              <BadgeCheck size={14} />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"

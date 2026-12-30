@@ -47,8 +47,9 @@ enum InventoryStatus {
     productName: String!
     ram: String
     storage: String
-    costPrice: Float!
-    otherCharges: Float!
+    # prices are null when hidden from this staff account
+    costPrice: Float
+    otherCharges: Float
     sellingOtherCharges: Float
     expectedListingPrice: Float
     customerName: String!
@@ -165,7 +166,8 @@ enum InventoryStatus {
   productName: String!
   ram: String
   storage:String
-  costPrice: Float!
+  # required, unless the buying price is hidden from this account
+  costPrice: Float
   otherCharges: Float
   expectedListingPrice: Float
   customerName: String!
@@ -224,8 +226,8 @@ type InventoryProductForInvoice {
   orderId: String!
   ram: String
   storage: String
-  costPrice: Float!
-  otherCharges: Float!
+  costPrice: Float
+  otherCharges: Float
   brandId: String
   manualBrand: String
   categoryId: String!

@@ -20,6 +20,8 @@ interface Options {
   openReads?: boolean;
   /** fields used by the customer website → left public, not checked */
   publicFields?: string[];
+  /** extra rule on top of the access level: return a message to refuse */
+  refuse?: (admin: ReturnType<typeof requireStaff>) => string | null;
 }
 
 const requireStaff = (context: GraphQLContext) => {
@@ -81,7 +83,11 @@ export const protect = (
   module: AdminModule,
   options: Options = {},
 ) => {
-  const { readAlso = [], openReads = false, publicFields = [] } = options;
+  const { readAlso = [], openReads = false, publicFields = [], refuse } = options;
+  const checkExtra = (admin: ReturnType<typeof requireStaff>) => {
+    const message = refuse?.(admin);
+    if (message) throwForbiddenError(message);
+  };
 
   return {
     Query: wrapAll(resolvers.Query, publicFields, (context) => {
@@ -91,12 +97,14 @@ export const protect = (
         hasPermission(admin, m, "VIEW"),
       );
       if (!allowed) throwForbiddenError();
+      checkExtra(admin);
     }),
     Mutation: wrapMutations(resolvers.Mutation, publicFields, (context) => {
       const admin = requireStaff(context);
       if (!hasPermission(admin, module, "MANAGE")) {
         throwForbiddenError("You have view-only access to this section");
       }
+      checkExtra(admin);
     }),
   };
 };

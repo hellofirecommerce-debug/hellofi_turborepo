@@ -32,6 +32,50 @@ export const ALL_PERMISSIONS: AdminPermission[] = ADMIN_MODULES.flatMap(
   (m) => [`${m.key}:VIEW`, `${m.key}:MANAGE`] as AdminPermission[],
 );
 
+/**
+ * Inventory prices that can be hidden from a staff user. Stored next to the
+ * access levels; without a flag the price is shown.
+ */
+export const INVENTORY_PRICE_FLAGS = [
+  { key: "INVENTORY:HIDE_COST", group: "cost", label: "Buying price" },
+  { key: "INVENTORY:HIDE_SELLING", group: "selling", label: "Selling price" },
+  { key: "INVENTORY:HIDE_MARGIN", group: "margin", label: "Margin" },
+] as const;
+
+export type InventoryPriceFlag = (typeof INVENTORY_PRICE_FLAGS)[number]["key"];
+
+export const isPriceFlag = (permission: string): boolean =>
+  INVENTORY_PRICE_FLAGS.some((f) => f.key === permission);
+
+export interface HiddenInventoryPrices {
+  cost: boolean;
+  selling: boolean;
+  margin: boolean;
+}
+
+/**
+ * Which inventory prices this user may not see. The margin is also hidden when
+ * one price is hidden, because the other price + margin would reveal it.
+ */
+export const hiddenInventoryPrices = (
+  user:
+    | { userType?: string | null; permissions?: string[] | null }
+    | null
+    | undefined,
+): HiddenInventoryPrices => {
+  if (user?.userType === "SUPERADMIN")
+    return { cost: false, selling: false, margin: false };
+  if (!user) return { cost: true, selling: true, margin: true };
+  const perms = user.permissions ?? [];
+  const cost = perms.includes("INVENTORY:HIDE_COST");
+  const selling = perms.includes("INVENTORY:HIDE_SELLING");
+  return {
+    cost,
+    selling,
+    margin: cost || selling || perms.includes("INVENTORY:HIDE_MARGIN"),
+  };
+};
+
 /** does this staff user have at least `level` access to `module`? */
 export const hasPermission = (
   user: { userType?: string | null; permissions?: string[] | null },
@@ -47,7 +91,7 @@ export const hasPermission = (
 
 const permissionSchema = z
   .string()
-  .refine((p) => (ALL_PERMISSIONS as string[]).includes(p), {
+  .refine((p) => (ALL_PERMISSIONS as string[]).includes(p) || isPriceFlag(p), {
     message: "Unknown permission",
   });
 
@@ -82,7 +126,7 @@ const staffBaseSchema = z.object({
   userType: z.enum(["ADMIN", "SUPERADMIN"]),
   designation: z.string().trim().max(80).optional().nullable(),
   bio: z.string().trim().max(2000).optional().nullable(),
-  permissions: z.array(permissionSchema).max(ALL_PERMISSIONS.length),
+  permissions: z.array(permissionSchema).max(ALL_PERMISSIONS.length + INVENTORY_PRICE_FLAGS.length),
 });
 
 export const createStaffSchema = staffBaseSchema.extend({

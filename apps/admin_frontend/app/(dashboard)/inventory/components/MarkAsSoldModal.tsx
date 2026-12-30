@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Button, Input, Label } from "@repo/ui";
 import { InventoryProduct } from "../types";
+import { useHiddenPrices } from "../../../../lib/hooks/useHiddenPrices";
 
 interface SoldForm {
   sellingDate: string;
@@ -47,6 +48,7 @@ export const MarkAsSoldModal: React.FC<MarkAsSoldModalProps> = ({
   isLoading = false,
   product,
 }) => {
+  const hidden = useHiddenPrices();
   const [form, setForm] = useState<SoldForm>(initialForm);
 
   const isEdit = product?.status === "SOLD";
@@ -264,7 +266,7 @@ export const MarkAsSoldModal: React.FC<MarkAsSoldModalProps> = ({
         </div>
 
         {/* Product summary */}
-        {product && (
+        {product && !hidden.cost && (
           <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 flex flex-col gap-2">
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
               Product Summary
@@ -288,7 +290,7 @@ export const MarkAsSoldModal: React.FC<MarkAsSoldModalProps> = ({
                     </span>
                   </>
                 )}
-              {form.sellingPrice && (
+              {form.sellingPrice && !hidden.margin && (
                 <>
                   <span className="text-gray-500">Est. Gross Profit</span>
                   <span

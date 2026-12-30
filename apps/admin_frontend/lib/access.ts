@@ -1,4 +1,9 @@
-import { AccessLevel, AdminModule, hasPermission } from "@repo/validations";
+import {
+  AccessLevel,
+  AdminModule,
+  hasPermission,
+  hiddenInventoryPrices,
+} from "@repo/validations";
 
 export interface AdminAccessUser {
   userType?: string | null;
@@ -89,6 +94,13 @@ export const canAccessPath = (
   if (!admin) return false;
   if (admin.userType === "SUPERADMIN") return true;
   if (path === "/home" || path === "/") return true;
+
+  // an invoice is the selling price
+  if (
+    matches(path, "/inventory/invoices") &&
+    hiddenInventoryPrices(admin).selling
+  )
+    return false;
 
   const rule = RULES.filter((r) => matches(path, r.prefix)).sort(
     (a, b) => b.prefix.length - a.prefix.length,

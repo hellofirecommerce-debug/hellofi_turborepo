@@ -13,6 +13,7 @@ import { STATUS_OPTIONS } from "../status";
 import { FilesUpload } from "@repo/ui";
 import { fileUrl } from "../../../../lib/utils/fileUrl";
 
+import { useHiddenPrices } from "../../../../lib/hooks/useHiddenPrices";
 import {
   CreateInventoryProductInput,
   UpdateInventoryProductInput,
@@ -123,6 +124,10 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
   isLoading = false,
 }) => {
   const [form, setForm] = useState<InventoryFormData>(initialForm);
+  const hidden = useHiddenPrices();
+  // a new product still needs its buying price; a saved one stays hidden
+  const showCost = !hidden.cost || !editData;
+  const showExpected = !hidden.selling;
 
   // ── original bills ──
   const [billFiles, setBillFiles] = useState<File[]>([]);
@@ -467,85 +472,98 @@ export const InventoryForm: React.FC<InventoryFormProps> = ({
       </div>
 
       {/* Section: Pricing */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="text-base font-semibold text-gray-900 mb-5">Pricing</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label>
-              Cost Price (₹) <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              type="number"
-              placeholder="e.g. 45000"
-              min={0}
-              value={form.costPrice === 0 ? "" : String(form.costPrice)}
-              onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  costPrice: Number(e.target.value),
-                }))
-              }
-            />
-          </div>
+      {(showCost || showExpected) && (
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <h2 className="text-base font-semibold text-gray-900 mb-5">
+            Pricing
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {showCost && (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <Label>
+                    Cost Price (₹) <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    type="number"
+                    placeholder="e.g. 45000"
+                    min={0}
+                    value={form.costPrice === 0 ? "" : String(form.costPrice)}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        costPrice: Number(e.target.value),
+                      }))
+                    }
+                  />
+                </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>Other Charges (₹)</Label>
-            <Input
-              type="number"
-              placeholder="e.g. 500"
-              min={0}
-              value={form.otherCharges === 0 ? "" : String(form.otherCharges)}
-              onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  otherCharges: Number(e.target.value),
-                }))
-              }
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label>Expected Listing Price (₹)</Label>
-            <Input
-              type="number"
-              placeholder="e.g. 52000"
-              min={0}
-              value={
-                form.expectedListingPrice == null
-                  ? ""
-                  : String(form.expectedListingPrice)
-              }
-              onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  // empty box = not set
-                  expectedListingPrice:
-                    e.target.value === "" ? null : Number(e.target.value),
-                }))
-              }
-            />
-            {form.expectedListingPrice != null && form.costPrice > 0 && (
-              <p
-                className={`text-xs ${
-                  form.expectedListingPrice -
-                    form.costPrice -
-                    (form.otherCharges ?? 0) >=
-                  0
-                    ? "text-green-600"
-                    : "text-red-600"
-                }`}
-              >
-                Expected margin: ₹
-                {(
-                  form.expectedListingPrice -
-                  form.costPrice -
-                  (form.otherCharges ?? 0)
-                ).toLocaleString("en-IN")}
-              </p>
+                <div className="flex flex-col gap-1.5">
+                  <Label>Other Charges (₹)</Label>
+                  <Input
+                    type="number"
+                    placeholder="e.g. 500"
+                    min={0}
+                    value={
+                      form.otherCharges === 0 ? "" : String(form.otherCharges)
+                    }
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        otherCharges: Number(e.target.value),
+                      }))
+                    }
+                  />
+                </div>
+              </>
+            )}
+            {showExpected && (
+              <div className="flex flex-col gap-1.5">
+                <Label>Expected Listing Price (₹)</Label>
+                <Input
+                  type="number"
+                  placeholder="e.g. 52000"
+                  min={0}
+                  value={
+                    form.expectedListingPrice == null
+                      ? ""
+                      : String(form.expectedListingPrice)
+                  }
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      // empty box = not set
+                      expectedListingPrice:
+                        e.target.value === "" ? null : Number(e.target.value),
+                    }))
+                  }
+                />
+                {!hidden.margin &&
+                  form.expectedListingPrice != null &&
+                  form.costPrice > 0 && (
+                    <p
+                      className={`text-xs ${
+                        form.expectedListingPrice -
+                          form.costPrice -
+                          (form.otherCharges ?? 0) >=
+                        0
+                          ? "text-green-600"
+                          : "text-red-600"
+                      }`}
+                    >
+                      Expected margin: ₹
+                      {(
+                        form.expectedListingPrice -
+                        form.costPrice -
+                        (form.otherCharges ?? 0)
+                      ).toLocaleString("en-IN")}
+                    </p>
+                  )}
+              </div>
             )}
           </div>
         </div>
-      </div>
+      )}
 
       {/* Section: Device Condition */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">

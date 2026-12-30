@@ -5,6 +5,7 @@ import {
   UpdateStaffInput,
   createStaffSchema,
   updateStaffSchema,
+  isPriceFlag,
 } from "@repo/validations";
 import {
   handleServiceError,
@@ -42,8 +43,16 @@ const uniqueErrorMessage = (error: unknown) => {
 };
 
 // superadmins have everything → no need to store permissions for them
-const cleanPermissions = (userType: string, permissions: string[]) =>
-  userType === "SUPERADMIN" ? [] : [...new Set(permissions)];
+const cleanPermissions = (userType: string, permissions: string[]) => {
+  if (userType === "SUPERADMIN") return [];
+  // hidden prices only mean something together with inventory access
+  const hasInventory = permissions.some(
+    (p) => p === "INVENTORY:VIEW" || p === "INVENTORY:MANAGE",
+  );
+  return [...new Set(permissions)].filter(
+    (p) => hasInventory || !isPriceFlag(p),
+  );
+};
 
 class AdminStaffService {
   async list() {

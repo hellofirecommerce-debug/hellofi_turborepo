@@ -1,7 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Button, Input, Label, Modal } from "@repo/ui";
-import { ADMIN_MODULES, AdminModule } from "@repo/validations";
+import {
+  ADMIN_MODULES,
+  AdminModule,
+  INVENTORY_PRICE_FLAGS,
+  InventoryPriceFlag,
+  hiddenInventoryPrices,
+  isPriceFlag,
+} from "@repo/validations";
 import { Eye, EyeOff } from "lucide-react";
 import { StaffUser } from "./types";
 
@@ -116,12 +123,26 @@ export const StaffUserModal: React.FC<Props> = ({
   };
 
   const setAccess = (module: AdminModule, access: Access) => {
-    const rest = form.permissions.filter((p) => !p.startsWith(`${module}:`));
+    // hidden prices stay when switching between view and edit
+    const rest = form.permissions.filter(
+      (p) =>
+        !p.startsWith(`${module}:`) || (access !== "NONE" && isPriceFlag(p)),
+    );
     set(
       "permissions",
       access === "NONE" ? rest : [...rest, `${module}:${access}`],
     );
   };
+
+  const setPriceShown = (flag: InventoryPriceFlag, shown: boolean) => {
+    const rest = form.permissions.filter((p) => p !== flag);
+    set("permissions", shown ? rest : [...rest, flag]);
+  };
+
+  const hidden = hiddenInventoryPrices({
+    userType: "ADMIN",
+    permissions: form.permissions,
+  });
 
   const isSuper = form.userType === "SUPERADMIN";
 
@@ -339,7 +360,13 @@ export const StaffUserModal: React.FC<Props> = ({
                     onClick={() => {
                       setForm((prev) => ({
                         ...prev,
-                        permissions: p.permissions,
+                        permissions: [
+                          ...p.permissions,
+                          // keep the prices already chosen as hidden
+                          ...(accessOf(p.permissions, "INVENTORY") === "NONE"
+                            ? []
+                            : prev.permissions.filter(isPriceFlag)),
+                        ],
                         designation: p.designation || prev.designation,
                       }));
                       setErrors((prev) => ({ ...prev, permissions: "" }));
@@ -352,28 +379,78 @@ export const StaffUserModal: React.FC<Props> = ({
               </div>
               <div className="divide-y divide-gray-100 rounded-lg border border-gray-200">
                 {ADMIN_MODULES.map((m) => (
-                  <div
-                    key={m.key}
-                    className="flex items-center justify-between gap-3 px-3 py-2"
-                  >
-                    <label
-                      htmlFor={`acc-${m.key}`}
-                      className="text-sm text-gray-700"
-                    >
-                      {m.label}
-                    </label>
-                    <select
-                      id={`acc-${m.key}`}
-                      value={accessOf(form.permissions, m.key)}
-                      onChange={(e) =>
-                        setAccess(m.key, e.target.value as Access)
-                      }
-                      className={`${selectBase} w-36 shrink-0`}
-                    >
-                      <option value="NONE">No access</option>
-                      <option value="VIEW">View only</option>
-                      <option value="MANAGE">Add &amp; edit</option>
-                    </select>
+                  <div key={m.key} className="px-3 py-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <label
+                        htmlFor={`acc-${m.key}`}
+                        className="text-sm text-gray-700"
+                      >
+                        {m.label}
+                      </label>
+                      <select
+                        id={`acc-${m.key}`}
+                        value={accessOf(form.permissions, m.key)}
+                        onChange={(e) =>
+                          setAccess(m.key, e.target.value as Access)
+                        }
+                        className={`${selectBase} w-36 shrink-0`}
+                      >
+                        <option value="NONE">No access</option>
+                        <option value="VIEW">View only</option>
+                        <option value="MANAGE">Add &amp; edit</option>
+                      </select>
+                    </div>
+                    {m.key === "INVENTORY" &&
+                      accessOf(form.permissions, m.key) !== "NONE" && (
+                        <fieldset className="mt-2 rounded-lg bg-gray-50 px-3 py-2.5">
+                          <legend className="sr-only">
+                            Inventory prices this user can see
+                          </legend>
+                          <p className="text-xs font-medium text-gray-700">
+                            Prices this user can see
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+                            {INVENTORY_PRICE_FLAGS.map((f) => {
+                              // margin can't be shown when a price is hidden
+                              const locked =
+                                f.group === "margin" &&
+                                (hidden.cost || hidden.selling);
+                              return (
+                                <label
+                                  key={f.key}
+                                  className={`flex items-center gap-2 text-sm ${locked ? "cursor-not-allowed text-gray-400" : "cursor-pointer text-gray-700"}`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={!hidden[f.group]}
+                                    disabled={locked}
+                                    onChange={(e) =>
+                                      setPriceShown(f.key, e.target.checked)
+                                    }
+                                    className="h-4 w-4 rounded border-gray-300 accent-[rgb(33,76,123)]"
+                                  />
+                                  {f.label}
+                                </label>
+                              );
+                            })}
+                          </div>
+                          {(hidden.cost || hidden.selling) && (
+                            <p className="mt-2 text-xs text-gray-500">
+                              Margin is hidden too, because it would reveal the
+                              hidden price.
+                              {hidden.selling &&
+                                " Invoices and Mark as Sold are also closed for this user."}
+                            </p>
+                          )}
+                          {hidden.margin && !hidden.cost && !hidden.selling && (
+                            <p className="mt-2 text-xs text-amber-700">
+                              This user can still work out the margin from the
+                              buying and selling price. Hide one of them to stop
+                              that.
+                            </p>
+                          )}
+                        </fieldset>
+                      )}
                   </div>
                 ))}
               </div>

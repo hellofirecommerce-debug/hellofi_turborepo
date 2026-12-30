@@ -15,6 +15,7 @@ import { AdminSeo } from "./admin/seo";
 import { AdminStaff } from "./admin/staff";
 import { AdminLastEdit } from "./admin/lastEdit";
 import { protect, superAdminOnly } from "./admin/access";
+import { hiddenInventoryPrices } from "@repo/validations";
 
 import { CommonCategory } from "./common/category";
 import { CommonBrand } from "./common/brand";
@@ -186,7 +187,13 @@ async function createApolloGraphqlServer() {
       publicFields: ["getVideoReviews"], // used by the customer website
     }),
     Inventory: protect(AdminInventory.resolvers, "INVENTORY"),
-    Invoice: protect(AdminInvoice.resolvers, "INVENTORY"),
+    Invoice: protect(AdminInvoice.resolvers, "INVENTORY", {
+      // an invoice is the selling price
+      refuse: (admin) =>
+        hiddenInventoryPrices(admin).selling
+          ? "Selling prices are hidden for your account"
+          : null,
+    }),
     InvoiceSettings: protect(AdminInvoiceSettings.resolvers, "INVENTORY"),
     Brand: protect(AdminBrand.resolvers, "CATALOGUE", lookup),
     Category: protect(AdminCategory.resolvers, "CATALOGUE", lookup),
@@ -210,6 +217,9 @@ async function createApolloGraphqlServer() {
     Upload: GraphQLUpload,
     BlogCategory: AdminBlog.resolvers.BlogCategory,
     StaffUser: AdminStaff.resolvers.StaffUser,
+    InventoryProduct: AdminInventory.resolvers.InventoryProduct,
+    InventoryProductForInvoice:
+      AdminInventory.resolvers.InventoryProductForInvoice,
     Query: {
       ...A.Banner.Query,
       ...AdminAuth.resolvers.Query,

@@ -2,6 +2,13 @@ import AdminInventoryService from "../../../services/admin/admin.inventory.servi
 import AdminAuthService from "../../../services/auth/admin/admin.auth.service";
 import { GraphQLContext } from "../../../types";
 import { streamToBuffer } from "../../../lib/utils/streamToBuffer";
+import { throwForbiddenError } from "../../../lib/utils/error";
+import {
+  hiddenFor,
+  keepHiddenPrices,
+  priceTypeResolvers,
+  withoutHiddenSort,
+} from "./hiddenPrices";
 
 // reads a list of GraphQL Uploads into [{ buffer, fileName, mimetype }]
 const readUploads = async (uploads?: any[] | null) => {
@@ -20,6 +27,8 @@ const readUploads = async (uploads?: any[] | null) => {
 };
 
 export const resolvers = {
+  ...priceTypeResolvers,
+
   Query: {
     getInventoryProducts: async (
       _: any,
@@ -27,7 +36,9 @@ export const resolvers = {
       context: GraphQLContext,
     ) => {
       AdminAuthService.requireAdmin(context.req);
-      return AdminInventoryService.getInventoryProducts(args.filter);
+      return AdminInventoryService.getInventoryProducts(
+        withoutHiddenSort(args.filter, context),
+      );
     },
 
     getInventoryProductById: async (
@@ -116,8 +127,19 @@ export const resolvers = {
     ) => {
       AdminAuthService.requireAdmin(context.req);
       const files = await readUploads(args.originalBills);
+      const hidden = hiddenFor(context);
+      const input =
+        hidden.cost || hidden.selling
+          ? keepHiddenPrices(
+              args.input,
+              await AdminInventoryService.getInventoryProductById(
+                args.input.id,
+              ),
+              hidden,
+            )
+          : args.input;
       return AdminInventoryService.updateInventoryProduct(
-        args.input,
+        input,
         files,
         args.removeOriginalBillIds ?? [],
       );
@@ -129,6 +151,9 @@ export const resolvers = {
       context: GraphQLContext,
     ) => {
       AdminAuthService.requireAdmin(context.req);
+      if (hiddenFor(context).selling) {
+        throwForbiddenError("Selling prices are hidden for your account");
+      }
       return AdminInventoryService.markAsSold(args.input);
     },
 

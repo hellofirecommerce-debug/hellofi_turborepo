@@ -11,6 +11,7 @@ import { InventoryProduct } from "../types";
 import { SortableHeader, SortConfig } from "./InventorySortableHeader";
 import { InventoryDetailsModal } from "./InventoryDetailsModal";
 import { InventoryTableRow } from "./InventoryTableRow";
+import { useHiddenPrices } from "../../../../lib/hooks/useHiddenPrices";
 import { PrintLabelModal } from "./PrintLabelModal";
 
 interface InventoryTableProps {
@@ -48,8 +49,12 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   onToggleSelect,
   onToggleAll,
 }) => {
+  const hidden = useHiddenPrices();
+  const hiddenColumns = Object.values(hidden).filter(Boolean).length;
   const [viewProduct, setViewProduct] = useState<InventoryProduct | null>(null);
-  const [labelProduct, setLabelProduct] = useState<InventoryProduct | null>(null);
+  const [labelProduct, setLabelProduct] = useState<InventoryProduct | null>(
+    null,
+  );
 
   const selectedOnPage = data.filter((p) => selectedIds.includes(p.id)).length;
   const allSelected = data.length > 0 && selectedOnPage === data.length;
@@ -92,17 +97,21 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               <TableCell isHeader className="min-w-[140px]">
                 Location
               </TableCell>
-              <TableCell isHeader className="min-w-[130px]">
-                <SortableHeader
-                  field="costPrice"
-                  label="Cost Price"
-                  sortConfig={sortConfig}
-                  onSort={onSort}
-                />
-              </TableCell>
-              <TableCell isHeader className="min-w-[130px]">
-                Selling Price
-              </TableCell>
+              {!hidden.cost && (
+                <TableCell isHeader className="min-w-[130px]">
+                  <SortableHeader
+                    field="costPrice"
+                    label="Cost Price"
+                    sortConfig={sortConfig}
+                    onSort={onSort}
+                  />
+                </TableCell>
+              )}
+              {!hidden.selling && (
+                <TableCell isHeader className="min-w-[130px]">
+                  Selling Price
+                </TableCell>
+              )}
               <TableCell isHeader className="min-w-[160px]">
                 <SortableHeader
                   field="purchaseDate"
@@ -130,14 +139,16 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                   onSort={onSort}
                 />
               </TableCell>
-              <TableCell isHeader className="min-w-[130px]">
-                <SortableHeader
-                  field="grossProfit"
-                  label="Gross Profit"
-                  sortConfig={sortConfig}
-                  onSort={onSort}
-                />
-              </TableCell>
+              {!hidden.margin && (
+                <TableCell isHeader className="min-w-[130px]">
+                  <SortableHeader
+                    field="grossProfit"
+                    label="Gross Profit"
+                    sortConfig={sortConfig}
+                    onSort={onSort}
+                  />
+                </TableCell>
+              )}
               <TableCell isHeader className="min-w-[120px]">
                 Status
               </TableCell>
@@ -155,7 +166,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               {data.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={18}
+                    colSpan={18 - hiddenColumns}
                     className="text-center py-12 text-gray-400"
                   >
                     No products found
@@ -166,6 +177,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                   <InventoryTableRow
                     key={product.id}
                     product={product}
+                    hidden={hidden}
                     selected={selectedIds.includes(product.id)}
                     onToggleSelect={onToggleSelect}
                     onView={setViewProduct}
@@ -194,7 +206,10 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
         onClose={() => setViewProduct(null)}
       />
 
-      <PrintLabelModal product={labelProduct} onClose={() => setLabelProduct(null)} />
+      <PrintLabelModal
+        product={labelProduct}
+        onClose={() => setLabelProduct(null)}
+      />
     </div>
   );
 };
