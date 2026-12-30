@@ -286,6 +286,7 @@ class UserBuyingOrderService {
             email: user?.email ?? null,
             fName: user?.fName ?? "",
             lName: user?.lName ?? "",
+            contact: user?.contact ?? null,
             ip: clientIp,
           },
           lines,
@@ -311,6 +312,7 @@ class UserBuyingOrderService {
       email: string | null;
       fName: string;
       lName: string;
+      contact: string | null;
       ip: string;
     },
     lines: CheckoutLine[],
@@ -510,7 +512,8 @@ class UserBuyingOrderService {
             }),
             merchantConfirmationUrl: `${api}/api/snapmint/success/${order.id}`,
             merchantFailureUrl: `${api}/api/snapmint/failure/${order.id}`,
-            mobile: address.contact,
+            // the account number (verified by OTP), not the delivery contact
+            mobile: customer.contact || address.contact,
             firstName: customer.fName,
             lastName: customer.lName,
             email: address.email || userEmail || "",
