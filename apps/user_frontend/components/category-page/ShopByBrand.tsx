@@ -10,5 +10,5 @@ export async function ShopByBrand({ categorySlug }: Props) {
 
   if (brands.length === 0) return null;
 
-  return <ShopByBrandClient brands={brands} />;
+  return <ShopByBrandClient brands={brands} categorySlug={categorySlug} />;
 }

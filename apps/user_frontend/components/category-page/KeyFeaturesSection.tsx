@@ -1,4 +1,7 @@
 // components/category-page/KeyFeaturesSection.tsx
+import Link from "next/link";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
+
 const KEY_FEATURES = [
   "Every device comes with either the remaining Brand Warranty or a 3-Month HelloFi Service Warranty.",
   "Free doorstep delivery is available on all products across India.",
@@ -12,14 +15,26 @@ const KEY_FEATURES = [
 ];
 
 const QUICK_LINKS = [
-  { label: "second hand iphone", href: "/buy-used-mobile-phones" },
-  { label: "used laptop", href: "/buy-used-laptops" },
-  { label: "second hand laptop", href: "/buy-used-laptops" },
-  { label: "used macbook", href: "/buy-used-laptops" },
-  { label: "second hand apple laptop", href: "/buy-used-laptops" },
-  { label: "2nd hand tablets", href: "/buy-used-tablets" },
-  { label: "second hand gaming laptop", href: "/buy-used-laptops" },
-  { label: "secondhand apple watch", href: "/buy-used-smartwatches" },
+  {
+    label: "second hand iphone",
+    href: buyProductsHref("mobile-phone", { os: "ios" }),
+  },
+  { label: "used laptop", href: buyProductsHref("laptop") },
+  { label: "second hand laptop", href: buyProductsHref("laptop") },
+  { label: "used macbook", href: buyProductsHref("laptop", { os: "macos" }) },
+  {
+    label: "second hand apple laptop",
+    href: buyProductsHref("laptop", { os: "macos" }),
+  },
+  { label: "2nd hand tablets", href: buyProductsHref("tablet") },
+  {
+    label: "second hand gaming laptop",
+    href: buyProductsHref("laptop", { section: "gaming_laptops" }),
+  },
+  {
+    label: "secondhand apple watch",
+    href: buyProductsHref("smart-watch", { brand: "apple" }),
+  },
 ];
 
 export function KeyFeaturesSection() {
@@ -53,13 +68,13 @@ export function KeyFeaturesSection() {
               </h3>
               <div className="flex flex-wrap lg:flex-col gap-2">
                 {QUICK_LINKS.map(({ label, href }) => (
-                  <a
+                  <Link
                     key={label}
                     href={href}
                     className="inline-block text-[10px] sm:text-[11px] text-gray-600 bg-white border border-primary/20 rounded-md px-2.5 py-1.5 hover:border-primary hover:text-primary transition-colors"
                   >
                     {label}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>

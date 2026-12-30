@@ -12,17 +12,13 @@ import { GradeExplainerSection } from "../GradeExplainerSection";
 import { BrandComparisonSection } from "../BrandComparisonSection";
 import { PhoneInsightsSection } from "../PhoneInsightsSection";
 import { FAQSection } from "../../ui/FAQSection";
+import { buildListingFilter } from "../../../lib/utlils/listingFilter";
 import { listingFAQs } from "../../../lib/content/faqs/general";
 
 interface Props {
   categorySlug?: string;
   title: string;
   searchParams: Record<string, string | string[] | undefined>;
-}
-
-function toArray(val: string | string[] | undefined): string[] | undefined {
-  if (!val) return undefined;
-  return typeof val === "string" ? val.split(",").filter(Boolean) : val;
 }
 
 const SUBTITLE =
@@ -39,26 +35,10 @@ export async function ProductListingPage({
 
   if (!filters) return null;
 
-  const initialFilter = {
-    categorySlugs: categorySlug ? [categorySlug] : undefined,
-    brands: toArray(searchParams.brand),
-    storages: toArray(searchParams.storage),
-    rams: toArray(searchParams.ram),
-    battery: toArray(searchParams.battery),
-    screenSizes: toArray(searchParams.screenSize),
-    warrantyTypes: toArray(searchParams.warranty),
-    priceMin: searchParams.price_min
-      ? Number(searchParams.price_min)
-      : undefined,
-    priceMax: searchParams.price_max
-      ? Number(searchParams.price_max)
-      : undefined,
-    sort:
-      typeof searchParams.sort === "string"
-        ? searchParams.sort.toUpperCase()
-        : undefined,
-    limit: 10,
-  };
+  const initialFilter = buildListingFilter((key) => {
+    const value = searchParams[key];
+    return Array.isArray(value) ? value.join(",") : value;
+  }, categorySlug);
 
   const initialData = await getFilteredBuyingProducts(initialFilter);
 

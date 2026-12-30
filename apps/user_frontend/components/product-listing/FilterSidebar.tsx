@@ -130,7 +130,9 @@ function PriceRangeSlider({ min, max }: { min: number; max: number }) {
     [router, pathname, searchParams, min, max],
   );
 
-  const posFromValue = (v: number) => ((v - min) / (max - min)) * 100;
+  // a link can ask for a price outside the range we have in stock
+  const posFromValue = (v: number) =>
+    max > min ? Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100)) : 0;
 
   const valueFromClientX = useCallback(
     (clientX: number) => {
@@ -236,6 +238,7 @@ function PriceRangeSlider({ min, max }: { min: number; max: number }) {
 export function FilterSidebar({ filters }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const resetFilters = () => {
     router.push(pathname);
@@ -269,6 +272,8 @@ export function FilterSidebar({ filters }: Props) {
         {filters.priceRange.min !== null && filters.priceRange.max !== null && (
           <FilterSection title="Price Range" maxHeight={220}>
             <PriceRangeSlider
+              // start again when a link or "Clear All" changes the price
+              key={`${searchParams.get("price_min")}-${searchParams.get("price_max")}`}
               min={filters.priceRange.min}
               max={filters.priceRange.max}
             />

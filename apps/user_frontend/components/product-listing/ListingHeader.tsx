@@ -12,7 +12,9 @@ import {
   Tablet,
   Watch,
   LayoutGrid,
+  Headphones,
 } from "lucide-react";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
 
 interface CategoryTab {
   label: string;
@@ -26,6 +28,7 @@ const CATEGORY_TABS: CategoryTab[] = [
   { label: "Laptops", value: "laptop", icon: Laptop },
   { label: "Tablets", value: "tablet", icon: Tablet },
   { label: "Smartwatches", value: "smart-watch", icon: Watch },
+  { label: "Accessories", value: "other-accessories", icon: Headphones },
 ];
 
 const SORT_OPTIONS = [
@@ -60,15 +63,11 @@ export function ListingHeader({
     router.push(`${pathname}?${params.toString()}`);
   };
 
-  const selectCategory = (categorySlug: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (categorySlug) {
-      params.set("category", categorySlug);
-    } else {
-      params.delete("category");
-    }
-    router.push(`${pathname}?${params.toString()}`);
-  };
+  // filters like brand or RAM belong to one category, only the sorting is kept
+  const selectCategory = (categorySlug: string | null) =>
+    router.push(
+      buyProductsHref(categorySlug, { sort: searchParams.get("sort") }),
+    );
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5 mb-5 sm:mb-6">

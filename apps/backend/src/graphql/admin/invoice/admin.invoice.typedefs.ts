@@ -102,6 +102,17 @@ export const typeDefs = `#graphql
   updatedAt: DateTime!
 }
 
+  # client details as written on their latest invoice
+  type InvoiceClient {
+    clientName: String!
+    clientContact: String!
+    clientEmail: String!
+    clientAddress: String!
+    clientGstin: String
+    isInsideBangalore: Boolean!
+    invoiceNumber: String!
+  }
+
   type InvoicesResponse {
     items: [Invoice!]!
     total: Int!

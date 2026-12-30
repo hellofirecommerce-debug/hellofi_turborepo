@@ -1,8 +1,11 @@
 "use client";
+import { useRef } from "react";
 import { getInvoiceTotals } from "../../../../../../../lib/utils/invoiceItems";
 import { InvoiceData } from "../../page";
 import { Accordion, Label } from "@repo/ui";
+import { phoneDigits } from "../../../../../../../lib/utils/clientPhone";
 import { FormField } from "./FormField";
+import { ClientContactField, InvoiceClient } from "./ClientContactField";
 
 interface Props {
   data: InvoiceData;
@@ -10,6 +13,15 @@ interface Props {
   isExpanded: boolean;
   onToggle: () => void;
 }
+
+type BillingAddress = InvoiceData["billingAddress"];
+
+const toDetails = (client: InvoiceClient) => ({
+  name: client.clientName,
+  email: client.clientEmail,
+  gstNumber: client.clientGstin ?? "",
+  address: client.clientAddress,
+});
 
 const selectClass =
   "w-full h-9 px-3 text-sm border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-[3px] focus:border-[rgb(33,76,123)] focus:ring-[rgb(33,76,123)]/25";
@@ -20,11 +32,14 @@ export function ClientDetailsSection({
   isExpanded,
   onToggle,
 }: Props) {
-  const update = (
-    key: keyof InvoiceData["billingAddress"],
-    value: string | boolean,
-  ) => {
-    const billingAddress = { ...data.billingAddress, [key]: value };
+  /** details that were filled in from an older invoice, and for which number */
+  const filled = useRef<{
+    phone: string;
+    details: ReturnType<typeof toDetails>;
+  } | null>(null);
+
+  const patch = (changes: Partial<BillingAddress>) => {
+    const billingAddress = { ...data.billingAddress, ...changes };
     onChange({
       ...data,
       billingAddress,
@@ -33,6 +48,56 @@ export function ClientDetailsSection({
         data.items,
         billingAddress.isInsideBangalore,
       ).gstCalculation,
+    });
+  };
+
+  const update = (key: keyof BillingAddress, value: string | boolean) =>
+    patch({ [key]: value });
+
+  /** another number = another client: take back what we filled in, not what was typed */
+  const changeContact = (contactNumber: string) => {
+    const old = filled.current;
+    if (!old || old.phone === phoneDigits(contactNumber)) {
+      return patch({ contactNumber });
+    }
+    filled.current = null;
+    const keep = (key: keyof typeof old.details) =>
+      data.billingAddress[key] === old.details[key]
+        ? ""
+        : data.billingAddress[key];
+    const address = keep("address");
+    patch({
+      contactNumber,
+      name: keep("name"),
+      email: keep("email"),
+      gstNumber: keep("gstNumber"),
+      address,
+      ...(!address && { isInsideBangalore: true }),
+    });
+  };
+
+  const pickClient = (client: InvoiceClient) => {
+    const details = toDetails(client);
+    filled.current = { phone: phoneDigits(client.clientContact), details };
+    patch({
+      ...details,
+      contactNumber: client.clientContact,
+      isInsideBangalore: client.isInsideBangalore,
+    });
+  };
+
+  /** full number typed: fill only what is still empty */
+  const matchClient = (client: InvoiceClient) => {
+    const details = toDetails(client);
+    const now = data.billingAddress;
+    filled.current = { phone: phoneDigits(client.clientContact), details };
+    patch({
+      name: now.name || details.name,
+      email: now.email || details.email,
+      gstNumber: now.gstNumber || details.gstNumber,
+      address: now.address || details.address,
+      // the location belongs to the address
+      ...(!now.address && { isInsideBangalore: client.isInsideBangalore }),
     });
   };
 
@@ -49,11 +114,11 @@ export function ClientDetailsSection({
           onChange={(v) => update("name", v)}
           placeholder="Rahul Sharma"
         />
-        <FormField
-          label="Contact Number"
+        <ClientContactField
           value={data.billingAddress.contactNumber}
-          onChange={(v) => update("contactNumber", v)}
-          placeholder="+91 91234 56789"
+          onChange={changeContact}
+          onPick={pickClient}
+          onMatch={matchClient}
         />
         <FormField
           label="Email"

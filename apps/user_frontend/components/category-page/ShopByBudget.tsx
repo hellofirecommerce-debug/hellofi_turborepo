@@ -1,5 +1,6 @@
 // components/shop-by-budget/ShopByBudget.tsx
 import Link from "next/link";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
 import { Link2, Tag, Star, TrendingUp, Award, Zap } from "lucide-react";
 
 interface BudgetRange {
@@ -16,42 +17,42 @@ const BUDGET_RANGES: BudgetRange[] = [
     range: "Under ₹10K",
     label: "Budget Picks",
     count: "120+ devices",
-    href: "/buy-used-gadgets?max=10000",
+    href: buyProductsHref(null, { price_max: 10000 }),
   },
   {
     icon: Tag,
     range: "₹10K – ₹25K",
     label: "Best Value",
     count: "240+ devices",
-    href: "/buy-used-gadgets?min=10000&max=25000",
+    href: buyProductsHref(null, { price_min: 10000, price_max: 25000 }),
   },
   {
     icon: Star,
     range: "₹25K – ₹50K",
     label: "Mid-Range",
     count: "310+ devices",
-    href: "/buy-used-gadgets?min=25000&max=50000",
+    href: buyProductsHref(null, { price_min: 25000, price_max: 50000 }),
   },
   {
     icon: TrendingUp,
     range: "₹50K – ₹80K",
     label: "Premium",
     count: "180+ devices",
-    href: "/buy-used-gadgets?min=50000&max=80000",
+    href: buyProductsHref(null, { price_min: 50000, price_max: 80000 }),
   },
   {
     icon: Award,
     range: "₹80K – ₹1.2L",
     label: "High-End",
     count: "95+ devices",
-    href: "/buy-used-gadgets?min=80000&max=120000",
+    href: buyProductsHref(null, { price_min: 80000, price_max: 120000 }),
   },
   {
     icon: Zap,
     range: "Above ₹1.2L",
     label: "Flagship Tier",
     count: "60+ devices",
-    href: "/buy-used-gadgets?min=120000",
+    href: buyProductsHref(null, { price_min: 120000 }),
   },
 ];
 
@@ -75,7 +76,7 @@ export function ShopByBudget() {
           </div>
 
           <Link
-            href="/buy-used-gadgets"
+            href={buyProductsHref()}
             className="text-xs sm:text-sm font-medium text-white hover:underline whitespace-nowrap"
           >
             Browse All →

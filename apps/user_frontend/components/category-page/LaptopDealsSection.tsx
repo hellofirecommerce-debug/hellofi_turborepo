@@ -1,6 +1,7 @@
 // components/category-page/LaptopDealsSection.tsx
 import Image from "next/image";
 import Link from "next/link";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
 import { Check } from "lucide-react";
 
 interface LaptopDeal {
@@ -25,7 +26,7 @@ const LAPTOP_DEALS: LaptopDeal[] = [
       "Ready for Same-Day Shipping",
     ],
     ctaLabel: "Explore Windows Laptops",
-    ctaHref: "/buy-used-laptops?os=windows",
+    ctaHref: buyProductsHref("laptop", { os: "windows" }),
     image: "/images/buy-category/Windows.WEBP",
     variant: "dark",
   },
@@ -39,7 +40,7 @@ const LAPTOP_DEALS: LaptopDeal[] = [
       "Quality Checked and Ready to Ship",
     ],
     ctaLabel: "Explore MacBooks",
-    ctaHref: "/buy-used-laptops?os=macos",
+    ctaHref: buyProductsHref("laptop", { os: "macos" }),
     image: "/images/buy-category/Macbook.PNG",
     variant: "light",
   },
@@ -127,7 +128,11 @@ export function LaptopDealsSection() {
                   </div>
 
                   {/* right — image */}
-                  <div className="relative w-full aspect-square">
+                  <Link
+                    href={ctaHref}
+                    aria-label={ctaLabel}
+                    className="relative block w-full aspect-square"
+                  >
                     <Image
                       src={image}
                       alt={title}
@@ -135,7 +140,7 @@ export function LaptopDealsSection() {
                       className="object-contain"
                       sizes="(max-width: 1024px) 40vw, 20vw"
                     />
-                  </div>
+                  </Link>
                 </div>
               </div>
             );

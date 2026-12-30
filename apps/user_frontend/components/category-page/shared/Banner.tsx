@@ -2,10 +2,33 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getActiveBanner } from "../../../lib/data/banner.data";
+import { BUY_ROUTES } from "../../../lib/constants/routes";
+import {
+  buyListingPath,
+  buyProductsHref,
+} from "../../../lib/utlils/buyProductUrl";
 import { toImageUrl } from "../../../lib/utlils/image";
 
 interface BannerProps {
   placement: string;
+}
+
+/**
+ * Where the banner goes. On a buy page, a banner without a link, or with a link
+ * to the very page it is on, opens the products of that page.
+ */
+function bannerHref(placement: string, redirectUrl: string | null) {
+  const route = Object.values(BUY_ROUTES).find(
+    (r) => r.placement === placement,
+  );
+  if (!route) return redirectUrl;
+  if (redirectUrl) {
+    const path = redirectUrl
+      .replace(/^https?:\/\/[^/]+/, "")
+      .replace(/\/$/, "");
+    if (path !== buyListingPath(route.category)) return redirectUrl;
+  }
+  return buyProductsHref(route.category);
 }
 
 export async function Banner({ placement }: BannerProps) {
@@ -13,7 +36,8 @@ export async function Banner({ placement }: BannerProps) {
 
   if (!banner) return null;
 
-  const { alt, lg, sm, redirectUrl } = banner;
+  const { alt, lg, sm } = banner;
+  const href = bannerHref(placement, banner.redirectUrl);
 
   const content = (
     <>
@@ -36,9 +60,9 @@ export async function Banner({ placement }: BannerProps) {
     </>
   );
 
-  if (redirectUrl) {
+  if (href) {
     return (
-      <Link href={redirectUrl} className="block w-full">
+      <Link href={href} className="block w-full">
         {content}
       </Link>
     );

@@ -1,89 +1,80 @@
 // components/category-page/seperate-category/PriceRangeSection.tsx
-import { PriceRangeGrid, type PriceRangeTile } from "./PriceRangeGrid";
+import { buyProductsHref } from "../../../lib/utlils/buyProductUrl";
+import { PriceRangeGrid } from "./PriceRangeGrid";
 
-const PRICE_TILES: Record<string, PriceRangeTile[]> = {
+interface PriceImage {
+  image: string;
+  /** products up to this price */
+  max?: number;
+  /** products from this price */
+  min?: number;
+}
+
+const ROOT = "/images/buy-category";
+
+const PRICE_IMAGES: Record<string, PriceImage[]> = {
   "mobile-phone": [
-    {
-      image: "/images/buy-category/mobiles/under-15000.png",
-      href: "/buy-used-mobile-phones?max=15000",
-    },
-    {
-      image: "/images/buy-category/mobiles/under-30000.png",
-      href: "/buy-used-mobile-phones?max=30000",
-    },
-    {
-      image: "/images/buy-category/mobiles/under-50000.png",
-      href: "/buy-used-mobile-phones?max=50000",
-    },
-    {
-      image: "/images/buy-category/mobiles/above-50000.png",
-      href: "/buy-used-mobile-phones?min=50000",
-    },
+    { image: `${ROOT}/mobiles/under-15000.png`, max: 15000 },
+    { image: `${ROOT}/mobiles/under-30000.png`, max: 30000 },
+    { image: `${ROOT}/mobiles/under-50000.png`, max: 50000 },
+    { image: `${ROOT}/mobiles/above-50000.png`, min: 50000 },
   ],
   laptop: [
-    {
-      image: "/images/buy-category/laptops/laptop_under_20000.PNG",
-      href: "/buy-used-laptops?max=20000",
-    },
-    {
-      image: "/images/buy-category/laptops/laptop_under_40000.PNG",
-      href: "/buy-used-laptops?max=40000",
-    },
-    {
-      image: "/images/buy-category/laptops/laptop_under_70000.PNG",
-      href: "/buy-used-laptops?max=70000",
-    },
-    {
-      image: "/images/buy-category/laptops/laptop_over_70000.PNG",
-      href: "/buy-used-laptops?min=70000",
-    },
+    { image: `${ROOT}/laptops/laptop_under_20000.PNG`, max: 20000 },
+    { image: `${ROOT}/laptops/laptop_under_40000.PNG`, max: 40000 },
+    { image: `${ROOT}/laptops/laptop_under_70000.PNG`, max: 70000 },
+    { image: `${ROOT}/laptops/laptop_over_70000.PNG`, min: 70000 },
   ],
   tablet: [
-    {
-      image: "/images/buy-category/tablets/Tablets_Under_20000.PNG",
-      href: "/buy-used-tablets?max=20000",
-    },
-    {
-      image: "/images/buy-category/tablets/Tablets_Under_40000.PNG",
-      href: "/buy-used-tablets?max=40000",
-    },
-    {
-      image: "/images/buy-category/tablets/Tablets_Under-70000.PNG",
-      href: "/buy-used-tablets?max=70000",
-    },
-    {
-      image: "/images/buy-category/tablets/Tablets_Above_70000.PNG",
-      href: "/buy-used-tablets?min=70000",
-    },
+    { image: `${ROOT}/tablets/Tablets_Under_20000.PNG`, max: 20000 },
+    { image: `${ROOT}/tablets/Tablets_Under_40000.PNG`, max: 40000 },
+    { image: `${ROOT}/tablets/Tablets_Under-70000.PNG`, max: 70000 },
+    { image: `${ROOT}/tablets/Tablets_Above_70000.PNG`, min: 70000 },
   ],
   "smart-watch": [
     {
-      image: "/images/buy-category/smart-watches/Smart_Watches_Under_10000.PNG",
-      href: "/buy-used-smartwatches?max=10000",
+      image: `${ROOT}/smart-watches/Smart_Watches_Under_10000.PNG`,
+      max: 10000,
     },
     {
-      image: "/images/buy-category/smart-watches/Smart_Watches_Under_20000.PNG",
-      href: "/buy-used-smartwatches?max=20000",
+      image: `${ROOT}/smart-watches/Smart_Watches_Under_20000.PNG`,
+      max: 20000,
     },
     {
-      image: "/images/buy-category/smart-watches/Smart_Watches_Under_30000.PNG",
-      href: "/buy-used-smartwatches?max=30000",
+      image: `${ROOT}/smart-watches/Smart_Watches_Under_30000.PNG`,
+      max: 30000,
     },
     {
-      image: "/images/buy-category/smart-watches/Smart_Watches_Above_30000.PNG",
-      href: "/buy-used-smartwatches?min=30000",
+      image: `${ROOT}/smart-watches/Smart_Watches_Above_30000.PNG`,
+      min: 30000,
     },
   ],
 };
+
+const label = ({ min, max }: PriceImage) =>
+  max
+    ? `Under ₹${max.toLocaleString("en-IN")}`
+    : `Above ₹${min?.toLocaleString("en-IN")}`;
 
 interface Props {
   categorySlug: string;
 }
 
 export function PriceRangeSection({ categorySlug }: Props) {
-  const tiles = PRICE_TILES[categorySlug];
+  const images = PRICE_IMAGES[categorySlug];
 
-  if (!tiles) return null;
+  if (!images) return null;
 
-  return <PriceRangeGrid tiles={tiles} />;
+  return (
+    <PriceRangeGrid
+      tiles={images.map((item) => ({
+        image: item.image,
+        alt: label(item),
+        href: buyProductsHref(categorySlug, {
+          price_min: item.min,
+          price_max: item.max,
+        }),
+      }))}
+    />
+  );
 }

@@ -1,8 +1,8 @@
 import { Camera, Star } from "lucide-react";
+import { INSTAGRAM_URL } from "../../../../lib/constants/contact";
 
 // TODO: replace with the Google "write a review" link from your Google Business profile
 const GOOGLE_REVIEW_URL = "https://www.google.com/maps/search/?api=1&query=HelloFi+Recommerce";
-const INSTAGRAM_URL = "https://instagram.com/hellofi";
 
 /** "Follow us on Instagram" + "Rate us on Google" cards */
 export function FollowUsCards() {

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ProductCard } from "../category-page/ProductCard";
 import { toProductCard } from "../../lib/utlils/toProductCard";
 import { getFilteredBuyingProductsClient } from "../../lib/data/buyingProduct.data";
+import { buildListingFilter } from "../../lib/utlils/listingFilter";
 import type { BuyingProductCard } from "../../lib/types/buying/buyingProduct.types";
 
 interface Props {
@@ -12,36 +13,6 @@ interface Props {
   initialItems: BuyingProductCard[];
   initialNextCursor: string | null;
   initialHasMore: boolean;
-}
-
-const PAGE_SIZE = 10;
-
-function buildFilterFromParams(
-  searchParams: URLSearchParams,
-  categorySlug: string | undefined,
-  cursor: string | null,
-) {
-  const toArray = (key: string) =>
-    searchParams.get(key)?.split(",").filter(Boolean) ?? undefined;
-
-  return {
-    categorySlugs: categorySlug ? [categorySlug] : undefined,
-    brands: toArray("brand"),
-    storages: toArray("storage"),
-    rams: toArray("ram"),
-    battery: toArray("battery"),
-    screenSizes: toArray("screenSize"),
-    warrantyTypes: toArray("warranty"),
-    priceMin: searchParams.get("price_min")
-      ? Number(searchParams.get("price_min"))
-      : undefined,
-    priceMax: searchParams.get("price_max")
-      ? Number(searchParams.get("price_max"))
-      : undefined,
-    sort: searchParams.get("sort")?.toUpperCase(),
-    cursor,
-    limit: PAGE_SIZE,
-  };
 }
 
 export function ProductGrid({
@@ -71,7 +42,10 @@ export function ProductGrid({
     setLoading(true);
 
     try {
-      const filter = buildFilterFromParams(searchParams, categorySlug, cursor);
+      const filter = {
+        ...buildListingFilter((key) => searchParams.get(key), categorySlug),
+        cursor,
+      };
       const data = await getFilteredBuyingProductsClient(filter);
 
       setItems((prev) => {

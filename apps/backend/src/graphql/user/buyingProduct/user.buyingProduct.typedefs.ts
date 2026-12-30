@@ -26,6 +26,13 @@ input BuyingProductFilterInput {
   warrantyTypes: [WarrantyType!]
   conditions: [BuyingCondition!]
   osList: [BuyingOS!]
+  # ios, android, windows, macos
+  systems: [String!]
+  # products picked for a section of the website, e.g. LUXE
+  section: BuyingProductSection
+  batteryMin: Float # mAh
+  ramMin: Float # GB
+  cameraMin: Float # rear camera, MP
   priceMin: Float
   priceMax: Float
   sort: ProductSortOption

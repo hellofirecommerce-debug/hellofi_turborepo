@@ -6,12 +6,28 @@ export const BUY_CATEGORY_LISTING: Record<string, { path: string; label: string 
   laptop: { path: "/buy-used-laptops", label: "Preowned Laptops" },
   tablet: { path: "/buy-used-tablets", label: "Preowned Tablets" },
   "smart-watch": { path: "/buy-used-smartwatches", label: "Preowned Smartwatches" },
+  "other-accessories": { path: "/buy-used-accessories", label: "Preowned Accessories" },
 };
 
 export const BUY_ALL_PATH = "/buy-used-gadgets";
 
 export function buyListingPath(categorySeoName?: string | null) {
   return (categorySeoName && BUY_CATEGORY_LISTING[categorySeoName]?.path) || BUY_ALL_PATH;
+}
+
+/**
+ * /buy-used-<category>/products?… — all products of a category, filtered.
+ * Filter names are the ones lib/utlils/listingFilter.ts reads.
+ */
+export function buyProductsHref(
+  categorySeoName?: string | null,
+  filters: Record<string, string | number | null | undefined> = {},
+) {
+  const query = Object.entries(filters)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`)
+    .join("&");
+  return `${buyListingPath(categorySeoName)}/products${query ? `?${query}` : ""}`;
 }
 
 /** /buy-used-<category>/old-<slug> — the product detail page */

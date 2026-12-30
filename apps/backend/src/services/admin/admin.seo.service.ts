@@ -8,6 +8,7 @@ import {
 } from "@repo/validations";
 import {
   BUY_SECTIONS,
+  hasLandingPage,
   PRICE_RANGES,
   SELL_SECTIONS,
   SYSTEMS,
@@ -329,7 +330,9 @@ class AdminSeoService {
       case "BUY_HOME":
         return [buyCategoryTarget(BUY_SECTIONS[0])];
       case "BUY_CATEGORY":
-        return BUY_SECTIONS.filter((s) => s.category).map(buyCategoryTarget);
+        return BUY_SECTIONS.filter((s) => s.category && hasLandingPage(s)).map(
+          buyCategoryTarget,
+        );
       case "BUY_LISTING":
         return BUY_SECTIONS.map(listingTarget);
       case "BUY_PRICE":

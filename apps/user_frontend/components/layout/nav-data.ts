@@ -28,7 +28,7 @@ export const NAV_LINKS: NavItem[] = [
       { label: "Buy Used Laptops", href: "/buy-used-laptops" },
       { label: "Buy Used Tablets", href: "/buy-used-tablets" },
       { label: "Buy Used Smart Watches", href: "/buy-used-smartwatches" },
-      { label: "Buy Used Accessories", href: "/buy-used-accessories" },
+      { label: "Buy Used Accessories", href: "/buy-used-accessories/products" },
     ],
   },
   { label: "Premium", href: "/premium" },

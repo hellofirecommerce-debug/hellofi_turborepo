@@ -34,6 +34,12 @@ export const BUY_ROUTES: Record<string, BuyRouteInfo> = {
     category: "smart-watch",
     placement: "BUY_SMARTWATCH",
   },
+  // no landing page: /buy-used-accessories opens its product list (next.config.js)
+  accessories: {
+    title: "Buy Used Accessories",
+    category: "other-accessories",
+    placement: "BUY_ACCESSORIES",
+  },
 };
 
 export const SELL_ROUTES: Record<string, SellRouteInfo> = {

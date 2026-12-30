@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence, type Variants } from "motion/react";
 import { X } from "lucide-react";
 import type { Brand } from "../../../lib/data/brand.data";
+import { buyProductsHref } from "../../../lib/utlils/buyProductUrl";
 import { toImageUrl } from "../../../lib/utlils/image";
 
 const BORDER_COLORS = [
@@ -41,9 +42,11 @@ const cardVariants: Variants = {
 
 function BrandCard({
   brand,
+  categorySlug,
   borderColor,
 }: {
   brand: Brand;
+  categorySlug?: string;
   borderColor: string;
 }) {
   return (
@@ -53,7 +56,7 @@ function BrandCard({
       whileTap={{ scale: 0.97 }}
     >
       <Link
-        href={`/buy-used-gadgets?brand=${brand.seoName}`}
+        href={buyProductsHref(categorySlug, { brand: brand.seoName })}
         className={`flex items-center gap-2.5 sm:gap-3 rounded-xl border-2 ${borderColor} bg-white px-3 py-3 sm:px-3.5 sm:py-3.5 transition-colors`}
       >
         <div className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
@@ -82,12 +85,15 @@ function BrandCard({
 
 interface AllBrandsModalProps {
   brands: Brand[];
+  /** keeps the brand's products inside this category */
+  categorySlug?: string;
   isOpen: boolean;
   onClose: () => void;
 }
 
 export function AllBrandsModal({
   brands,
+  categorySlug,
   isOpen,
   onClose,
 }: AllBrandsModalProps) {
@@ -131,6 +137,7 @@ export function AllBrandsModal({
                   <BrandCard
                     key={brand.id}
                     brand={brand}
+                    categorySlug={categorySlug}
                     borderColor={
                       BORDER_COLORS[i % BORDER_COLORS.length] ??
                       DEFAULT_BORDER_COLOR

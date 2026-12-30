@@ -1,6 +1,7 @@
 // components/category-page/seperate-category/BestSellingPlatformBanner.tsx
 import Image from "next/image";
 import Link from "next/link";
+import { buyProductsHref } from "../../../lib/utlils/buyProductUrl";
 
 interface BannerConfig {
   src: string;
@@ -22,12 +23,12 @@ const CATEGORY_BANNERS: Record<string, CategoryBannerConfig> = {
     top: {
       src: "/images/buy-category/mobiles/Android.png",
       alt: "Best Selling Android Phones",
-      href: "/buy-used-mobile-phones?os=android",
+      href: buyProductsHref("mobile-phone", { os: "android" }),
     },
     bottom: {
       src: "/images/buy-category/mobiles/IOS.png",
       alt: "Best Selling Apple iPhones",
-      href: "/buy-used-mobile-phones?os=ios",
+      href: buyProductsHref("mobile-phone", { os: "ios" }),
     },
   },
   laptop: {
@@ -36,12 +37,12 @@ const CATEGORY_BANNERS: Record<string, CategoryBannerConfig> = {
     top: {
       src: "/images/buy-category/laptops/Windows.png",
       alt: "Best Selling Windows Laptops",
-      href: "/buy-used-laptops?os=windows",
+      href: buyProductsHref("laptop", { os: "windows" }),
     },
     bottom: {
       src: "/images/buy-category/laptops/Macbook.png",
       alt: "Best Selling MacBooks",
-      href: "/buy-used-laptops?os=macos",
+      href: buyProductsHref("laptop", { os: "macos" }),
     },
   },
   tablet: {
@@ -50,12 +51,12 @@ const CATEGORY_BANNERS: Record<string, CategoryBannerConfig> = {
     top: {
       src: "/images/buy-category/tablets/Android_Tablets.png",
       alt: "Best Selling Android Tablets",
-      href: "/buy-used-tablets?os=android",
+      href: buyProductsHref("tablet", { os: "android" }),
     },
     bottom: {
       src: "/images/buy-category/tablets/Ipads.png",
       alt: "Best Selling iPads",
-      href: "/buy-used-tablets?os=ios",
+      href: buyProductsHref("tablet", { os: "ios" }),
     },
   },
   "smart-watch": {
@@ -64,12 +65,12 @@ const CATEGORY_BANNERS: Record<string, CategoryBannerConfig> = {
     top: {
       src: "/images/buy-category/smart-watches/Apple_Watches.png",
       alt: "Best Selling Apple Watches",
-      href: "/buy-used-smartwatches?brand=apple",
+      href: buyProductsHref("smart-watch", { brand: "apple" }),
     },
     bottom: {
       src: "/images/buy-category/smart-watches/Samsung_Watches.png",
       alt: "Best Selling Samsung Watches",
-      href: "/buy-used-smartwatches?brand=samsung",
+      href: buyProductsHref("smart-watch", { brand: "samsung" }),
     },
   },
 };

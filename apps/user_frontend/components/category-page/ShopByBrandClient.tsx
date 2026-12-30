@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Brand } from "../../lib/data/brand.data";
 import { AllBrandsModal } from "./modals/AllBrandsModal";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
 import { toImageUrl } from "../../lib/utlils/image";
 
 const BORDER_COLORS = [
@@ -22,14 +23,16 @@ const DEFAULT_BORDER_COLOR = "border-gray-300";
 
 function BrandCard({
   brand,
+  categorySlug,
   borderColor,
 }: {
   brand: Brand;
+  categorySlug?: string;
   borderColor: string;
 }) {
   return (
     <Link
-      href={`/buy-used-gadgets/products?brand=${brand.seoName}`}
+      href={buyProductsHref(categorySlug, { brand: brand.seoName })}
       className={`flex items-center gap-2.5 sm:gap-3 rounded-xl border-2 ${borderColor} bg-white px-3 py-3 sm:px-3.5 sm:py-3.5 hover:-translate-y-0.5 transition-transform`}
     >
       <div className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
@@ -55,7 +58,13 @@ function BrandCard({
   );
 }
 
-export function ShopByBrandClient({ brands }: { brands: Brand[] }) {
+export function ShopByBrandClient({
+  brands,
+  categorySlug,
+}: {
+  brands: Brand[];
+  categorySlug?: string;
+}) {
   const [showModal, setShowModal] = useState(false);
   const previewBrands = brands.slice(0, 6);
 
@@ -84,6 +93,7 @@ export function ShopByBrandClient({ brands }: { brands: Brand[] }) {
           <BrandCard
             key={brand.id}
             brand={brand}
+            categorySlug={categorySlug}
             borderColor={
               BORDER_COLORS[i % BORDER_COLORS.length] ?? DEFAULT_BORDER_COLOR
             }
@@ -93,6 +103,7 @@ export function ShopByBrandClient({ brands }: { brands: Brand[] }) {
 
       <AllBrandsModal
         brands={brands}
+        categorySlug={categorySlug}
         isOpen={showModal}
         onClose={() => setShowModal(false)}
       />

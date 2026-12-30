@@ -35,6 +35,15 @@ export const resolvers = {
       AdminAuthService.requireAdmin(context.req);
       return AdminInvoiceService.getNextInvoiceNumber();
     },
+
+    searchInvoiceClients: async (
+      _: any,
+      args: { contact: string },
+      context: GraphQLContext,
+    ) => {
+      AdminAuthService.requireAdmin(context.req);
+      return AdminInvoiceService.searchInvoiceClients(args.contact);
+    },
   },
 
   Mutation: {

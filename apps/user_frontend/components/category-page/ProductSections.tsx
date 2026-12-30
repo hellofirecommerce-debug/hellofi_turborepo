@@ -4,11 +4,13 @@
 import { ProductCarousel } from "./ProductCarousel";
 import { toProductCard } from "../../lib/utlils/toProductCard";
 import { getBuyingProductsBySection } from "../../lib/data/buyingProduct.data";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
 import type { BuyingProductSection } from "../../lib/types/buying/buyingProduct.types";
 
 interface CarouselCopy {
   title: string;
-  seeAllHref: string;
+  /** not set = all products of the section in the category being shown */
+  seeAllHref?: string;
   badgeText?: string;
 }
 
@@ -25,87 +27,84 @@ const SECTIONS = {
     section: "MOST_LOVED",
     title: "Most Loved This Week",
     badgeText: "Best Sellers",
-    seeAllHref: "/buy-used-gadgets",
   },
   phonesPeopleLove: {
     section: "PEOPLE_LOVE",
     defaultCategory: "mobile-phone",
     title: "Phones People Are Loving",
     badgeText: "Best Sellers",
-    seeAllHref: "/buy-used-mobile-phones",
   },
   topSellingLaptops: {
     section: "TOP_SELLING",
     defaultCategory: "laptop",
     title: "Top Selling Laptops",
     badgeText: "Hot Deals",
-    seeAllHref: "/buy-used-laptops",
   },
   tablets: {
     section: "MOST_LOVED",
     defaultCategory: "tablet",
     title: "Tablets & iPad",
     badgeText: "New Arrivals",
-    seeAllHref: "/buy-used-tablets",
+    seeAllHref: buyProductsHref("tablet"),
   },
   smartwatches: {
     section: "MOST_LOVED",
     defaultCategory: "smart-watch",
     title: "Latest Smartwatches",
     badgeText: "Trending",
-    seeAllHref: "/buy-used-smartwatches",
+    seeAllHref: buyProductsHref("smart-watch"),
   },
   otherGadgets: {
     section: "MOST_LOVED",
     defaultCategory: "other-accessories",
     title: "Other Gadgets & Accessories",
     badgeText: "Popular",
-    seeAllHref: "/buy-used-accessories",
+    seeAllHref: buyProductsHref("other-accessories"),
   },
   topSellingApple: {
     section: "TOP_SELLING_APPLE",
     title: "Buy Top Selling Preowned Apple Devices",
-    seeAllHref: "/buy-used-gadgets",
+    seeAllHref: buyProductsHref(null, { brand: "apple" }),
     byCategory: {
       "mobile-phone": {
         title: "Top Selling Preowned iPhones —Certified, Warranty Included",
-        seeAllHref: "/buy-used-mobile-phones?os=ios",
+        seeAllHref: buyProductsHref("mobile-phone", { os: "ios" }),
       },
       laptop: {
         title: "Buy Used MacBook Online India | Preowned, Never Refurbished",
-        seeAllHref: "/buy-used-laptops?os=macos",
+        seeAllHref: buyProductsHref("laptop", { os: "macos" }),
       },
       tablet: {
         title: "Buy Top Selling Preowned iPads",
-        seeAllHref: "/buy-used-tablets?os=ios",
+        seeAllHref: buyProductsHref("tablet", { os: "ios" }),
       },
       "smart-watch": {
         title: "Buy Top Selling Preowned Apple Watches",
-        seeAllHref: "/buy-used-smartwatches?brand=apple",
+        seeAllHref: buyProductsHref("smart-watch", { brand: "apple" }),
       },
     },
   },
   topSellingNonApple: {
     section: "TOP_SELLING_NON_APPLE",
     title: "Buy Top Selling Preowned Devices",
-    seeAllHref: "/buy-used-gadgets",
+    seeAllHref: buyProductsHref(null),
     byCategory: {
       "mobile-phone": {
         title: "Buy Top Selling Preowned Android Mobile Phones",
-        seeAllHref: "/buy-used-mobile-phones?os=android",
+        seeAllHref: buyProductsHref("mobile-phone", { os: "android" }),
       },
       laptop: {
         title:
           "Buy Used Laptops Online India | Dell, HP, Lenovo, Asus – Preowned, Verified ",
-        seeAllHref: "/buy-used-laptops?os=windows",
+        seeAllHref: buyProductsHref("laptop", { os: "windows" }),
       },
       tablet: {
         title: "Buy Top Selling Preowned Android Tablets",
-        seeAllHref: "/buy-used-tablets?os=android",
+        seeAllHref: buyProductsHref("tablet", { os: "android" }),
       },
       "smart-watch": {
         title: "Buy Top Selling Preowned Samsung Watches",
-        seeAllHref: "/buy-used-smartwatches?brand=samsung",
+        seeAllHref: buyProductsHref("smart-watch", { brand: "samsung" }),
       },
     },
   },
@@ -134,7 +133,10 @@ export async function ProductSection({ id, categorySlug }: Props) {
     <ProductCarousel
       title={copy.title}
       badgeText={copy.badgeText}
-      seeAllHref={copy.seeAllHref}
+      seeAllHref={
+        copy.seeAllHref ??
+        buyProductsHref(category, { section: config.section.toLowerCase() })
+      }
       products={items.map(toProductCard)}
     />
   );

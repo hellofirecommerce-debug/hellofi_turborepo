@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ProductCarousel } from "./ProductCarousel";
 import type { Product } from "./ProductCard";
 import { toProductCard } from "../../lib/utlils/toProductCard";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
 import { getBuyingProductsBySection } from "../../lib/data/buyingProduct.data";
 
 const TAGS = [
@@ -12,6 +13,8 @@ const TAGS = [
   "24 Hours Support",
   "24 Hours Support",
 ];
+
+const LUXE_HREF = buyProductsHref(null, { section: "luxe" });
 
 export async function PremiumLuxSection() {
   const items = await getBuyingProductsBySection({ section: "LUXE" });
@@ -58,7 +61,7 @@ export async function PremiumLuxSection() {
           </div>
 
           <Link
-            href="/premium"
+            href={LUXE_HREF}
             className="shrink-0 hidden sm:inline-block bg-white text-black text-xs sm:text-sm font-bold rounded-full px-5 sm:px-6 py-2 sm:py-2.5 hover:bg-gray-100 transition-colors whitespace-nowrap"
             style={{
               backgroundImage:
@@ -71,13 +74,13 @@ export async function PremiumLuxSection() {
 
         <ProductCarousel
           title="Premium Picks"
-          seeAllHref="/premium"
+          seeAllHref={LUXE_HREF}
           products={products}
           variant="dark"
         />
 
         <Link
-          href="/premium"
+          href={LUXE_HREF}
           style={{
             backgroundImage:
               "linear-gradient(120deg, #e8dfc9 1.67%, #f0cf8f 30.32%, #d7ba86 93.87%)",

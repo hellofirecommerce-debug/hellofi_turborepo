@@ -44,7 +44,7 @@ export function BuyCategoryPage({ placement, category, h1 }: Props) {
       <ServiceHighlightsBar />
 
       <div className="max-w-7xl mx-auto px-4 w-full">
-        <CategoryGrid />
+        <CategoryGrid activeCategory={category} />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 w-full">
@@ -67,7 +67,7 @@ export function BuyCategoryPage({ placement, category, h1 }: Props) {
         <ShopByBrand categorySlug={category} />
       </div>
 
-      <NotSureWhatToBuySection />
+      <NotSureWhatToBuySection categorySlug={category} />
       <div className="max-w-7xl mx-auto px-4 w-full">
         <InstagramChatBanner />
       </div>
@@ -83,7 +83,7 @@ export function BuyCategoryPage({ placement, category, h1 }: Props) {
         <CertificationProcessSection />
       </div>
 
-      <EMIOptionsSection />
+      <EMIOptionsSection categorySlug={category} />
 
       <HowToChooseSection />
 

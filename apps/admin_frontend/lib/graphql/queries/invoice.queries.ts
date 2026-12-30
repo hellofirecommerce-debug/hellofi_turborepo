@@ -176,6 +176,20 @@ export const GET_INVOICE_BY_NUMBER = gql`
   }
 `;
 
+export const SEARCH_INVOICE_CLIENTS = gql`
+  query SearchInvoiceClients($contact: String!) {
+    searchInvoiceClients(contact: $contact) {
+      clientName
+      clientContact
+      clientEmail
+      clientAddress
+      clientGstin
+      isInsideBangalore
+      invoiceNumber
+    }
+  }
+`;
+
 export const GET_NEXT_INVOICE_NUMBER = gql`
   query GetNextInvoiceNumber {
     getNextInvoiceNumber

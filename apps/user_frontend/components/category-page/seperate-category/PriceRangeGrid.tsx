@@ -4,6 +4,7 @@ import Link from "next/link";
 
 export interface PriceRangeTile {
   image: string;
+  alt: string;
   href: string;
 }
 
@@ -15,7 +16,7 @@ export function PriceRangeGrid({ tiles }: PriceRangeGridProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 w-full">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        {tiles.map(({ image, href }) => (
+        {tiles.map(({ image, alt, href }) => (
           <Link
             key={image}
             href={href}
@@ -23,7 +24,7 @@ export function PriceRangeGrid({ tiles }: PriceRangeGridProps) {
           >
             <Image
               src={image}
-              alt=""
+              alt={alt}
               fill
               className="object-cover"
               sizes="(max-width: 640px) 100vw, 50vw"

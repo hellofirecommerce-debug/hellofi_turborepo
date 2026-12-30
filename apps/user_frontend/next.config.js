@@ -3,6 +3,20 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/profile", destination: "/profile/orders", permanent: false },
+      // accessories have no landing page, only the product list
+      {
+        source: "/buy-used-accessories",
+        destination: "/buy-used-accessories/products",
+        permanent: false,
+      },
+      // menu, footer and home page links
+      {
+        source: "/premium",
+        destination: "/buy-used-gadgets/products?section=luxe",
+        permanent: false,
+      },
+      { source: "/buy", destination: "/buy-used-gadgets", permanent: false },
+      { source: "/blog", destination: "/stories", permanent: false },
     ];
   },
   images: {

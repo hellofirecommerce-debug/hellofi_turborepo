@@ -206,6 +206,35 @@ class AdminInvoiceService {
     });
   }
 
+  /**
+   * Clients of older invoices whose number starts with the typed digits, newest
+   * first. Numbers are saved as typed ("+91 98…", "098…"), so only the last 10
+   * digits are compared. One row per number + name, from the latest invoice.
+   */
+  async searchInvoiceClients(contact: string) {
+    try {
+      const digits = contact.replace(/\D/g, "");
+      if (digits.length < 3 || digits.length > 10) return [];
+
+      return await prisma.$queryRaw`
+        SELECT * FROM (
+          SELECT DISTINCT ON ("phone", LOWER(TRIM("clientName")))
+            "clientName", "clientContact", "clientEmail", "clientAddress",
+            "clientGstin", "isInsideBangalore", "invoiceNumber", "createdAt"
+          FROM (
+            SELECT *, RIGHT(REGEXP_REPLACE("clientContact", '[^0-9]', '', 'g'), 10) AS "phone"
+            FROM "invoices"
+          ) AS numbered
+          WHERE "phone" LIKE ${digits + "%"}
+          ORDER BY "phone", LOWER(TRIM("clientName")), "createdAt" DESC
+        ) AS clients
+        ORDER BY "createdAt" DESC
+        LIMIT 8`;
+    } catch (error) {
+      handleServiceError(error);
+    }
+  }
+
   async getNextInvoiceNumber(): Promise<string> {
     try {
       const now = new Date();

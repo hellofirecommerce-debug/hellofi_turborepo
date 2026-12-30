@@ -3,4 +3,6 @@ export const queries = `#graphql
   getInvoiceById(id: ID!): Invoice!
   getInvoiceByNumber(invoiceNumber: String!): Invoice!
   getNextInvoiceNumber: String!
+  # clients of older invoices whose number starts with these digits
+  searchInvoiceClients(contact: String!): [InvoiceClient!]!
 `;

@@ -5,6 +5,12 @@ import {
   throwInputError,
 } from "../../lib/utils/error";
 
+import {
+  productIdsWithCamera,
+  systemsWhere,
+  valuesFrom,
+} from "../../lib/utils/buyingFilters";
+
 const SECTION_LIMIT = 10;
 const PER_CATEGORY_LIMIT = 2;
 const EXCLUDED_CATEGORY_SLUGS = ["mac"];
@@ -361,6 +367,11 @@ class UserBuyingProductService {
     warrantyTypes?: string[];
     conditions?: string[];
     osList?: string[];
+    systems?: string[];
+    section?: BuyingProductSection;
+    batteryMin?: number;
+    ramMin?: number;
+    cameraMin?: number;
     priceMin?: number;
     priceMax?: number;
     sort?: "NEWEST" | "PRICE_ASC" | "PRICE_DESC";
@@ -390,7 +401,29 @@ class UserBuyingProductService {
         };
       }
 
+      const [batteryValues, ramValues, cameraIds] = await Promise.all([
+        filter.batteryMin
+          ? valuesFrom("batteryCapacity", filter.batteryMin)
+          : null,
+        filter.ramMin ? valuesFrom("ram", filter.ramMin) : null,
+        filter.cameraMin ? productIdsWithCamera(filter.cameraMin) : null,
+      ]);
+
+      // each entry has its own OR / AND, so they are kept apart in one AND
+      const productConditions = [
+        brandCondition,
+        filter.systems?.length ? systemsWhere(filter.systems) : null,
+        filter.section ? buildSectionWhere(filter.section) : null,
+        cameraIds && { id: { in: cameraIds } },
+      ].filter(Boolean);
+
+      const variantConditions = [
+        batteryValues && { batteryCapacity: { in: batteryValues } },
+        ramValues && { ram: { in: ramValues } },
+      ].filter(Boolean);
+
       const variantFilter: any = {
+        ...(variantConditions.length && { AND: variantConditions }),
         ...IN_STOCK_VARIANT,
         ...(filter.storages?.length && { storage: { in: filter.storages } }),
         ...(filter.rams?.length && { ram: { in: filter.rams } }),
@@ -418,7 +451,7 @@ class UserBuyingProductService {
 
       const productWhere: any = {
         ...(categoryIds && { categoryId: { in: categoryIds } }),
-        ...(brandCondition ?? {}),
+        ...(productConditions.length && { AND: productConditions }),
         variants: { some: variantFilter },
       };
 

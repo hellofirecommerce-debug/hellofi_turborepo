@@ -1,5 +1,7 @@
 // components/category-page/mobile/ChoosingYourPathSection.tsx
 import Image from "next/image";
+import Link from "next/link";
+import { buyProductsHref } from "../../../../lib/utlils/buyProductUrl";
 import { Smartphone, Sparkles, TrendingUp } from "lucide-react";
 
 interface PathFeature {
@@ -66,6 +68,16 @@ export function ChoosingYourPathSection() {
             fill
             className="object-cover"
             sizes="(max-width: 1024px) 100vw, 50vw"
+          />
+          <Link
+            href={buyProductsHref("mobile-phone", { os: "android" })}
+            aria-label="See all used Android phones"
+            className="absolute inset-y-0 left-0 w-[52%]"
+          />
+          <Link
+            href={buyProductsHref("mobile-phone", { os: "ios" })}
+            aria-label="See all used iPhones"
+            className="absolute inset-y-0 right-0 w-[48%]"
           />
         </div>
       </div>

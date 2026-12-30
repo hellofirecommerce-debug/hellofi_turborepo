@@ -1,5 +1,6 @@
 // components/category-page/EMIOptionsSection.tsx
 import Image from "next/image";
+import Link from "next/link";
 import {
   Landmark,
   CreditCard,
@@ -9,8 +10,14 @@ import {
   ShieldOff,
   Zap,
 } from "lucide-react";
+import { buyProductsHref } from "../../lib/utlils/buyProductUrl";
 
-export function EMIOptionsSection() {
+interface Props {
+  categorySlug?: string;
+}
+
+/** EMI is offered on every product, so both cards open all products */
+export function EMIOptionsSection({ categorySlug }: Props) {
   return (
     <div className="max-w-7xl mx-auto px-4 w-full py-8 sm:py-10 lg:py-14">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
@@ -22,6 +29,11 @@ export function EMIOptionsSection() {
             borderColor: "#424656",
           }}
         >
+          <Link
+            href={buyProductsHref(categorySlug)}
+            aria-label="See products you can buy on EMI"
+            className="absolute inset-0 z-10"
+          />
           {/* ---- mobile/tablet stacked layout (below lg) ---- */}
           <div className="flex flex-col lg:hidden">
             <div className="flex items-start justify-between mb-4">
@@ -130,6 +142,11 @@ export function EMIOptionsSection() {
             borderColor: "#424656",
           }}
         >
+          <Link
+            href={buyProductsHref(categorySlug)}
+            aria-label="See products you can buy on EMI"
+            className="absolute inset-0 z-10"
+          />
           {/* ---- mobile/tablet stacked layout (below lg) ---- */}
           <div className="flex flex-col lg:hidden">
             <div className="flex items-start justify-between mb-4">

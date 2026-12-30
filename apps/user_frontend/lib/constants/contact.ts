@@ -21,6 +21,8 @@ export function whatsappHref(message?: string) {
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
+export const INSTAGRAM_URL = "https://instagram.com/hellofi";
+
 export const STORE = {
   name: "Visit HelloFi Store",
   area: "Koramangala, Bengaluru",

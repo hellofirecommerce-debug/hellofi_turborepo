@@ -6,7 +6,12 @@ export const BUY_SECTIONS = [
   { key: "laptops", category: "laptop", name: "Laptops" },
   { key: "tablets", category: "tablet", name: "Tablets" },
   { key: "smartwatches", category: "smart-watch", name: "Smartwatches" },
+  { key: "accessories", category: "other-accessories", name: "Accessories" },
 ] as const;
+
+/** /buy-used-accessories has no page of its own: it opens its product list */
+export const hasLandingPage = (section: BuySection) =>
+  section.key !== "accessories";
 
 export const SELL_SECTIONS = [
   { key: "mobile-phone", name: "Mobile Phone" },
@@ -103,7 +108,10 @@ export function parseSeoAddress(link: string): SeoAddress | null {
   if (first.startsWith("buy-used-")) {
     const section = BUY_SECTIONS.find((s) => first === `buy-used-${s.key}`);
     if (!section || third) return null;
-    if (!second) return { kind: "buyCategory", section };
+    if (!second)
+      return hasLandingPage(section)
+        ? { kind: "buyCategory", section }
+        : { kind: "buyListing", section, filters: {} };
     if (second.startsWith("old-"))
       return { kind: "buyProduct", slug: second.slice(4) };
     return {
