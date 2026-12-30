@@ -11,8 +11,10 @@ import { ProductGrid } from "../ProductGrid";
 import { GradeExplainerSection } from "../GradeExplainerSection";
 import { BrandComparisonSection } from "../BrandComparisonSection";
 import { PhoneInsightsSection } from "../PhoneInsightsSection";
+import { PhoneGuideSection } from "../PhoneGuideSection";
 import { FAQSection } from "../../ui/FAQSection";
 import { buildListingFilter } from "../../../lib/utlils/listingFilter";
+import { getListingGuide } from "../../../lib/content/listing-guides";
 import { listingFAQs } from "../../../lib/content/faqs/general";
 
 interface Props {
@@ -42,11 +44,15 @@ export async function ProductListingPage({
 
   const initialData = await getFilteredBuyingProducts(initialFilter);
 
+  // price pages with their own SEO text show it instead of the general one
+  const guide = getListingGuide(initialFilter);
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 pb-20 sm:pb-6">
       <ListingHeader
         title={title}
-        subtitle={SUBTITLE}
+        subtitle={guide?.intro ?? [SUBTITLE]}
+        trust={guide?.trust}
         totalCount={initialData.total ?? initialData.items.length}
         activeCategory={categorySlug}
       />
@@ -67,10 +73,20 @@ export async function ProductListingPage({
       </div>
 
       <div className="mt-6 sm:mt-8 flex flex-col gap-6 sm:gap-8">
-        <GradeExplainerSection />
-        <BrandComparisonSection />
-        <PhoneInsightsSection />
-        <FAQSection faqs={listingFAQs} />
+        {guide ? (
+          <PhoneGuideSection
+            guide={guide}
+            priceMin={initialFilter.priceMin}
+            priceMax={initialFilter.priceMax}
+          />
+        ) : (
+          <>
+            <GradeExplainerSection />
+            <BrandComparisonSection />
+            <PhoneInsightsSection />
+            <FAQSection faqs={listingFAQs} />
+          </>
+        )}
       </div>
 
       <MobileFilterBar filters={filters} />

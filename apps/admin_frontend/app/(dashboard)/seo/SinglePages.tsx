@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import {
+  PAGE_H1,
   SEO_PAGE_TYPES,
   SeoPageType,
   fillSeoWords,
@@ -104,6 +105,10 @@ export function SinglePages({ templates, canEdit }: Props) {
   const [save, { loading: saving }] = useMutation(SAVE_SEO_PAGE);
   const [reset, { loading: removing }] = useMutation(RESET_SEO_PAGE);
 
+  const defaultsOf = (row: { path: string; pageType: SeoPageType }) => {
+    const template = templateOf(row.pageType);
+    return { ...template, h1: PAGE_H1[row.path] ?? template.h1 };
+  };
   const templateOf = (type: SeoPageType) =>
     templates.find((t) => t.pageType === type) ?? getSeoPageType(type).defaults;
 
@@ -259,7 +264,7 @@ export function SinglePages({ templates, canEdit }: Props) {
               )}
               {rows.map((row) => {
                 const words = toWordValues(row.words);
-                const template = templateOf(row.pageType);
+                const template = defaultsOf(row);
                 return (
                   <TableRow key={row.path}>
                     <TableCell className="font-medium text-gray-800">
@@ -360,7 +365,7 @@ export function SinglePages({ templates, canEdit }: Props) {
               path={editing.path}
               words={toWordValues(editing.words)}
               values={texts}
-              fallback={templateOf(editing.pageType)}
+              fallback={defaultsOf(editing)}
               onChange={(values) => {
                 setTexts(values);
                 setError("");

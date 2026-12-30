@@ -16,9 +16,14 @@ export async function getSeoVersion(): Promise<string> {
     prisma.seoTemplate.aggregate({ _count: true, _max: { updatedAt: true } }),
     prisma.seoPage.aggregate({ _count: true, _max: { updatedAt: true } }),
   ]);
-  const version = [templates, pages]
-    .map((r) => `${r._count}-${r._max.updatedAt?.getTime() ?? 0}`)
-    .join("-");
+  // raise the number when a text in the code changes (e.g. PAGE_H1), otherwise
+  // the old one stays cached for a day
+  const version = [
+    "t2",
+    ...[templates, pages].map(
+      (r) => `${r._count}-${r._max.updatedAt?.getTime() ?? 0}`,
+    ),
+  ].join("-");
   await RedisService.set(VERSION_KEY, version, VERSION_TTL);
   return version;
 }

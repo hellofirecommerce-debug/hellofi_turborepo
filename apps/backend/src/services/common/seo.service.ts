@@ -1,5 +1,6 @@
 import prisma, { type Prisma } from "@repo/db";
 import {
+  PAGE_H1,
   SeoPageType,
   SeoTexts,
   SeoWordValues,
@@ -369,7 +370,7 @@ class SeoService {
       getSeoTemplate(target.pageType),
       prisma.seoPage.findUnique({ where: { path: target.path } }),
     ]);
-    const h1 = own?.h1 || template.h1;
+    const h1 = own?.h1 || PAGE_H1[target.path] || template.h1;
     const { model, brand, category } = target.words;
     const seo: PageSeo = {
       path: target.path,

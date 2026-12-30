@@ -37,9 +37,20 @@ const SORT_OPTIONS = [
   { label: "Price: High to Low", value: "PRICE_DESC" },
 ];
 
+const TRUST_ICONS = [ShieldCheck, BadgeCheck, Truck, Wallet];
+const TRUST = [
+  "40 Points Quality Check",
+  "Brand or 3 Months Service Warranty",
+  "Free Doorstep Delivery",
+  "COD and Easy EMI Options",
+];
+
 interface Props {
   title: string;
-  subtitle: string;
+  /** paragraphs under the title */
+  subtitle: string[];
+  /** replaces the general promises in the blue strip */
+  trust?: string[];
   totalCount: number;
   activeCategory?: string;
   onCategoryChange?: (category: string | null) => void;
@@ -48,6 +59,7 @@ interface Props {
 export function ListingHeader({
   title,
   subtitle,
+  trust,
   totalCount,
   activeCategory,
 }: Props) {
@@ -81,29 +93,31 @@ export function ListingHeader({
         <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-primary leading-tight">
           {title}
         </h1>
-        <p className="text-xs sm:text-sm text-gray-500 leading-relaxed max-w-3xl">
-          {subtitle}
-        </p>
+        {subtitle.map((text) => (
+          <p
+            key={text}
+            className="text-xs sm:text-sm text-gray-500 leading-relaxed max-w-3xl"
+          >
+            {text}
+          </p>
+        ))}
       </div>
 
       {/* Trust badges strip */}
       <div className="bg-primary rounded-xl px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-x-8">
-        <div className="flex items-center gap-2 text-white text-[11px] sm:text-xs font-medium">
-          <ShieldCheck size={16} className="shrink-0" />
-          40 Points Quality Check
-        </div>
-        <div className="flex items-center gap-2 text-white text-[11px] sm:text-xs font-medium">
-          <BadgeCheck size={16} className="shrink-0" />
-          Brand or 3 Months Service Warranty
-        </div>
-        <div className="flex items-center gap-2 text-white text-[11px] sm:text-xs font-medium">
-          <Truck size={16} className="shrink-0" />
-          Free Doorstep Delivery
-        </div>
-        <div className="flex items-center gap-2 text-white text-[11px] sm:text-xs font-medium">
-          <Wallet size={16} className="shrink-0" />
-          COD and Easy EMI Options
-        </div>
+        {(trust ?? TRUST).map((text, i) => {
+          // the general icons only fit the general promises
+          const Icon = (!trust && TRUST_ICONS[i]) || BadgeCheck;
+          return (
+            <div
+              key={text}
+              className="flex items-center gap-2 text-white text-[11px] sm:text-xs font-medium"
+            >
+              <Icon size={16} className="shrink-0" />
+              {text}
+            </div>
+          );
+        })}
       </div>
 
       {/* Category pill tabs — horizontally scrollable on mobile */}
