@@ -4,8 +4,11 @@
 export const COD_MIN_TOTAL = 2000;
 export const COD_MAX_TOTAL = 70000;
 
-/** an unpaid order holds its stock for this long, then it is released */
-export const RESERVATION_MINUTES = 10;
+/**
+ * An unpaid Razorpay order holds its stock for this long, then it is released.
+ * Same time as the Razorpay popup (`timeout` in useRazorpayCheckout.ts).
+ */
+export const RESERVATION_MINUTES = 5;
 
 /**
  * Advance to pay online for a COD order, per unit, by category seoName.
@@ -37,8 +40,11 @@ export function codAdvanceForUnit(
 export const SNAPMINT_MIN_TOTAL = 999;
 export const SNAPMINT_MAX_TOTAL = 100000;
 
-/** Snapmint's EMI journey (KYC, mandate) takes longer → hold stock longer */
-export const SNAPMINT_RESERVATION_MINUTES = 30;
+/**
+ * An unpaid Snapmint order holds its stock for this long. If Snapmint approves
+ * it later, the unit is sold if still free, else the order is marked for refund.
+ */
+export const SNAPMINT_RESERVATION_MINUTES = 10;
 
 /** buy listing path per category (mirrors user_frontend lib/utlils/buyProductUrl.ts) */
 const BUY_LISTING: Record<string, string> = {

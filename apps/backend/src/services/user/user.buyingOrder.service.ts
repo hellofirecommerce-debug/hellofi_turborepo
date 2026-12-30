@@ -811,7 +811,7 @@ class UserBuyingOrderService {
    * Cron (every 3 min): settle payments that are still PENDING.
    *  • Razorpay: ask Razorpay — captured → success (a webhook was missed),
    *    otherwise past the hold time → failed + stock released.
-   *  • Snapmint: no status API → past its (longer) hold time → failed.
+   *  • Snapmint: no status API → past its hold time → failed + stock released.
    */
   async reconcilePendingPayments() {
     const ago = (min: number) => new Date(Date.now() - min * 60_000);

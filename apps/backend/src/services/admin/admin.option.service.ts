@@ -230,16 +230,10 @@ class AdminOptionService {
 
       let imageUrl = existing.image;
 
-      if (removeImage && existing.image) {
-        await S3Service.deleteImage(existing.image);
-        imageUrl = null;
-      }
+      if (removeImage) imageUrl = null;
 
       if (imageData) {
         validateImage(imageData.buffer, imageData.fileName);
-        if (existing.image) {
-          await S3Service.deleteImage(existing.image);
-        }
 
         const key = generateImageKey("option-images", id);
         const fullKey = `images/selling/${key}`;
@@ -276,6 +270,13 @@ class AdminOptionService {
           data.brandVisibilityStrategy !== undefined,
         );
       });
+
+      // only now: if saving fails, the option must keep its working picture
+      if (existing.image && existing.image !== imageUrl) {
+        await S3Service.deleteImage(existing.image).catch((err) =>
+          console.error("old option image not deleted:", err),
+        );
+      }
 
       return await prisma.sellingOption.findUnique({
         where: { id },
