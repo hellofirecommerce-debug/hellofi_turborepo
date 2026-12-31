@@ -47,7 +47,7 @@ export const BuyCategoryBannerTable: React.FC<Props> = ({
                       src={`${process.env.NEXT_PUBLIC_CDN_URL}/${banner.lg}`}
                       alt={banner.alt}
                       fill
-                      className="object-cover"
+                      className="object-contain"
                     />
                   </div>
                 ) : (
@@ -58,16 +58,16 @@ export const BuyCategoryBannerTable: React.FC<Props> = ({
               {/* Mobile image */}
               <TableCell>
                 {banner.sm ? (
-                  <div className="relative w-[45px] h-[60px] rounded-lg overflow-hidden bg-gray-100">
+                  <div className="relative w-[90px] h-[45px] rounded-lg overflow-hidden bg-gray-100">
                     <Image
                       src={`${process.env.NEXT_PUBLIC_CDN_URL}/${banner.sm}`}
                       alt={banner.alt}
                       fill
-                      className="object-cover"
+                      className="object-contain"
                     />
                   </div>
                 ) : (
-                  <div className="w-[45px] h-[60px] rounded-lg bg-gray-100" />
+                  <div className="w-[90px] h-[45px] rounded-lg bg-gray-100" />
                 )}
               </TableCell>
 

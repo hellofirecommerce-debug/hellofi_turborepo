@@ -44,16 +44,16 @@ export async function Banner({ placement }: BannerProps) {
       <Image
         src={toImageUrl(sm) ?? ""}
         alt={alt}
-        width={720}
-        height={360}
+        width={800}
+        height={400}
         className="block sm:hidden w-full h-auto rounded-2xl"
         priority
       />
       <Image
         src={toImageUrl(lg) ?? ""}
         alt={alt}
-        width={1280}
-        height={400}
+        width={1600}
+        height={680}
         className="hidden sm:block w-full h-auto rounded-2xl"
         priority
       />

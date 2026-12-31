@@ -42,6 +42,19 @@ class ImageService {
     }
   }
 
+  /** the whole image, only made smaller when it is wider than `maxWidth` */
+  async compressUncropped(buffer: Buffer, maxWidth: number): Promise<Buffer> {
+    try {
+      return await sharp(buffer)
+        .rotate() // keep phone photos the right way up
+        .resize({ width: maxWidth, withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer();
+    } catch (error) {
+      return throwServerError("Image compression failed");
+    }
+  }
+
   async compressMultiSize(
     buffer: Buffer,
   ): Promise<{ xs: Buffer; sm: Buffer; md: Buffer; lg: Buffer }> {

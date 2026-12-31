@@ -172,7 +172,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
             Desktop Image
             {!isEdit && <span className="text-red-500 ml-1">*</span>}
             <span className="text-xs text-gray-400 ml-2 font-normal">
-              1600×680px recommended
+              1600×680px recommended, shown in full
             </span>
           </Label>
 
@@ -190,12 +190,12 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
               />
             </label>
           ) : (
-            <div className="relative w-full aspect-[1600/680] rounded-lg overflow-hidden border border-gray-200">
+            <div className="relative w-full rounded-lg overflow-hidden border border-gray-200">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={lgPreview}
                 alt="Desktop preview"
-                className="w-full h-full object-cover"
+                className="block w-full h-auto"
               />
               <button
                 type="button"
@@ -219,7 +219,7 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
             Mobile Image
             {!isEdit && <span className="text-red-500 ml-1">*</span>}
             <span className="text-xs text-gray-400 ml-2 font-normal">
-              800×400px recommended
+              800×400px recommended, shown in full
             </span>
           </Label>
 
@@ -237,12 +237,12 @@ export const AddBannerModal: React.FC<AddBannerModalProps> = ({
               />
             </label>
           ) : (
-            <div className="relative w-1/2 aspect-[800/400] rounded-lg overflow-hidden border border-gray-200">
+            <div className="relative w-1/2 rounded-lg overflow-hidden border border-gray-200">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={smPreview}
                 alt="Mobile preview"
-                className="w-full h-full object-cover"
+                className="block w-full h-auto"
               />
               <button
                 type="button"

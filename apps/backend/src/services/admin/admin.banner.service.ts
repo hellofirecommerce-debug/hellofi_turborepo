@@ -17,11 +17,9 @@ import {
 import { validateImage } from "../../lib/utils/validateImage";
 import { streamToBuffer } from "../../lib/utils/streamToBuffer";
 
-// desktop (lg) and mobile (sm) target sizes
-const BANNER_LG_WIDTH = 1280;
-const BANNER_LG_HEIGHT = 400;
-const BANNER_SM_WIDTH = 720;
-const BANNER_SM_HEIGHT = 360;
+// widest size kept for desktop (lg) and mobile (sm); the height follows the image
+const BANNER_LG_WIDTH = 1920;
+const BANNER_SM_WIDTH = 1080;
 
 interface CreateBannerPayload extends CreateBannerInput {
   lgBuffer: Buffer;
@@ -87,14 +85,14 @@ class AdminBannerService {
       });
 
       // Step 2 — compress both (desktop + mobile separately)
-      const compressedLg = await ImageService.compress(lgBuffer, {
-        width: BANNER_LG_WIDTH,
-        height: BANNER_LG_HEIGHT,
-      });
-      const compressedSm = await ImageService.compress(smBuffer, {
-        width: BANNER_SM_WIDTH,
-        height: BANNER_SM_HEIGHT,
-      });
+      const compressedLg = await ImageService.compressUncropped(
+        lgBuffer,
+        BANNER_LG_WIDTH,
+      );
+      const compressedSm = await ImageService.compressUncropped(
+        smBuffer,
+        BANNER_SM_WIDTH,
+      );
 
       // Step 3 — generate keys using banner.id + suffix
       const lgKey = `images/banners/${generateImageKey("banner-lg", banner.id)}`;
@@ -157,10 +155,10 @@ class AdminBannerService {
           await S3Service.deleteImage(banner.lg);
         }
 
-        const compressedLg = await ImageService.compress(lgBuffer, {
-          width: BANNER_LG_WIDTH,
-          height: BANNER_LG_HEIGHT,
-        });
+        const compressedLg = await ImageService.compressUncropped(
+          lgBuffer,
+          BANNER_LG_WIDTH,
+        );
         const lgKey = `images/banners/${generateImageKey("banner-lg", banner.id)}`;
         updateData.lg = await S3Service.uploadImage(compressedLg, lgKey);
       }
@@ -175,10 +173,10 @@ class AdminBannerService {
           await S3Service.deleteImage(banner.sm);
         }
 
-        const compressedSm = await ImageService.compress(smBuffer, {
-          width: BANNER_SM_WIDTH,
-          height: BANNER_SM_HEIGHT,
-        });
+        const compressedSm = await ImageService.compressUncropped(
+          smBuffer,
+          BANNER_SM_WIDTH,
+        );
         const smKey = `images/banners/${generateImageKey("banner-sm", banner.id)}`;
         updateData.sm = await S3Service.uploadImage(compressedSm, smKey);
       }
