@@ -46,7 +46,7 @@ export const createBrandScoreSchema = z.object({
   optionId: z.string().min(1),
   brandId: z.string().min(1),
   brandName: z.string().optional(),
-  score: z.number().int(),
+  score: z.number(),
   scoreType: scoreTypeEnum,
   action: scoreActionEnum,
 });
@@ -55,7 +55,7 @@ export const createSeriesScoreSchema = z.object({
   optionId: z.string().min(1),
   seriesId: z.string().min(1),
   seriesName: z.string().optional(),
-  score: z.number().int(),
+  score: z.number(),
   scoreType: scoreTypeEnum,
   action: scoreActionEnum,
 });
@@ -64,7 +64,7 @@ export const createProductScoreSchema = z.object({
   optionId: z.string().min(1),
   productId: z.string().min(1),
   productName: z.string().optional(),
-  score: z.number().int(),
+  score: z.number(),
   scoreType: scoreTypeEnum,
   action: scoreActionEnum,
 });
@@ -72,7 +72,7 @@ export const createProductScoreSchema = z.object({
 // edit an existing brand / series / product override (target stays fixed)
 export const updateOptionScoreSchema = z.object({
   id: z.string().min(1),
-  score: z.number().int().optional(),
+  score: z.number().optional(),
   scoreType: scoreTypeEnum.optional(),
   action: scoreActionEnum.optional(),
 });

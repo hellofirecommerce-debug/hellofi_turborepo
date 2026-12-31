@@ -946,7 +946,7 @@ model SellingOption {
   conditionId String
   label       String
   action      OptionAction @default(NONE)
-  score       Int          @default(0)
+  score       Float          @default(0)
   scoreType   ScoreType    @default(PER)
   priority    Int          @default(0)
   title       String?
@@ -983,7 +983,7 @@ model OptionBrandScore {
   optionId  String
   brandId   String
   brandName String?
-  score     Int
+  score     Float
   scoreType ScoreType
   action    OptionAction
 
@@ -998,7 +998,7 @@ model OptionSeriesScore {
   optionId   String
   seriesId   String
   seriesName String?
-  score      Int
+  score      Float
   scoreType  ScoreType
   action     OptionAction
 
@@ -1013,7 +1013,7 @@ model OptionProductScore {
   optionId    String
   productId   String
   productName String?
-  score       Int
+  score       Float
   scoreType   ScoreType
   action      OptionAction
 

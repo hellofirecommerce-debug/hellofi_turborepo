@@ -27,7 +27,8 @@ import {
 import { buildFilter } from "./helpers";
 
 export default function BuyingOrdersPage() {
-  const canEdit = canManage(useCurrentAdmin(), "BUYING_ORDERS");
+  const admin = useCurrentAdmin();
+  const canEdit = canManage(admin, "BUYING_ORDERS");
   const [filter, setFilter] = useState(DEFAULT_BUYING_ORDER_FILTER);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -102,6 +103,7 @@ export default function BuyingOrdersPage() {
           }}
           onOpen={(name, order) => setPopup({ name, order })}
           canEdit={canEdit}
+          canCreateInvoice={canEdit && canManage(admin, "INVENTORY")}
           loading={!result && !error}
         />
       </div>

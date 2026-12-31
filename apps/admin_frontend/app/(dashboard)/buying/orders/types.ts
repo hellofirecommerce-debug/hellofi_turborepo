@@ -96,6 +96,7 @@ export interface BuyingOrder {
   pendingAmount: number;
   invoice?: string | null;
   canAddInvoice: boolean;
+  canCreateInvoice: boolean;
   createdAt: string;
   customer: { id: string; name?: string | null; phone?: string | null };
   address: {

@@ -7,12 +7,14 @@ import {
   loadBuyingItem,
   loadBuyingOrder,
   loadSellingOrder,
+  loadSellingStatus,
 } from "../services/email/email.data";
 import type { EmailJob } from "../services/email/email.queue";
 import { fileUrl, type Mail } from "../services/email/layout";
 import * as buying from "../services/email/templates/buyingOrder";
 import * as selling from "../services/email/templates/sellingOrder";
 import * as quote from "../services/email/templates/quote";
+import { ensureSellingInvoice } from "../services/invoice/sellingInvoice.service";
 import { otpCode } from "../services/email/templates/otp";
 
 /** the customer's address and the mail; null = nothing to send */
@@ -73,6 +75,20 @@ async function build(
             : selling.sellOrderPlaced(o),
         }
       );
+    }
+    case "sellingOrderStatus": {
+      const o = await loadSellingStatus(job.orderId, job.status);
+      return o && { email: o.email, mail: selling.sellOrderStatus(o) };
+    }
+    case "sellingInvoice": {
+      // the invoice is made even when the customer gave no email address
+      const invoiceUrl = fileUrl(await ensureSellingInvoice(job.orderId));
+      const o = invoiceUrl ? await loadSellingOrder(job.orderId) : null;
+      if (!o || !invoiceUrl) return null;
+      return {
+        email: o.email,
+        mail: selling.sellInvoiceReady({ ...o, invoiceUrl }),
+      };
     }
     case "cancelRequest":
       return { email: "", mail: buying.cancelRequestAdmin(job.data) };

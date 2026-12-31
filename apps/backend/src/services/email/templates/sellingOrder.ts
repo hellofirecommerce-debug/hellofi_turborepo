@@ -10,6 +10,7 @@ import {
   paragraph,
   products,
   siteUrl,
+  steps,
 } from "../layout";
 
 export interface SellingOrderMail {
@@ -30,6 +31,14 @@ export interface SellingOrderMail {
   serialOrIMEI: string | null;
   additionalNotes: string | null;
   createdAt: Date;
+}
+
+export interface SellingStatusMail extends SellingOrderMail {
+  statusLabel: string;
+  message: string | null;
+  /** the device is with us and the money is paid */
+  completed: boolean;
+  steps: { label: string; done: boolean }[];
 }
 
 const device = (o: SellingOrderMail) =>
@@ -105,5 +114,57 @@ export const sellOrderPlacedAdmin = (o: SellingOrderMail) =>
         ["Email", o.email],
         ["Address", o.address],
       ]),
+    ],
+  });
+
+export const sellOrderStatus = (o: SellingStatusMail) =>
+  layout({
+    subject: `${o.statusLabel} - Selling order ${o.orderNo}`,
+    title: o.completed
+      ? "Thank you for selling with HelloFi"
+      : "Your selling order has an update",
+    preview: `${o.productName}: ${o.statusLabel}`,
+    tone: o.completed ? "success" : "info",
+    badge: o.statusLabel,
+    body: [
+      paragraph(`Hi ${o.name},`),
+      // the staff message, unless it only repeats the status
+      o.message && o.message !== o.statusLabel
+        ? paragraph(o.message)
+        : paragraph(`Your selling order is now at: ${o.statusLabel}.`),
+      steps(o.steps) || null,
+      device(o),
+      details(
+        "Order Details",
+        [
+          ["Order No", o.orderNo],
+          ["Date", o.completed ? null : o.scheduleDate],
+          ["Time", o.completed ? null : o.scheduleSlot],
+        ],
+        [o.completed ? "Final Price" : "Quoted Price", inr(o.price)],
+      ),
+      button("View My Request", siteUrl("/profile/sell-requests")),
+      o.completed &&
+        paragraph("Your invoice will reach you in a separate mail."),
+    ],
+  });
+
+export const sellInvoiceReady = (o: SellingOrderMail & { invoiceUrl: string }) =>
+  layout({
+    subject: `Your invoice - Selling order ${o.orderNo}`,
+    title: "Your invoice is ready",
+    preview: `Download the invoice of ${o.productName}.`,
+    tone: "success",
+    badge: "Invoice",
+    body: [
+      paragraph(`Hi ${o.name},`),
+      paragraph(
+        `Here is the invoice for the ${o.productName} you sold to us (order ${o.orderNo}).`,
+      ),
+      button("Download Invoice", o.invoiceUrl),
+      paragraph(
+        "You can also download it any time from My Sell Requests on our website.",
+      ),
+      paragraph("Thank you for choosing HelloFi!"),
     ],
   });

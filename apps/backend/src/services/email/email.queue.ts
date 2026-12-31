@@ -19,6 +19,13 @@ export type EmailJob =
     }
   | { type: "buyingInvoice"; to: "customer"; orderId: string }
   | { type: "sellingOrderPlaced"; to: "customer" | "admin"; orderId: string }
+  | {
+      type: "sellingOrderStatus";
+      to: "customer";
+      orderId: string;
+      status: string;
+    }
+  | { type: "sellingInvoice"; to: "customer"; orderId: string }
   | { type: "quoteResponse"; to: "customer"; replyId: string }
   // these have no saved record to read, so the job holds the text
   | {

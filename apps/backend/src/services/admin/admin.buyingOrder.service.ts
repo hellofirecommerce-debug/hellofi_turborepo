@@ -108,6 +108,12 @@ const has = (text: string) => ({
 const itemValue = (i: { price: unknown; quantity: number }) =>
   num(i.price) * i.quantity;
 
+/** at least one item, and none is still on the way (cancelled ones don't count) */
+const allDelivered = (items: { status: BuyingOrderItemStatus }[]) => {
+  const active = items.filter((i) => !CLOSED.includes(i.status));
+  return active.length > 0 && active.every((i) => i.status === "DELIVERED");
+};
+
 /** everything except the payment filter (the summary counts need it too) */
 function buildWhere(f: AdminBuyingOrderFilter): Prisma.BuyingOrderWhereInput {
   const and: Prisma.BuyingOrderWhereInput[] = [];
@@ -248,6 +254,7 @@ class AdminBuyingOrderService {
             : 0,
           invoice: o.invoiceAvailable ? o.invoice : null,
           canAddInvoice: o.items.some((i) => i.status === "DELIVERED"),
+          canCreateInvoice: !o.invoiceAvailable && allDelivered(o.items),
           createdAt: o.createdAt.toISOString(),
           customer: {
             id: o.user.id,
@@ -560,6 +567,127 @@ class AdminBuyingOrderService {
         );
       EmailService.buyingRefundUpdated(item.id, target);
       return true;
+    } catch (error) {
+      return handleServiceError(error);
+    }
+  }
+
+  // ── what the "Create Invoice" form is filled with ──
+  async invoiceDraft(orderId: string) {
+    try {
+      const o = await prisma.buyingOrder.findUnique({
+        where: { id: orderId },
+        include: {
+          items: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+          payments: {
+            where: { paymentStatus: "SUCCESS" },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      });
+      if (!o) return throwNotFoundError("Order not found");
+      if (o.invoiceAvailable)
+        return throwInputError("This order already has an invoice");
+      if (!allDelivered(o.items))
+        return throwInputError(
+          "The invoice can be created after every item is delivered",
+        );
+
+      const items = o.items.filter((i) => i.status === "DELIVERED");
+      const unitIds = items.flatMap((i) => i.inventoryProductId ?? []);
+      const units = new Map(
+        (
+          await prisma.inventoryProduct.findMany({
+            where: { id: { in: unitIds } },
+            select: { id: true, imeiOrSerial: true },
+          })
+        ).map((u) => [u.id, u.imeiOrSerial]),
+      );
+
+      // a cancelled item took its part of the coupon and the fees with it
+      const sum = (list: typeof o.items) =>
+        list.reduce((s, i) => s + itemValue(i), 0);
+      const share = sum(o.items) > 0 ? sum(items) / sum(o.items) : 1;
+      const coupon = Math.round(num(o.couponDiscount) * share);
+      const charges = Math.round(
+        (num(o.deliveryCharges) + num(o.platformFee)) * share,
+      );
+      let couponLeft = coupon;
+      const rows = items.map((i, n) => {
+        const discount =
+          n === items.length - 1
+            ? couponLeft
+            : Math.round((coupon * itemValue(i)) / (sum(items) || 1));
+        couponLeft -= discount;
+        const unit = i.inventoryProductId;
+        const size = [i.ram, i.storage].filter(Boolean).join("/");
+        const extra = [size, i.color].filter(Boolean).join(", ");
+        return {
+          inventoryProductId: unit && units.has(unit) ? unit : null,
+          product: extra ? `${i.productName} (${extra})` : i.productName,
+          serialNumber: (unit && units.get(unit)) || null,
+          qty: i.quantity,
+          rate: num(i.price),
+          discount,
+        };
+      });
+      if (charges > 0)
+        rows.push({
+          inventoryProductId: null,
+          product: "Delivery and platform charges",
+          serialNumber: null,
+          qty: 1,
+          rate: charges,
+          discount: 0,
+        });
+
+      const paidWith = o.payments.map((p) =>
+        p.paymentMethod === "SNAPMINT"
+          ? "Snapmint"
+          : p.paymentMethod === "COD"
+            ? "Cash"
+            : "Razorpay",
+      );
+      const modes = new Set(paidWith);
+      return {
+        orderId: o.id,
+        orderNo: o.orderNo,
+        clientName: o.shippingName,
+        clientAddress:
+          [
+            o.shippingAddress,
+            o.shippingLandMark,
+            o.shippingCityDistrict,
+            o.shippingState,
+          ]
+            .filter(Boolean)
+            .join(", ") + ` - ${o.shippingPinCode}`,
+        clientEmail: o.shippingEmail,
+        clientContact: o.shippingContact,
+        clientGstin: o.shippingGst,
+        // CGST + SGST inside the company's own state, IGST outside
+        isInsideState: /karnataka/i.test(o.shippingState),
+        paidBy:
+          modes.size > 1 || modes.has("Snapmint")
+            ? "SPLIT_PAYMENT"
+            : modes.has("Cash")
+              ? "CASH"
+              : modes.has("Razorpay")
+                ? "RAZORPAY"
+                : null,
+        splitPaymentDetails:
+          modes.size > 1 || modes.has("Snapmint")
+            ? o.payments
+                .map((p, n) =>
+                  o.payments.length > 1
+                    ? `${paidWith[n]} Rs. ${num(p.amount)}`
+                    : paidWith[n],
+                )
+                .join(", ")
+            : null,
+        warrantyType: items[0]?.warrantyType ?? null,
+        items: rows,
+      };
     } catch (error) {
       return handleServiceError(error);
     }

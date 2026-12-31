@@ -4,7 +4,7 @@ import {
   getInvoiceTotals,
 } from "../../../../../../lib/utils/invoiceItems";
 import { Download, FileText, Eye, Columns2 } from "lucide-react";
-import { Button } from "@repo/ui";
+import { Button, ConfirmDialog } from "@repo/ui";
 import { InvoiceView, InvoiceData } from "../page";
 import { pdf } from "@react-pdf/renderer";
 import { InvoiceDocument } from "./InvoiceDocument";
@@ -13,6 +13,7 @@ import {
   CREATE_INVOICE,
   UPDATE_INVOICE,
 } from "../../../../../../lib/graphql/mutations/invoice.mutations";
+import { ADMIN_UPLOAD_BUYING_ORDER_INVOICE } from "../../../../../../lib/graphql/mutations/buyingOrder.mutations";
 import { toast } from "sonner";
 import { useState } from "react";
 import { InvoiceType } from "../types";
@@ -26,6 +27,8 @@ interface InvoiceTopBarProps {
   onReset: () => void;
   isEdit?: boolean; // ← add
   editId?: string; // ← add
+  /** website order this invoice is for: the PDF is added to it and mailed */
+  order?: { orderId: string; orderNo: string };
 }
 
 const viewOptions: {
@@ -46,8 +49,10 @@ export function InvoiceTopBar({
   onReset,
   isEdit,
   editId,
+  order,
 }: InvoiceTopBarProps) {
   const [isSaving, setIsSaving] = useState(false);
+  const [askSend, setAskSend] = useState(false);
 
   const [createInvoice] = useMutation<{ createInvoice: InvoiceType }>(
     CREATE_INVOICE,
@@ -58,9 +63,11 @@ export function InvoiceTopBar({
     UPDATE_INVOICE,
   );
 
+  const [addToOrder] = useMutation(ADMIN_UPLOAD_BUYING_ORDER_INVOICE);
+
   // PDF of exactly what was saved (number from the server)
-  const downloadPdf = async (data: InvoiceData, invoiceNumber: string) => {
-    const blob = await pdf(
+  const makePdf = (data: InvoiceData, invoiceNumber: string) =>
+    pdf(
       <InvoiceDocument
         data={{
           ...data,
@@ -70,6 +77,7 @@ export function InvoiceTopBar({
       />,
     ).toBlob();
 
+  const downloadPdf = (blob: Blob, invoiceNumber: string) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -77,6 +85,28 @@ export function InvoiceTopBar({
     a.click();
     // give the browser time to start the download before freeing the file
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  // the backend mails the link to the customer after the upload
+  const sendToOrder = async (
+    blob: Blob,
+    invoiceNumber: string,
+    { orderId, orderNo }: { orderId: string; orderNo: string },
+  ) => {
+    const file = new File([blob], `${invoiceNumber.replace(/\W+/g, "-")}.pdf`, {
+      type: "application/pdf",
+    });
+    try {
+      await addToOrder({ variables: { orderId, file } });
+      toast.success(
+        `Invoice added to order ${orderNo}. The link is mailed to the customer`,
+      );
+    } catch {
+      toast.error(
+        `Invoice ${invoiceNumber} is saved, but it was not added to order ${orderNo}. Use "Upload PDF" in Buying Orders with the downloaded file.`,
+        { duration: 15000 },
+      );
+    }
   };
 
   const handleSaveAndDownload = async () => {
@@ -188,7 +218,9 @@ export function InvoiceTopBar({
 
     // 2) download only after a successful save
     try {
-      await downloadPdf(dataToSave, savedNumber);
+      const blob = await makePdf(dataToSave, savedNumber);
+      downloadPdf(blob, savedNumber);
+      if (order) await sendToOrder(blob, savedNumber, order);
     } catch {
       toast.error(
         `Invoice ${savedNumber} is saved, but the PDF could not be created. Download it from All Invoices.`,
@@ -221,7 +253,7 @@ export function InvoiceTopBar({
 
       <Button
         size="md"
-        onClick={handleSaveAndDownload}
+        onClick={order ? () => setAskSend(true) : handleSaveAndDownload}
         disabled={isSaving}
         className="gap-2"
       >
@@ -232,8 +264,24 @@ export function InvoiceTopBar({
             : "Saving..."
           : isEdit
             ? "Update & Download"
-            : "Save & Download"}
+            : order
+              ? "Save & Send to Customer"
+              : "Save & Download"}
       </Button>
+
+      {/* the customer gets this one straight away, so ask once more */}
+      <ConfirmDialog
+        isOpen={askSend}
+        onClose={() => setAskSend(false)}
+        onConfirm={() => {
+          setAskSend(false);
+          handleSaveAndDownload();
+        }}
+        variant="warning"
+        title="Send invoice to customer?"
+        description={`Total ₹${invoiceData.totalAmount.toLocaleString("en-IN")}, GST ₹${invoiceData.taxAmount.toLocaleString("en-IN")}${invoiceData.taxAmount > 0 ? "" : " (no GST added)"}. The invoice is saved and the link is mailed to the customer.`}
+        confirmLabel="Save & Send"
+      />
     </div>
   );
 }

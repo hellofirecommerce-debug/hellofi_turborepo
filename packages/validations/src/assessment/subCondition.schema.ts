@@ -20,7 +20,7 @@ export const updateSubConditionSchema = createSubConditionSchema
 export const createSubOptionSchema = z.object({
   subConditionId: z.string().min(1, "Sub-condition is required"),
   label: z.string().min(1, "Label is required"),
-  score: z.number().int().default(0),
+  score: z.number().default(0),
   scoreType: z.enum(["PER", "RUPPEE", "MUL"]).default("PER"),
   action: z
     .enum(["INCREMENT", "DECREMENT", "REDIRECT", "NONE"])

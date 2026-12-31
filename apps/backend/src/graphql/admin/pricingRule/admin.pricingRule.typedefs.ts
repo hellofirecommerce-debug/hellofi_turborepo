@@ -93,7 +93,7 @@ export const typeDefs = `#graphql
     optionId: String!
     brandId: String!
     brandName: String
-    score: Int!
+    score: Float!
     scoreType: ScoreType!
     action: OptionAction!
   }
@@ -102,7 +102,7 @@ export const typeDefs = `#graphql
     optionId: String!
     seriesId: String!
     seriesName: String
-    score: Int!
+    score: Float!
     scoreType: ScoreType!
     action: OptionAction!
   }
@@ -111,7 +111,7 @@ export const typeDefs = `#graphql
     optionId: String!
     productId: String!
     productName: String
-    score: Int!
+    score: Float!
     scoreType: ScoreType!
     action: OptionAction!
   }
@@ -119,7 +119,7 @@ export const typeDefs = `#graphql
   # edit a brand / series / product override; its target (brand/series/product) is fixed
   input UpdateOptionScoreInput {
     id: ID!
-    score: Int
+    score: Float
     scoreType: ScoreType
     action: OptionAction
   }

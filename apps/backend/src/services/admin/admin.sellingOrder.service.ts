@@ -5,6 +5,8 @@ import {
   resolveRange,
   type OrderDateFilter,
 } from "../../lib/utils/orderDateRange";
+import EmailService from "../email/email.service";
+import { SELLING_PAID_STATUS } from "../../lib/utils/sellingStatus";
 
 const err = (message: string, code = "BAD_REQUEST") =>
   new GraphQLError(message, { extensions: { code } });
@@ -382,6 +384,8 @@ class AdminSellingOrderService {
     orderNo: string,
     status: string,
     message?: string | null,
+    /** needed for the last step: they are printed on the invoice */
+    final: { price?: number | null; serialOrIMEI?: string | null } = {},
   ) {
     const target = status.trim();
     if (!target) throw err("Please select a status");
@@ -390,6 +394,7 @@ class AdminSellingOrderService {
       where: { orderNo },
       select: {
         id: true,
+        processingFee: true,
         orderTimelineName: true,
         timelineEvents: {
           orderBy: { createdAt: "desc" },
@@ -442,6 +447,12 @@ class AdminSellingOrderService {
     }
 
     const isLast = currentIdx + 1 === steps.length - 1;
+    const paid = nextStep.status === SELLING_PAID_STATUS;
+    const price = final.price ?? 0;
+    if (paid && !(price > 0))
+      throw err("Please enter the final price paid to the customer");
+    if (paid && price < order.processingFee)
+      throw err("The final price cannot be less than the processing fee");
 
     // 5. one transaction: lock the order, re-check latest event, add the new one
     await prisma.$transaction(async (tx) => {
@@ -467,14 +478,24 @@ class AdminSellingOrderService {
         },
       });
 
-      if (isLast) {
+      if (isLast || paid) {
         await tx.sellingOrder.update({
           where: { id: order.id },
-          data: { isFullFilled: true },
+          data: {
+            ...(isLast && { isFullFilled: true }),
+            ...(paid && {
+              quotedPrice: price,
+              totalAmount: price - order.processingFee,
+              ...(clean(final.serialOrIMEI) && {
+                serialOrIMEI: clean(final.serialOrIMEI),
+              }),
+            }),
+          },
         });
       }
     });
 
+    EmailService.sellingOrderStatus(order.id, nextStep.status, paid);
     return this.timelineState(orderNo);
   }
 }

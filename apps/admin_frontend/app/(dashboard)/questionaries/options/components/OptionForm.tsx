@@ -358,6 +358,7 @@ export const OptionForm: React.FC<Props> = ({
           <Label>Score</Label>
           <Input
             type="number"
+            step="any"
             value={form.score}
             onChange={(e) =>
               setForm((p) => ({ ...p, score: Number(e.target.value) }))

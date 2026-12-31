@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Eye, History, Mail } from "lucide-react";
+import { Eye, History, Inbox, Mail } from "lucide-react";
 import { Badge } from "@repo/ui";
 import { Table } from "../../../../../components/table/Table";
 import { TableScroll } from "../../../../../components/table/TableScroll";
@@ -78,6 +78,22 @@ export const QuoteTable: React.FC<Props> = ({
     ...(canEdit ? ["Actions"] : []),
   ];
 
+  // outside the wide table, so the message is always in the middle of the screen
+  if (!loading && data.length === 0)
+    return (
+      <div className="flex flex-col items-center gap-2 px-4 py-16 text-center">
+        <span className="mb-1 rounded-full bg-gray-100 p-3 text-gray-400">
+          <Inbox size={24} />
+        </span>
+        <p className="text-sm font-semibold text-gray-800">
+          No quote requests found
+        </p>
+        <p className="text-sm text-gray-500">
+          Change the date or the search above to see other requests.
+        </p>
+      </div>
+    );
+
   return (
     <div>
       <TableScroll resetKey={currentPage}>
@@ -95,15 +111,6 @@ export const QuoteTable: React.FC<Props> = ({
                 Array.from({ length: pageSize }, (_, i) => (
                   <SkeletonRow key={i} colSpan={headers.length} />
                 ))
-              ) : data.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={headers.length}
-                    className="py-12 text-center text-gray-400"
-                  >
-                    No quote requests found
-                  </TableCell>
-                </TableRow>
               ) : (
                 data.map((r, i) => {
                   const last = r.replies[0];

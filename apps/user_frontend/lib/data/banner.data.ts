@@ -27,7 +27,7 @@ export async function getActiveBanner(
         query: GET_ACTIVE_BANNER.loc?.source.body,
         variables: { placement },
       }),
-      next: { revalidate: 86400 }, // 1 day
+      next: { revalidate: 60 }, // changes in the admin panel show within a minute
     });
 
     if (!res.ok) {

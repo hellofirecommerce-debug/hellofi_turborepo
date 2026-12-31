@@ -14,6 +14,9 @@ export const resolvers = {
     adminBuyingItemTimeline: (_: any, args: { itemId: string }) =>
       AdminBuyingOrderService.itemTimeline(args.itemId),
 
+    adminBuyingOrderInvoiceDraft: (_: any, args: { orderId: string }) =>
+      AdminBuyingOrderService.invoiceDraft(args.orderId),
+
     adminBuyingOrderCities: () => AdminBuyingOrderService.cities(),
   },
 

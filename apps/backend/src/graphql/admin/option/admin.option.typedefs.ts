@@ -23,7 +23,7 @@ export const typeDefs = `#graphql
     conditionId: String!
     label: String!
     action: OptionAction!
-    score: Int!
+    score: Float!
     scoreType: ScoreType!
     flowAction: OptionFlowAction!
     nextStepIds: [String!]!
@@ -51,7 +51,7 @@ export const typeDefs = `#graphql
     optionId: String!
     brandId: String!
     brandName: String
-    score: Int!
+    score: Float!
     scoreType: ScoreType!
     action: OptionAction!
   }
@@ -61,7 +61,7 @@ export const typeDefs = `#graphql
     optionId: String!
     seriesId: String!
     seriesName: String
-    score: Int!
+    score: Float!
     scoreType: ScoreType!
     action: OptionAction!
   }
@@ -71,7 +71,7 @@ export const typeDefs = `#graphql
     optionId: String!
     productId: String!
     productName: String
-    score: Int!
+    score: Float!
     scoreType: ScoreType!
     action: OptionAction!
   }
@@ -80,7 +80,7 @@ export const typeDefs = `#graphql
     conditionId: String!
     label: String!
     action: OptionAction
-    score: Int
+    score: Float
     scoreType: ScoreType
     flowAction: OptionFlowAction
     nextStepIds: [String!]
@@ -97,7 +97,7 @@ export const typeDefs = `#graphql
     conditionId: String
     label: String
     action: OptionAction
-    score: Int
+    score: Float
     scoreType: ScoreType
     flowAction: OptionFlowAction
     nextStepIds: [String!]

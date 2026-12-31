@@ -28,6 +28,7 @@ export const GET_ADMIN_BUYING_ORDERS = gql`
         pendingAmount
         invoice
         canAddInvoice
+        canCreateInvoice
         createdAt
         customer {
           id
@@ -119,6 +120,32 @@ export const GET_ADMIN_BUYING_ITEM_TIMELINE = gql`
         label
         position
         state
+      }
+    }
+  }
+`;
+
+export const GET_BUYING_ORDER_INVOICE_DRAFT = gql`
+  query AdminBuyingOrderInvoiceDraft($orderId: ID!) {
+    adminBuyingOrderInvoiceDraft(orderId: $orderId) {
+      orderId
+      orderNo
+      clientName
+      clientAddress
+      clientEmail
+      clientContact
+      clientGstin
+      isInsideState
+      paidBy
+      splitPaymentDetails
+      warrantyType
+      items {
+        inventoryProductId
+        product
+        serialNumber
+        qty
+        rate
+        discount
       }
     }
   }

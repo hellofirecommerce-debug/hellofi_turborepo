@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 import { Eye } from "lucide-react";
 import { Badge, Button } from "@repo/ui";
 import { Table } from "../../../../../components/table/Table";
@@ -46,6 +47,8 @@ interface Props {
   onPageSizeChange: (size: number) => void;
   onOpen: (popup: OrderPopup, order: BuyingOrder) => void;
   canEdit: boolean;
+  /** the invoice form belongs to Inventory, so it needs that access too */
+  canCreateInvoice: boolean;
   loading?: boolean;
 }
 
@@ -73,6 +76,7 @@ export const BuyingOrderTable: React.FC<Props> = ({
   onPageSizeChange,
   onOpen,
   canEdit,
+  canCreateInvoice,
   loading,
 }) => (
   <div>
@@ -189,6 +193,14 @@ export const BuyingOrderTable: React.FC<Props> = ({
                             View
                           </a>
                         )}
+                        {canCreateInvoice && o.canCreateInvoice && (
+                          <Link
+                            href={`/inventory/invoices/create?order=${o.id}`}
+                            className="rounded-md bg-[rgb(33,76,123)] px-3 py-1.5 text-xs font-medium text-white! hover:bg-[rgb(28,64,104)]"
+                          >
+                            Create Invoice
+                          </Link>
+                        )}
                         {canEdit && (
                           <Button
                             variant="outline"
@@ -201,7 +213,7 @@ export const BuyingOrderTable: React.FC<Props> = ({
                             }
                             onClick={() => onOpen("invoice", o)}
                           >
-                            {o.invoice ? "Replace" : "Add Invoice"}
+                            {o.invoice ? "Replace" : "Upload PDF"}
                           </Button>
                         )}
                         {!canEdit && !o.invoice && "—"}

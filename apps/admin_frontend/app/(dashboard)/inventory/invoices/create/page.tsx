@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
+import { use, useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useDebounce } from "use-debounce";
 import { useQuery } from "@apollo/client/react";
 import { InvoiceTopBar } from "./components/InvoiceTopBar";
@@ -13,6 +14,8 @@ import {
   GetAllInvoiceSettingsResponse,
   InvoiceCompanySettings,
 } from "../../settings/types";
+import { GET_BUYING_ORDER_INVOICE_DRAFT } from "../../../../../lib/graphql/queries/buyingOrder.queries";
+import { fillFromOrder, type OrderInvoiceDraft } from "./orderDraft";
 import { PageHeader } from "../../../../../components/ui/PageHeader";
 
 export type InvoiceView = "form" | "both" | "preview";
@@ -144,7 +147,15 @@ const getInitialData = (): InvoiceData => ({
   },
 });
 
-export default function CreateInvoicePage() {
+export default function CreateInvoicePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ order?: string }>;
+}) {
+  // opened from Buying Orders: the invoice of that order
+  const { order: orderId } = use(searchParams);
+  const router = useRouter();
+  const orderFilled = useRef(false);
   const [view, setView] = useState<InvoiceView>("both");
   const [invoiceData, setInvoiceData] = useState<InvoiceData>(getInitialData());
   const [debouncedData] = useDebounce(invoiceData, 800);
@@ -158,6 +169,15 @@ export default function CreateInvoicePage() {
   const { data: invoiceNumberData } = useQuery<{
     getNextInvoiceNumber: string;
   }>(GET_NEXT_INVOICE_NUMBER);
+
+  const { data: draftData, error: draftError } = useQuery<{
+    adminBuyingOrderInvoiceDraft: OrderInvoiceDraft;
+  }>(GET_BUYING_ORDER_INVOICE_DRAFT, {
+    variables: { orderId },
+    skip: !orderId,
+    fetchPolicy: "network-only",
+  });
+  const order = draftData?.adminBuyingOrderInvoiceDraft;
 
   const allSettings = settingsData?.getInvoiceSettings ?? [];
   const applySettings = (settings: InvoiceCompanySettings) => {
@@ -182,6 +202,14 @@ export default function CreateInvoicePage() {
     }
   }, [allSettings]);
 
+  // once, after the default company settings are chosen above
+  useEffect(() => {
+    const settings = allSettings.find((s) => s.id === selectedSettingsId);
+    if (!order || !settings || orderFilled.current) return;
+    orderFilled.current = true;
+    setInvoiceData((prev) => fillFromOrder(prev, order, settings));
+  }, [order, allSettings, selectedSettingsId]);
+
   useEffect(() => {
     if (!invoiceNumberData?.getNextInvoiceNumber) return;
     setInvoiceData((prev) => ({
@@ -194,6 +222,10 @@ export default function CreateInvoicePage() {
   }, [invoiceNumberData]);
 
   const handleReset = () => {
+    if (order) {
+      router.push("/buying/orders");
+      return;
+    }
     const currentSettings = allSettings.find(
       (s) => s.id === selectedSettingsId,
     );
@@ -214,7 +246,10 @@ export default function CreateInvoicePage() {
     if (selected) applySettings(selected);
   };
 
-  if (settingsLoading && allSettings.length === 0) {
+  if (
+    (settingsLoading && allSettings.length === 0) ||
+    (orderId && !order && !draftError)
+  ) {
     return <InvoiceCreatePageSkeleton />;
   }
 
@@ -228,6 +263,20 @@ export default function CreateInvoicePage() {
           { label: "Create Invoice" },
         ]}
       />
+
+      {draftError && (
+        <p className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700">
+          {draftError.message}. This form is not linked to an order.
+        </p>
+      )}
+      {order && (
+        <p className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm text-[rgb(33,76,123)]">
+          Filled in from order <b>{order.orderNo}</b> with the price the customer
+          paid and no GST. Please check the rate, GST and IMEI. After saving, the
+          invoice is added to the order and the customer gets a mail with the
+          link.
+        </p>
+      )}
 
       {/* ── Settings Selector ── */}
       <div className="bg-white border border-gray-200 rounded-xl px-5 py-3 flex items-center gap-3">
@@ -274,6 +323,7 @@ export default function CreateInvoicePage() {
         invoiceData={invoiceData}
         selectedSettings={allSettings.find((s) => s.id === selectedSettingsId)}
         onReset={handleReset}
+        order={order}
       />
 
       <InvoiceLayout view={view}>

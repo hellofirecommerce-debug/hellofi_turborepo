@@ -6,7 +6,7 @@ export const typeDefs = `#graphql
     conditionTitle: String!
     optionId: ID!
     optionLabel: String!
-    score: Int!
+    score: Float!
     scoreType: String!
     action: String!
     appliedValue: Float!

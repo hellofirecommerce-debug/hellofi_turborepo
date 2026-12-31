@@ -108,11 +108,37 @@ export const typeDefs = `#graphql
     pendingAmount: Float!
     invoice: String
     canAddInvoice: Boolean!
+    "everything is delivered and there is no invoice yet"
+    canCreateInvoice: Boolean!
     createdAt: String!
     customer: AdminOrderUser!
     address: BuyingOrderAddress!
     items: [AdminBuyingOrderItem!]!
     payments: [AdminBuyingPaymentEntry!]!
+  }
+
+  type AdminBuyingInvoiceDraftItem {
+    inventoryProductId: ID
+    product: String!
+    serialNumber: String
+    qty: Int!
+    rate: Float!
+    discount: Float!
+  }
+
+  type AdminBuyingInvoiceDraft {
+    orderId: ID!
+    orderNo: String!
+    clientName: String!
+    clientAddress: String!
+    clientEmail: String!
+    clientContact: String!
+    clientGstin: String
+    isInsideState: Boolean!
+    paidBy: String
+    splitPaymentDetails: String
+    warrantyType: String
+    items: [AdminBuyingInvoiceDraftItem!]!
   }
 
   "counts for the current search and dates (payment filter not applied)"

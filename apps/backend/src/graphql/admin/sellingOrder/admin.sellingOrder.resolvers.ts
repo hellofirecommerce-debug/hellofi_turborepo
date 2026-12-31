@@ -33,7 +33,13 @@ export const resolvers = {
   Mutation: {
     adminUpdateOrderTimelineStatus: async (
       _: any,
-      args: { orderNo: string; status: string; message?: string | null },
+      args: {
+        orderNo: string;
+        status: string;
+        message?: string | null;
+        finalPrice?: number | null;
+        serialOrIMEI?: string | null;
+      },
       ctx: GraphQLContext,
     ) => {
       AdminAuthService.requireAdmin(ctx.req);
@@ -41,6 +47,7 @@ export const resolvers = {
         args.orderNo,
         args.status,
         args.message,
+        { price: args.finalPrice, serialOrIMEI: args.serialOrIMEI },
       );
     },
   },

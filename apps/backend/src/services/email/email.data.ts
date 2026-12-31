@@ -1,8 +1,12 @@
+import { SELLING_PAID_STATUS } from "../../lib/utils/sellingStatus";
 // Reads the order from the database for a mail (runs in the worker thread).
 import prisma from "@repo/db";
 import { getItemTimeline } from "../../lib/utils/buyingItemTimeline";
 import type { BuyingItemMail, BuyingOrderMail } from "./templates/buyingOrder";
-import type { SellingOrderMail } from "./templates/sellingOrder";
+import type {
+  SellingOrderMail,
+  SellingStatusMail,
+} from "./templates/sellingOrder";
 
 const num = (d: unknown) => (d == null ? 0 : Number(d));
 
@@ -162,5 +166,33 @@ export async function loadSellingOrder(
     serialOrIMEI: o.serialOrIMEI,
     additionalNotes: o.additionalNotes,
     createdAt: o.createdAt,
+  };
+}
+
+/** `status`: the step the mail is about (the order may have moved on since) */
+export async function loadSellingStatus(
+  id: string,
+  status: string,
+): Promise<SellingStatusMail | null> {
+  const [mail, order] = await Promise.all([
+    loadSellingOrder(id),
+    prisma.sellingOrder.findUnique({
+      where: { id },
+      select: {
+        timeline: { select: { steps: { orderBy: { position: "asc" } } } },
+        timelineEvents: { where: { status }, orderBy: { createdAt: "desc" }, take: 1 },
+      },
+    }),
+  ]);
+  const event = order?.timelineEvents[0];
+  if (!mail || !event) return null;
+  const all = order.timeline?.steps ?? [];
+  const at = all.findIndex((s) => s.status === status);
+  return {
+    ...mail,
+    statusLabel: event.label,
+    message: event.message,
+    completed: status === SELLING_PAID_STATUS,
+    steps: all.map((s, n) => ({ label: s.label, done: n <= at })),
   };
 }

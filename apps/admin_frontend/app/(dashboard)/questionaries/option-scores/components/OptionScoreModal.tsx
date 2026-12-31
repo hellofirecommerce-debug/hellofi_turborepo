@@ -95,8 +95,8 @@ export const OptionScoreModal: React.FC<Props> = ({
 
   const handleSave = async () => {
     const value = Number(score);
-    if (!Number.isInteger(value)) {
-      toast.error("Score must be a whole number");
+    if (!score.trim() || !Number.isFinite(value)) {
+      toast.error("Please enter a score, for example 10 or 10.5");
       return;
     }
     if (!editing && !target) {
@@ -230,7 +230,7 @@ export const OptionScoreModal: React.FC<Props> = ({
             <Label>Score</Label>
             <Input
               type="number"
-              step={1}
+              step="any"
               value={score}
               onChange={(e) => setScore(e.target.value)}
             />

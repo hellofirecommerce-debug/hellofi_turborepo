@@ -72,7 +72,7 @@ export const InvoiceModal: React.FC<Props> = ({
         />
       </label>
       <p className="mt-3 text-xs text-gray-400">
-        The customer can download it from My Orders.
+        The customer gets a mail with the link and can download it from My Orders.
       </p>
     </Modal>
   );

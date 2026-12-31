@@ -46,6 +46,16 @@ class EmailService {
     queueEmail({ type: "sellingOrderPlaced", to: "admin", orderId }, orderId);
   }
 
+  /** the order moved to its next step; `paid` also makes and mails the invoice */
+  sellingOrderStatus(orderId: string, status: string, paid: boolean) {
+    queueEmail(
+      { type: "sellingOrderStatus", to: "customer", orderId, status },
+      `${orderId}-${status}`,
+    );
+    if (paid)
+      queueEmail({ type: "sellingInvoice", to: "customer", orderId }, orderId);
+  }
+
   /** "sell other gadgets" form: customer + HelloFi team */
   quoteReceived(data: DataOf<"quoteReceived">) {
     queueEmail({ type: "quoteReceived", to: "customer", data }, data.reqNo);

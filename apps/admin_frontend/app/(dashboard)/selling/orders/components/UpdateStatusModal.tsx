@@ -25,6 +25,8 @@ export const UpdateStatusModal: React.FC<Props> = ({
 }) => {
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
+  const [finalPrice, setFinalPrice] = useState("");
+  const [imei, setImei] = useState("");
 
   const [fetchTimeline, { data, loading }] = useLazyQuery<{
     adminOrderTimeline: OrderTimelineState;
@@ -38,6 +40,8 @@ export const UpdateStatusModal: React.FC<Props> = ({
     if (order) {
       setStatus("");
       setMessage("");
+      setFinalPrice(String(order.quotedPrice || order.quotedPriceBySystem || ""));
+      setImei(order.serialOrIMEI ?? "");
       fetchTimeline({ variables: { orderNo: order.orderNo } });
     }
   }, [order, fetchTimeline]);
@@ -45,17 +49,33 @@ export const UpdateStatusModal: React.FC<Props> = ({
   const timeline = data?.adminOrderTimeline;
   const hasNext = timeline?.steps.some((s) => s.state === "NEXT") ?? false;
 
+  // the customer is paid: the invoice is made from these values
+  const isFinal = status === "paymentcompleted";
+  const price = Number(finalPrice);
+
   const submit = async () => {
     if (!order || !status) return;
+    if (isFinal && !(price > 0)) {
+      toast.error("Please enter the final price paid to the customer");
+      return;
+    }
     try {
       await updateStatus({
         variables: {
           orderNo: order.orderNo,
           status,
           message: message.trim() || undefined,
+          ...(isFinal && {
+            finalPrice: price,
+            serialOrIMEI: imei.trim() || undefined,
+          }),
         },
       });
-      toast.success("Order status updated");
+      toast.success(
+        isFinal
+          ? "Order completed. The invoice is being made and mailed to the customer"
+          : "Order status updated",
+      );
       onUpdated();
       onClose();
     } catch (e: any) {
@@ -111,6 +131,38 @@ export const UpdateStatusModal: React.FC<Props> = ({
                       skipped.
                     </p>
                   </div>
+
+                  {isFinal && (
+                    <div className="flex flex-col gap-3 rounded-lg border border-blue-100 bg-blue-50/50 p-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
+                          <Label htmlFor="final-price">Final Price (₹) *</Label>
+                          <input
+                            id="final-price"
+                            type="number"
+                            min={1}
+                            value={finalPrice}
+                            onChange={(e) => setFinalPrice(e.target.value)}
+                            className={fieldClass}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <Label htmlFor="final-imei">IMEI / Serial No.</Label>
+                          <input
+                            id="final-imei"
+                            value={imei}
+                            onChange={(e) => setImei(e.target.value)}
+                            className={fieldClass}
+                          />
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-500">
+                        These are printed on the invoice. It is made
+                        automatically and the link is mailed to the customer, so
+                        please check them first.
+                      </p>
+                    </div>
+                  )}
 
                   <div className="flex flex-col gap-1.5">
                     <Label>Message (optional)</Label>
