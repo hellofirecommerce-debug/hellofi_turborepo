@@ -1,11 +1,20 @@
 // Mails of the "request a quote" form (device not in our list).
-import { details, layout, notice, paragraph, type Row } from "../layout";
+import { toText } from "../html";
+import {
+  details,
+  layout,
+  message,
+  notice,
+  paragraph,
+  type Row,
+} from "../layout";
 
 export interface QuoteMail {
   reqNo: string;
   name: string;
   email: string;
   phone?: string | null;
+  pinCode?: string | null;
   productName?: string | null;
   productType?: string | null;
   brand?: string | null;
@@ -83,6 +92,7 @@ export const quoteReceivedAdmin = (q: QuoteMail) =>
         ["Name", q.name],
         ["Phone", q.phone],
         ["Email", q.email],
+        ["Pin Code", q.pinCode],
       ]),
       details("Device", deviceRows(q)),
     ],
@@ -92,19 +102,16 @@ export const quoteResponse = (r: {
   name: string;
   reqNo: string;
   productName?: string | null;
-  message: string;
+  message: string; // HTML, cleaned by message()
 }) =>
   layout({
     subject: `Your quote - Request ${r.reqNo}`,
     title: "Here is our reply to your quote request",
-    preview: r.message.slice(0, 90),
+    preview: toText(r.message).slice(0, 90),
     badge: `Request No: ${r.reqNo}`,
     body: [
       paragraph(`Hi ${r.name},`),
-      ...r.message
-        .split(/\n+/)
-        .filter((line) => line.trim())
-        .map((line) => paragraph(line)),
+      message(r.message),
       details("Your Request", [
         ["Request No", r.reqNo],
         ["Product", r.productName],

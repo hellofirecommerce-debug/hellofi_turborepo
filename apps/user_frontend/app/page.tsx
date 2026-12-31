@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { HeroSection } from "../components/home/HeroSection";
 import { StatsBar } from "../components/home/StatsBar";
-import { TrendingSection } from "../components/home/TrendingSection";
+import { ProductSection } from "../components/category-page/ProductSections";
+import { PremiumLuxSection } from "../components/category-page/PremiumLuxSection";
 import { SellSection } from "../components/home/SellSection";
 import { StepsToSell } from "../components/home/StepsToSell";
 import { CitiesSection } from "../components/home/CitiesSection";
-import { PremiumSection } from "../components/home/PremiumSection";
 import { WhyHelloFiSection } from "../components/home/WhyHellofiSection";
 import { VideoTestimonialCarousel } from "../components/home/VideoTestimonialCarousel";
 import { StoriesAndReviewsSection } from "../components/home/StoriesAndReviewsSection";
@@ -29,11 +29,13 @@ export default async function HomePage() {
       <JsonLd data={organizationData()} />
       <HeroSection h1={seo?.h1} />
       <StatsBar />
-      <TrendingSection />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <ProductSection id="trending" />
+      </div>
       <SellSection />
       <StepsToSell />
       <CitiesSection />
-      <PremiumSection />
+      <PremiumLuxSection />
       <WhyHelloFiSection />
       <VideoTestimonialCarousel stories={stories} />
       <StoriesAndReviewsSection />

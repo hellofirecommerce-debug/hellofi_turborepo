@@ -1,5 +1,5 @@
 // components/category-page/ProductSections.tsx
-// Every "fetch a section → show a carousel" block on the buy pages.
+// Every "fetch a section → show a carousel" block on the home and buy pages.
 // Add a new one by adding a config entry, not a new file.
 import { ProductCarousel } from "./ProductCarousel";
 import { toProductCard } from "../../lib/utlils/toProductCard";
@@ -23,6 +23,11 @@ interface SectionConfig extends CarouselCopy {
 }
 
 const SECTIONS = {
+  trending: {
+    section: "TRENDING",
+    title: "Trending on HelloFi",
+    badgeText: "Featured Products",
+  },
   mostLoved: {
     section: "MOST_LOVED",
     title: "Most Loved This Week",

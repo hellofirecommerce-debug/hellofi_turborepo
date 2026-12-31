@@ -46,19 +46,24 @@ class EmailService {
     queueEmail({ type: "sellingOrderPlaced", to: "admin", orderId }, orderId);
   }
 
-  // ── ready, but the new website has no page that uses them yet ──
-
-  cancelRequest(data: DataOf<"cancelRequest">) {
-    queueEmail({ type: "cancelRequest", to: "admin", data });
-  }
-
+  /** "sell other gadgets" form: customer + HelloFi team */
   quoteReceived(data: DataOf<"quoteReceived">) {
     queueEmail({ type: "quoteReceived", to: "customer", data }, data.reqNo);
     queueEmail({ type: "quoteReceived", to: "admin", data }, data.reqNo);
   }
 
-  quoteResponse(email: string, data: DataOf<"quoteResponse">) {
-    queueEmail({ type: "quoteResponse", to: "customer", email, data });
+  /** staff answered a quote request; false = could not be queued */
+  quoteResponse(replyId: string) {
+    return queueEmail(
+      { type: "quoteResponse", to: "customer", replyId },
+      replyId,
+    );
+  }
+
+  // ── ready, but the new website has no page that uses them yet ──
+
+  cancelRequest(data: DataOf<"cancelRequest">) {
+    queueEmail({ type: "cancelRequest", to: "admin", data });
   }
 
   otp(email: string, data: DataOf<"otp">) {

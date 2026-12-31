@@ -13,6 +13,7 @@ export type LastEditEntity =
   | "SELLING_ORDER"
   | "BUYING_PRODUCT"
   | "BUYING_ORDER"
+  | "QUOTE_REQUEST"
   | "BRAND"
   | "CATEGORY"
   | "SERIES"

@@ -127,7 +127,6 @@ export const GET_BUYING_PRODUCT_BY_SLUG = gql`
         mrp
         emiBasePrice
         quantity
-        reservedQuantity
         productSpec
         condition
         availability

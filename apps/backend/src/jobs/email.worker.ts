@@ -3,6 +3,7 @@
 import path from "path";
 import { pathToFileURL } from "url";
 import { Worker } from "bullmq";
+import prisma from "@repo/db";
 import { canSendEmail } from "../services/email/email.config";
 import {
   EMAIL_QUEUE,
@@ -24,12 +25,23 @@ export function startEmailWorker() {
       limiter: { max: 10, duration: 1000 }, // stay below the SES sending limit
     },
   );
-  worker.on("failed", (job, e) =>
+  worker.on("failed", (job, e) => {
     console.error(
       `❌ [email] ${job?.name} try ${job?.attemptsMade}/${job?.opts.attempts} failed:`,
       e.message,
-    ),
-  );
+    );
+    // no more tries: staff see "Failed" and can send the reply again
+    if (
+      job?.data.type === "quoteResponse" &&
+      job.attemptsMade >= (job.opts.attempts ?? 1)
+    )
+      prisma.quoteReply
+        .updateMany({
+          where: { id: job.data.replyId, status: "SENDING" },
+          data: { status: "FAILED" },
+        })
+        .catch((err) => console.error("❌ [email]", err.message));
+  });
   worker.on("error", (e) =>
     console.error("❌ [email worker]", e.message || "Redis is not reachable"),
   );

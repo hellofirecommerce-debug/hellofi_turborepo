@@ -44,6 +44,13 @@ interface Props {
   isEdit?: boolean;
 }
 
+/** the API sends the date as milliseconds in text → "yyyy-mm-dd" for the date box */
+const toDateInput = (value?: string | null) => {
+  if (!value) return "";
+  const date = new Date(/^\d+$/.test(value) ? Number(value) : value);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
+};
+
 export const ConditionForm: React.FC<Props> = ({
   initialData,
   onSubmit,
@@ -65,7 +72,7 @@ export const ConditionForm: React.FC<Props> = ({
     icon: initialData?.icon ?? "",
     isRequired: initialData?.isRequired ?? false,
     priority: initialData?.priority ?? 0,
-    applicableFromDate: initialData?.applicableFromDate?.split("T")[0] ?? "",
+    applicableFromDate: toDateInput(initialData?.applicableFromDate),
     brandVisibilityStrategy: initialData?.brandVisibilityStrategy ?? "ALL",
   });
 
@@ -119,7 +126,7 @@ export const ConditionForm: React.FC<Props> = ({
         icon: initialData.icon ?? "",
         isRequired: initialData.isRequired ?? false,
         priority: initialData.priority ?? 0,
-        applicableFromDate: initialData.applicableFromDate?.split("T")[0] ?? "",
+        applicableFromDate: toDateInput(initialData?.applicableFromDate),
         brandVisibilityStrategy: initialData.brandVisibilityStrategy ?? "ALL",
       });
       if (initialData.brandVisibility) {
@@ -156,13 +163,14 @@ export const ConditionForm: React.FC<Props> = ({
       parentOptionId: form.parentOptionId || null,
       conditionType: form.conditionType,
       title: form.title,
-      subtitle: form.subtitle || undefined,
-      description: form.description || undefined,
-      finalConditionName: form.finalConditionName || undefined,
+      // sent even when blank, so an old text can be removed
+      subtitle: form.subtitle.trim(),
+      description: form.description.trim(),
+      finalConditionName: form.finalConditionName.trim(),
       icon: form.icon || null, // empty = use the default icon
       isRequired: form.isRequired,
       priority: form.priority,
-      applicableFromDate: form.applicableFromDate || undefined,
+      applicableFromDate: form.applicableFromDate,
       brandVisibilityStrategy: form.brandVisibilityStrategy,
       brandVisibility,
     };

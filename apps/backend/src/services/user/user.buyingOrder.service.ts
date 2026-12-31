@@ -55,6 +55,7 @@ import {
   takeStock,
 } from "../../lib/redis/stockGate";
 import { GraphQLError } from "graphql";
+import type { BuyingPayment } from "@prisma/client";
 
 type CheckoutCart = NonNullable<
   Awaited<ReturnType<typeof UserCartService.getCart>>
@@ -62,18 +63,31 @@ type CheckoutCart = NonNullable<
 type CheckoutLine = CheckoutCart["items"][number];
 type CheckoutSummary = CheckoutCart["summary"];
 
-/** every unit is held by other buyers right now → the client shows "try again after 5 mins" */
-const throwStockReserved = (productName: string): never => {
-  throw new GraphQLError(
-    `${productName} is currently reserved by other customers. Please try again after 5 mins`,
-    { extensions: { code: "STOCK_RESERVED" } },
-  );
-};
+/** every free unit is held by a customer who is paying right now */
+class StockReservedError extends Error {
+  constructor(readonly line: { variantId: string; productName: string }) {
+    super("stock reserved");
+  }
+}
 
 // the client handed to an interactive $transaction callback
 type Tx = Omit<
   typeof prisma,
   "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends"
+>;
+
+const minutesAgo = (min: number) => new Date(Date.now() - min * 60_000);
+
+/** what settlePending() needs to know about a payment */
+const PENDING_SELECT = {
+  id: true,
+  paymentMethod: true,
+  razorpayOrderId: true,
+  createdAt: true,
+} as const;
+type PendingPayment = Pick<
+  BuyingPayment,
+  "id" | "paymentMethod" | "razorpayOrderId" | "createdAt"
 >;
 
 const num = (d: unknown) => (d == null ? 0 : Number(d)); // Prisma Decimal → number
@@ -139,7 +153,7 @@ class UserBuyingOrderService {
       return throwInputError("No items selected for checkout");
     if (lines.length === 0) {
       return throwInputError(
-        "The items in your cart are currently reserved or out of stock. Please try again after 5 mins",
+        "The items in your cart are out of stock. Please remove them to continue",
       );
     }
     return { lines, summary: cart.summary };
@@ -165,6 +179,61 @@ class UserBuyingOrderService {
         message: "Replaced by a new checkout attempt",
       });
     }
+  }
+
+  /**
+   * Holds of these products whose 5 / 10 minutes are over are released now, not
+   * at the next cron run, so "try again after 5 minutes" is really true.
+   */
+  private async releaseExpiredHolds(variantIds: string[]) {
+    const pending = await prisma.buyingPayment.findMany({
+      where: {
+        paymentStatus: "PENDING",
+        createdAt: { lt: minutesAgo(RESERVATION_MINUTES) },
+        order: { items: { some: { variantId: { in: variantIds } } } },
+      },
+      select: PENDING_SELECT,
+    });
+    for (const p of pending) {
+      await this.settlePending(p).catch((err) =>
+        console.error("release expired hold failed:", p.id, err),
+      );
+    }
+  }
+
+  /** tells the customer how long the other payment can hold the product */
+  private async throwStockReserved(
+    userId: string,
+    line: StockReservedError["line"],
+  ): Promise<never> {
+    const [variant, holds] = await Promise.all([
+      prisma.buyingVariant.findUnique({
+        where: { id: line.variantId },
+        select: { quantity: true, availability: true },
+      }),
+      prisma.buyingPayment.findMany({
+        where: {
+          paymentStatus: "PENDING",
+          order: { items: { some: { variantId: line.variantId } } },
+        },
+        select: { paymentMethod: true, order: { select: { userId: true } } },
+      }),
+    ]);
+    // the other payment went through in the meantime
+    if (!variant || variant.availability !== "IN_STOCK" || variant.quantity < 1)
+      return throwInputError(`${line.productName} has just been sold`);
+
+    const onlySnapmint =
+      holds.length > 0 && holds.every((h) => h.paymentMethod === "SNAPMINT");
+    const wait = `Please try again after ${onlySnapmint ? SNAPMINT_RESERVATION_MINUTES : RESERVATION_MINUTES} minutes`;
+    // their own Razorpay attempts were released above, so this is Snapmint
+    const own = holds.some((h) => h.order.userId === userId);
+    throw new GraphQLError(
+      own
+        ? `You already started a Snapmint payment for ${line.productName}. Please complete it there. If you closed it, ${wait.replace("Please ", "")}`
+        : `${line.productName} is reserved by another customer right now. ${wait}`,
+      { extensions: { code: "STOCK_RESERVED" } },
+    );
   }
 
   private codQuoteFor(
@@ -269,13 +338,16 @@ class UserBuyingOrderService {
         codRemaining = quote.remainingAmount;
       }
 
+      await this.releaseExpiredHolds(lines.map((l) => l.variantId));
+
       // ── 1. Redis gate: everyone after the last free unit stops HERE ──
       const gateLines = lines.map((l) => ({
         variantId: l.variantId,
         qty: l.billableQuantity,
       }));
       const gate = await takeStock(gateLines);
-      if (!gate.ok) throwStockReserved(lines[gate.lineIndex]!.productName);
+      if (!gate.ok)
+        return await this.throwStockReserved(userId, lines[gate.lineIndex]!);
 
       try {
         return await this.placeOrder(
@@ -295,7 +367,9 @@ class UserBuyingOrderService {
         );
       } catch (error) {
         // order not placed → hand the units back to the gate
-        if (gate.ok && gate.gated) await giveBackStock(gateLines);
+        if (gate.gated) await giveBackStock(gateLines);
+        if (error instanceof StockReservedError)
+          return await this.throwStockReserved(userId, error.line);
         throw error;
       }
     } catch (error) {
@@ -470,7 +544,7 @@ class UserBuyingOrderService {
               line.variantId,
               line.billableQuantity,
             );
-            if (!ok) throwStockReserved(line.productName);
+            if (!ok) throw new StockReservedError(line);
           }
 
           return { order, payment };
@@ -814,18 +888,12 @@ class UserBuyingOrderService {
    *  • Snapmint: no status API → past its hold time → failed + stock released.
    */
   async reconcilePendingPayments() {
-    const ago = (min: number) => new Date(Date.now() - min * 60_000);
     const pending = await prisma.buyingPayment.findMany({
       where: {
         paymentStatus: "PENDING",
-        createdAt: { lt: ago(2) }, // let fresh checkouts finish on their own
+        createdAt: { lt: minutesAgo(2) }, // let fresh checkouts finish on their own
       },
-      select: {
-        id: true,
-        paymentMethod: true,
-        razorpayOrderId: true,
-        createdAt: true,
-      },
+      select: PENDING_SELECT,
       orderBy: { createdAt: "asc" },
       take: 100,
     });
@@ -833,41 +901,41 @@ class UserBuyingOrderService {
     const result = { checked: pending.length, paid: 0, expired: 0 };
     for (const p of pending) {
       try {
-        if (p.paymentMethod !== "SNAPMINT" && p.razorpayOrderId) {
-          const attempts = await fetchRazorpayOrderPayments(p.razorpayOrderId);
-          const captured = attempts.find((a) => a.status === "captured");
-          if (captured) {
-            if (
-              await this.markPaymentSuccess(p.id, {
-                razorpayPaymentId: captured.id,
-                channel: captured.method,
-              })
-            ) {
-              result.paid++;
-            }
-            continue;
-          }
-          // money authorised but not captured yet → give it more time
-          if (attempts.some((a) => a.status === "authorized")) continue;
-        }
-
-        const holdMinutes =
-          p.paymentMethod === "SNAPMINT"
-            ? SNAPMINT_RESERVATION_MINUTES
-            : RESERVATION_MINUTES;
-        if (p.createdAt < ago(holdMinutes)) {
-          if (
-            await this.markPaymentFailed(p.id, {
-              message: "Payment window expired",
-            })
-          )
-            result.expired++;
-        }
+        const outcome = await this.settlePending(p);
+        if (outcome) result[outcome]++;
       } catch (err) {
         console.error("reconcile payment failed:", p.id, err);
       }
     }
     return result;
+  }
+
+  private async settlePending(
+    p: PendingPayment,
+  ): Promise<"paid" | "expired" | null> {
+    if (p.paymentMethod !== "SNAPMINT" && p.razorpayOrderId) {
+      const attempts = await fetchRazorpayOrderPayments(p.razorpayOrderId);
+      const captured = attempts.find((a) => a.status === "captured");
+      if (captured) {
+        const paid = await this.markPaymentSuccess(p.id, {
+          razorpayPaymentId: captured.id,
+          channel: captured.method,
+        });
+        return paid ? "paid" : null;
+      }
+      // money authorised but not captured yet → give it more time
+      if (attempts.some((a) => a.status === "authorized")) return null;
+    }
+
+    const holdMinutes =
+      p.paymentMethod === "SNAPMINT"
+        ? SNAPMINT_RESERVATION_MINUTES
+        : RESERVATION_MINUTES;
+    if (p.createdAt >= minutesAgo(holdMinutes)) return null;
+    const expired = await this.markPaymentFailed(p.id, {
+      message: "Payment window expired",
+    });
+    return expired ? "expired" : null;
   }
 
   // ── "My Orders" page: tab + search + paging ──

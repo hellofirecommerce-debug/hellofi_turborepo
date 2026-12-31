@@ -57,6 +57,8 @@ const RULES: Rule[] = [
 
   { prefix: "/buying/orders", module: "BUYING_ORDERS", level: "VIEW" },
 
+  { prefix: "/requests/quotes", module: "QUOTE_REQUESTS", level: "VIEW" },
+
   { prefix: "/inventory", module: "INVENTORY", level: "VIEW" },
   { prefix: "/inventory/add", module: "INVENTORY", level: "MANAGE" },
   { prefix: "/inventory/edit", module: "INVENTORY", level: "MANAGE" },

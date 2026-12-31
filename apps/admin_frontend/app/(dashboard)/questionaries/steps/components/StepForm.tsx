@@ -104,9 +104,10 @@ export const StepForm: React.FC<Props> = ({
       stepCategory: form.stepCategory,
       stepNumber: form.stepNumber,
       stepName: form.stepName,
-      title: form.title || undefined,
-      subtitle: form.subtitle || undefined,
-      description: form.description || undefined,
+      // sent even when blank, so an old text can be removed
+      title: form.title.trim(),
+      subtitle: form.subtitle.trim(),
+      description: form.description.trim(),
       priority: form.priority,
       brandVisibilityStrategy: form.brandVisibilityStrategy,
       brandVisibility,

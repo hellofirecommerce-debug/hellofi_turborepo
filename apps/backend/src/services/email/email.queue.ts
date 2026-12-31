@@ -1,7 +1,7 @@
 // The email queue in Redis. The website and admin only ADD a small job here
 // (never wait for it); the worker thread builds and sends the mail.
 import { Queue, type RedisOptions } from "bullmq";
-import type { QuoteMail, quoteResponse } from "./templates/quote";
+import type { QuoteMail } from "./templates/quote";
 import type { OtpMail } from "./templates/otp";
 import type { cancelRequestAdmin, invoiceReady } from "./templates/buyingOrder";
 
@@ -19,6 +19,7 @@ export type EmailJob =
     }
   | { type: "buyingInvoice"; to: "customer"; orderId: string }
   | { type: "sellingOrderPlaced"; to: "customer" | "admin"; orderId: string }
+  | { type: "quoteResponse"; to: "customer"; replyId: string }
   // these have no saved record to read, so the job holds the text
   | {
       type: "cancelRequest";
@@ -26,12 +27,6 @@ export type EmailJob =
       data: Parameters<typeof cancelRequestAdmin>[0];
     }
   | { type: "quoteReceived"; to: "customer" | "admin"; data: QuoteMail }
-  | {
-      type: "quoteResponse";
-      to: "customer";
-      email: string;
-      data: Parameters<typeof quoteResponse>[0];
-    }
   | { type: "otp"; to: "customer"; email: string; data: OtpMail };
 
 /** own connection: BullMQ must not share the cache connection */
@@ -68,11 +63,14 @@ export const startEmailQueue = () => void getQueue();
 /**
  * Fire and forget: returns at once and never throws, so a mail problem can
  * never break an order. The same `id` is queued only once.
+ * The answer (true = queued) is only needed when staff wait for the mail.
  */
-export function queueEmail(job: EmailJob, id?: string) {
-  getQueue()
+export function queueEmail(job: EmailJob, id?: string): Promise<boolean> {
+  return getQueue()
     .add(job.type, job, id ? { jobId: `${job.type}-${job.to}-${id}` } : {})
-    .catch((e) =>
-      console.error(`❌ [email queue] ${job.type} not queued:`, e.message),
-    );
+    .then(() => true)
+    .catch((e) => {
+      console.error(`❌ [email queue] ${job.type} not queued:`, e.message);
+      return false;
+    });
 }

@@ -1,6 +1,6 @@
 // The shared look of every mail: logo, white card, footer and building blocks.
 // Mail apps only understand tables and inline styles, so no CSS classes here.
-import { html, type SafeHtml } from "./html";
+import { formatted, html, type SafeHtml } from "./html";
 
 type Content = SafeHtml | null | undefined | false | "";
 export type Tone = "info" | "success" | "warning" | "danger";
@@ -64,6 +64,12 @@ export const paragraph = (text: string | SafeHtml) =>
   >
     ${text}
   </p>`;
+
+/** a message staff wrote in the admin panel (bold, lists, …) */
+export const message = (raw: string) =>
+  html`<div style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${COLOR.text};">
+    ${formatted(raw)}
+  </div>`;
 
 export const button = (label: string, href: string) =>
   html`<table

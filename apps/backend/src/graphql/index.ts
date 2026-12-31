@@ -39,6 +39,7 @@ import { UserCart } from "./user/cart";
 import { UserBuyingOrder } from "./user/buyingOrder";
 import { UserProfile } from "./user/profile";
 import { UserStory } from "./user/story";
+import { UserQuoteRequest } from "./user/quoteRequest";
 import { UserSeo } from "./user/seo";
 
 import { AdminAssessment } from "./admin/assessment";
@@ -47,6 +48,7 @@ import { AdminOption } from "./admin/option";
 import { AdminPricingRule } from "./admin/pricingRule";
 import { AdminSellingOrder } from "./admin/sellingOrder";
 import { AdminBuyingOrder } from "./admin/buyingOrder";
+import { AdminQuoteRequest } from "./admin/quoteRequest";
 
 async function createApolloGraphqlServer() {
   const allTypeDefs = `
@@ -81,6 +83,7 @@ async function createApolloGraphqlServer() {
     ${AdminPricingRule.queries}
     ${AdminSellingOrder.queries}
     ${AdminBuyingOrder.queries}
+    ${AdminQuoteRequest.queries}
 
 
     #user
@@ -121,6 +124,7 @@ async function createApolloGraphqlServer() {
     ${AdminPricingRule.mutations}
     ${AdminSellingOrder.mutations}
     ${AdminBuyingOrder.mutations}
+    ${AdminQuoteRequest.mutations}
 
 
     ${UserSellingOrder.mutations}
@@ -130,6 +134,7 @@ async function createApolloGraphqlServer() {
     ${UserBuyingOrder.mutations}
     ${UserProfile.mutations}
     ${UserStory.mutations}
+    ${UserQuoteRequest.mutations}
 
    }
 
@@ -155,6 +160,7 @@ async function createApolloGraphqlServer() {
     ${AdminPricingRule.typeDefs}
     ${AdminSellingOrder.typeDefs}
     ${AdminBuyingOrder.typeDefs}
+    ${AdminQuoteRequest.typeDefs}
 
     # user
     ${UserBuyingProduct.typeDefs}
@@ -167,6 +173,7 @@ async function createApolloGraphqlServer() {
     ${UserBuyingOrder.typeDefs}
     ${UserProfile.typeDefs}
     ${UserStory.typeDefs}
+    ${UserQuoteRequest.typeDefs}
     ${UserSeo.typeDefs}
 
     # Common Category Typedefs
@@ -203,6 +210,7 @@ async function createApolloGraphqlServer() {
     }),
     SellingOrder: protect(AdminSellingOrder.resolvers, "SELLING_ORDERS"),
     BuyingOrder: protect(AdminBuyingOrder.resolvers, "BUYING_ORDERS"),
+    QuoteRequest: protect(AdminQuoteRequest.resolvers, "QUOTE_REQUESTS"),
     BuyingProduct: protect(AdminBuyingProduct.resolvers, "BUYING_PRODUCTS"),
     Blog: protect(AdminBlog.resolvers, "BLOGS"),
     Seo: protect(AdminSeo.resolvers, "SEO"),
@@ -240,6 +248,7 @@ async function createApolloGraphqlServer() {
       ...A.PricingRule.Query,
       ...A.SellingOrder.Query,
       ...A.BuyingOrder.Query,
+      ...A.QuoteRequest.Query,
 
       ...CommonCategory.resolvers.Query,
       ...CommonBrand.resolvers.Query,
@@ -281,6 +290,7 @@ async function createApolloGraphqlServer() {
       ...A.PricingRule.Mutation,
       ...A.SellingOrder.Mutation,
       ...A.BuyingOrder.Mutation,
+      ...A.QuoteRequest.Mutation,
 
       ...UserAuth.resolvers.Mutation,
       ...UserSellingOrder.resolvers.Mutation,
@@ -289,6 +299,7 @@ async function createApolloGraphqlServer() {
       ...UserBuyingOrder.resolvers.Mutation,
       ...UserProfile.resolvers.Mutation,
       ...UserStory.resolvers.Mutation,
+      ...UserQuoteRequest.resolvers.Mutation,
     },
   };
 

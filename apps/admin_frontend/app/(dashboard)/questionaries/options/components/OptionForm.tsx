@@ -174,8 +174,9 @@ export const OptionForm: React.FC<Props> = ({
       flowAction: form.flowAction,
       nextStepIds: form.flowAction === "GO_TO_STEP" ? form.nextStepIds : [],
       priority: form.priority,
-      title: form.title || undefined,
-      description: form.description || undefined,
+      // sent even when blank, so an old text can be removed
+      title: form.title.trim(),
+      description: form.description.trim(),
       brandVisibilityStrategy: form.brandVisibilityStrategy,
       brandVisibility,
     };

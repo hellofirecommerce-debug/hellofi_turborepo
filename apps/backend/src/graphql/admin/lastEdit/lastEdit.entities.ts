@@ -10,6 +10,7 @@ export const ENTITY_MODULE = {
   SELLING_ORDER: "SELLING_ORDERS",
   BUYING_PRODUCT: "BUYING_PRODUCTS",
   BUYING_ORDER: "BUYING_ORDERS",
+  QUOTE_REQUEST: "QUOTE_REQUESTS",
   BRAND: "CATALOGUE",
   CATEGORY: "CATALOGUE",
   SERIES: "CATALOGUE",
@@ -175,6 +176,12 @@ export const EDIT_RULES: Record<string, Rule[]> = {
   adminUploadBuyingOrderInvoice: [
     { entity: "BUYING_ORDER", ids: (args) => [args.orderId] },
   ],
+
+  // ── Quote requests ──
+  adminUpdateQuoteRequestStatus: [
+    { entity: "QUOTE_REQUEST", ids: (args) => [args.id] },
+  ],
+  adminSendQuoteReply: [{ entity: "QUOTE_REQUEST", ids: (args) => [args.id] }],
 
   // ── Catalogue ──
   createBrand: [created("BRAND")],

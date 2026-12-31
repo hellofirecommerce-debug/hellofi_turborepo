@@ -20,8 +20,10 @@ export function thumbImage(img: BuyingProductImageDetail) {
 
 
 // ── Stock ──
+// Units another customer is paying for right now still count: that payment may
+// fail. The backend checks it when this customer pays.
 export function availableQty(v: BuyingVariantDetail) {
-  return Math.max(0, (v.quantity ?? 0) - (v.reservedQuantity ?? 0));
+  return Math.max(0, v.quantity ?? 0);
 }
 
 export function isInStock(v: BuyingVariantDetail) {

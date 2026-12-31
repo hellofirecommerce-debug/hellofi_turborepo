@@ -1661,3 +1661,71 @@ model LastEdit {
   @@id([entity, entityId])
   @@map("last_edits")
 }
+
+// ─────────────────────────────────────────────────────────────
+// "Sell other gadgets" form of the website: a device we have no price for,
+// staff answer with a quote.
+// ─────────────────────────────────────────────────────────────
+enum QuoteRequestStatus {
+  PENDING
+  RESPONSE_SENT
+  COMPLETED
+  CANCELLED
+}
+
+model QuoteRequest {
+  id      String             @id @default(uuid())
+  reqNo   String             @unique
+  status  QuoteRequestStatus @default(PENDING)
+
+  name    String
+  email   String
+  phone   String
+  pinCode String
+
+  productName String
+  productType String
+  brand       String
+  model       String // link or model name
+  storage     String?
+  ram         String?
+
+  // allowed values: quoteRequest.schema.ts in @repo/validations
+  currentMarketValue  String
+  age                 String
+  physicalCondition   String
+  invoiceAvailability String
+
+  accessories     String
+  moreAboutDevice String?
+
+  replies QuoteReply[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([phone, createdAt])
+  @@map("quote_requests")
+}
+
+enum QuoteReplyStatus {
+  SENDING // in the mail queue
+  SENT
+  NOT_SENT // emails are off on this server (test site)
+  FAILED
+}
+
+/// one mail staff sent to the customer from the admin panel
+model QuoteReply {
+  id             String           @id @default(uuid())
+  quoteRequestId String
+  quoteRequest   QuoteRequest     @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  message        String // cleaned HTML, see cleanHtml() in the backend
+  status         QuoteReplyStatus @default(SENDING)
+  sentById       String? // admin user
+  createdAt      DateTime         @default(now())
+
+  @@index([quoteRequestId, createdAt])
+  @@map("quote_replies")
+}

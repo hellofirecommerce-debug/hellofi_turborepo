@@ -37,7 +37,6 @@ export interface BuyingVariantDetail {
   mrp: number;
   emiBasePrice?: number | null;
   quantity: number;
-  reservedQuantity: number;
   productSpec?: string | null;
   condition: BuyingConditionValue;
   availability: "IN_STOCK" | "OUT_OF_STOCK";

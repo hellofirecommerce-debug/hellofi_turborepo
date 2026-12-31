@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getBrandsByCategorySeoName } from "../../../../lib/data/brand.data";
+import { OtherBrandButton } from "./OtherBrandButton";
 import { Reveal, RevealGroup, RevealItem } from "./Reveal";
 import { toImageUrl } from "../../../../lib/utlils/image";
 
@@ -56,18 +57,7 @@ export async function SellPopularBrands({ categorySlug }: Props) {
             Don&apos;t see your brand? Don&apos;t Worry we accept{" "}
             <span className="font-bold text-[#0066FF]">70+ models</span>.
           </p>
-          <Link
-            href={`/sell-old-${categorySlug}/other-brand`}
-            className="group inline-flex items-center gap-2 h-12 px-6 rounded-xl bg-gradient-to-r from-[#0066FF] to-[#3B82F6] text-white text-sm font-semibold shadow-lg shadow-blue-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/40"
-          >
-            Click Here to get Price for Other Company device
-            <span
-              aria-hidden
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            >
-              →
-            </span>
-          </Link>
+          <OtherBrandButton />
         </Reveal>
       </div>
     </section>

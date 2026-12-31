@@ -204,9 +204,13 @@ class AdminConditionService {
           // 👇 Save parentOptionId if provided
           parentOptionId: data.parentOptionId || null,
           image: imageUrl,
-          applicableFromDate: data.applicableFromDate
-            ? new Date(data.applicableFromDate)
-            : undefined,
+          // not sent = keep, blank = remove the date
+          applicableFromDate:
+            data.applicableFromDate === undefined
+              ? undefined
+              : data.applicableFromDate
+                ? new Date(data.applicableFromDate)
+                : null,
           brandVisibility: brandVisibility
             ? { create: brandVisibility }
             : undefined,

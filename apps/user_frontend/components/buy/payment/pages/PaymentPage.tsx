@@ -247,8 +247,10 @@ export function PaymentPage() {
       if (createdPaymentId) {
         cancelPayment({ variables: { paymentId: createdPaymentId } }).catch(() => {});
       }
-      // STOCK_RESERVED → "… Please try again after 5 mins"
-      toast.error(err?.message || "Unable to place the order right now. Please try again");
+      // STOCK_RESERVED → "… reserved by another customer … try again after 5/10 minutes"
+      toast.error(err?.message || "Unable to place the order right now. Please try again", {
+        duration: 10_000,
+      });
       setBusy(false);
     }
   };

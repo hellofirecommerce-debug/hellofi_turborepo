@@ -224,7 +224,6 @@ export const buyProductSelect = {
       condition: true,
       price: true,
       quantity: true,
-      reservedQuantity: true,
       availability: true,
     },
   },
@@ -237,9 +236,7 @@ export const buyProductTarget = (product: BuyProduct): SeoTarget => {
   const section = buySectionOf(product.category.seoName);
   // the variant the page opens with: in stock first, then the cheapest
   const inStock = (v: BuyProduct["variants"][number]) =>
-    Number(
-      v.availability === "IN_STOCK" && v.quantity - v.reservedQuantity > 0,
-    );
+    Number(v.availability === "IN_STOCK" && v.quantity > 0);
   const shown = [...product.variants].sort(
     (a, b) => inStock(b) - inStock(a) || Number(a.price) - Number(b.price),
   )[0];

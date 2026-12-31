@@ -36,14 +36,10 @@ const itemInclude = {
   },
 };
 
-const availableQty = (v: { quantity: number; reservedQuantity: number }) =>
-  Math.max(0, v.quantity - v.reservedQuantity);
-
-const isVariantInStock = (v: {
-  availability: string;
-  quantity: number;
-  reservedQuantity: number;
-}) => v.availability === "IN_STOCK" && availableQty(v) > 0;
+// Units held by a customer who is paying right now still count as stock here:
+// that payment may fail. The hold is checked when the customer pays (createOrder).
+const isVariantInStock = (v: { availability: string; quantity: number }) =>
+  v.availability === "IN_STOCK" && v.quantity > 0;
 
 class UserCartService {
   // ── cart for a user, created on first use ──
@@ -77,7 +73,7 @@ class UserCartService {
 
       const items = rows.map((row) => {
         const v = row.variant;
-        const available = availableQty(v);
+        const available = v.quantity;
         const inStock = isVariantInStock(v);
         const price = v.price.toNumber();
         const mrp = v.mrp.toNumber();
@@ -167,7 +163,7 @@ class UserCartService {
         where: { cartId_variantId: { cartId: cart.id, variantId } },
       });
 
-      const limit = Math.min(availableQty(variant), MAX_CART_ITEM_QUANTITY);
+      const limit = Math.min(variant.quantity, MAX_CART_ITEM_QUANTITY);
       const wanted = (existing?.quantity ?? 0) + quantity;
       if (existing && existing.quantity >= limit) {
         return throwInputError(
@@ -202,7 +198,7 @@ class UserCartService {
       const item = await this.findOwnItem(userId, itemId);
 
       if (quantity !== undefined && quantity > item.quantity) {
-        const available = availableQty(item.variant);
+        const available = item.variant.quantity;
         if (quantity > available) {
           return throwInputError(
             available === 0 ? "This product is out of stock" : `Only ${available} unit(s) available`,

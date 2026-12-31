@@ -15,6 +15,7 @@ const SILENT_OPERATIONS: string[] = [
   "CancelBuyingPayment",
   "GetCheckoutPaymentOptions",
   "GetBuyingOrderSummary",
+  "CreateQuoteRequest",
 ];
 
 export function createErrorLink() {

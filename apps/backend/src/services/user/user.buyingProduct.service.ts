@@ -26,12 +26,12 @@ export type BuyingProductSection =
   | "MEGA_DHAMAKA"
   | "LUXE";
 
-// ── A variant is in stock only when it is marked IN_STOCK and has free units
-//    (quantity − reservedQuantity > 0). Same rule as the product page, cart and
-//    checkout, so listings never show something that can't be bought ──
+// ── A variant is in stock when it is marked IN_STOCK and quantity is above 0.
+//    Same rule as the product page and cart. Units held by a customer who is
+//    paying right now still count; the hold is checked at payment ──
 const IN_STOCK_VARIANT = {
   availability: "IN_STOCK" as const,
-  quantity: { gt: prisma.buyingVariant.fields.reservedQuantity },
+  quantity: { gt: 0 },
 };
 
 const buyingProductInclude = {

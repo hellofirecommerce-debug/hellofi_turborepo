@@ -207,11 +207,7 @@ export function DynamicConditionModal({
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-4 sm:p-6">
             {sortedPopups.map((popup) => (
               <div key={popup.id} className="flex flex-col gap-4">
-                <div
-                  className={`border-b border-gray-200 pb-2 ${
-                    sortedPopups.length === 1 ? "lg:hidden" : ""
-                  }`}
-                >
+                <div className="border-b border-gray-200 pb-2">
                   <h3 className="text-base font-bold text-gray-900">
                     {popup.title}
                   </h3>

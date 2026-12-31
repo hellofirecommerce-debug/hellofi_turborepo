@@ -23,10 +23,11 @@ const ses = () =>
 
 const hide = (email: string) => email.replace(/^(.).*(?=@)/, "$1***");
 
+/** false = emails are off on this server */
 export async function sendMail(to: string, mail: Mail, isOtp = false) {
   if (!canSendEmail()) {
     console.log(`📧 [email off] "${mail.subject}" → ${hide(to)}`);
-    return;
+    return false;
   }
   const text = (Data: string) => ({ Data, Charset: "UTF-8" });
   await ses().send(
@@ -41,4 +42,5 @@ export async function sendMail(to: string, mail: Mail, isOtp = false) {
     }),
   );
   console.log(`✅ [email] "${mail.subject}" → ${hide(to)}`);
+  return true;
 }

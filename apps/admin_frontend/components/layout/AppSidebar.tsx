@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   GalleryHorizontalEnd,
   ClipboardList, // 👈 Added this icon
+  MessageSquareQuote,
   Newspaper,
   Search,
   Users,
@@ -84,6 +85,11 @@ const navItems: NavItem[] = [
       { name: "Add Product", path: "/buying/products/create" },
       { name: "Orders", path: "/buying/orders" },
     ],
+  },
+  {
+    icon: <MessageSquareQuote size={20} />,
+    name: "Requests",
+    subItems: [{ name: "Quote Requests", path: "/requests/quotes" }],
   },
   {
     icon: <Package size={20} />,

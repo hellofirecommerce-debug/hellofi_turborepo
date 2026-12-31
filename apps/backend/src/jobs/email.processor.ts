@@ -1,6 +1,7 @@
 // Runs in its OWN THREAD (started by email.worker.ts): reads the order, builds
 // the mail and sends it. If it throws, the queue tries again later.
 import type { SandboxedJob } from "bullmq";
+import prisma from "@repo/db";
 import { ADMIN_EMAIL, sendMail } from "../services/email/email.client";
 import {
   loadBuyingItem,
@@ -82,8 +83,23 @@ async function build(
           ? quote.quoteReceivedAdmin(job.data)
           : quote.quoteReceived(job.data),
       };
-    case "quoteResponse":
-      return { email: job.email, mail: quote.quoteResponse(job.data) };
+    case "quoteResponse": {
+      const reply = await prisma.quoteReply.findUnique({
+        where: { id: job.replyId },
+        include: { quoteRequest: true },
+      });
+      if (!reply || reply.status !== "SENDING") return null;
+      const { email, name, reqNo, productName } = reply.quoteRequest;
+      return {
+        email,
+        mail: quote.quoteResponse({
+          name,
+          reqNo,
+          productName,
+          message: reply.message,
+        }),
+      };
+    }
     case "otp":
       return { email: job.email, mail: otpCode(job.data) };
   }
@@ -94,6 +110,24 @@ export default async function processEmail(job: SandboxedJob<EmailJob>) {
   if (!result) return "nothing to send";
   const to = job.data.to === "admin" ? ADMIN_EMAIL : result.email.trim();
   if (!to) return "no email address";
-  await sendMail(to, result.mail, job.data.type === "otp");
-  return "sent";
+  const sent = await sendMail(to, result.mail, job.data.type === "otp");
+  // the mail is out: an error here must not start a second try
+  if (job.data.type === "quoteResponse")
+    await saveReplyResult(job.data.replyId, sent).catch((e) =>
+      console.error("❌ [email] reply status not saved:", e.message),
+    );
+  return sent ? "sent" : "emails are off";
+}
+
+/** shown in admin → Quote Requests */
+async function saveReplyResult(replyId: string, sent: boolean) {
+  const { quoteRequestId } = await prisma.quoteReply.update({
+    where: { id: replyId },
+    data: { status: sent ? "SENT" : "NOT_SENT" },
+  });
+  if (sent)
+    await prisma.quoteRequest.updateMany({
+      where: { id: quoteRequestId, status: "PENDING" },
+      data: { status: "RESPONSE_SENT" },
+    });
 }
